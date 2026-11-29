@@ -71,6 +71,7 @@ export const config = {
     "/papers/:path*",
     "/marks/:path*",
     "/mocks/:path*",
+    "/fix/:path*",
     "/flashcards/:path*",
     "/focus/:path*",
     "/stats/:path*",
