@@ -1,4 +1,6 @@
 import { NextResponse } from "next/server";
+import { consumeQuota, quotaResponse } from "@/lib/rate-limit";
+import { aiErrorResponse } from "@/lib/ai/errors";
 import { supabaseServer } from "@/lib/supabase-server";
 import { groqJson } from "@/lib/groq";
 import { topicsForCode } from "@/lib/igcse-topics";
@@ -65,6 +67,8 @@ export async function POST(req: Request) {
     data: { user },
   } = await sb.auth.getUser();
   if (!user) return NextResponse.json({ error: "unauthorized" }, { status: 401 });
+  const quota = await consumeQuota(user.id, "drill");
+  if (!quota.ok) return quotaResponse(quota);
 
   const body = await req.json().catch(() => ({}));
   const today = new Date().toISOString().slice(0, 10);
@@ -185,6 +189,6 @@ export async function POST(req: Request) {
 
     return NextResponse.json({ error: "Unknown action." }, { status: 400 });
   } catch (e) {
-    return NextResponse.json({ error: (e as Error).message }, { status: 500 });
+    return aiErrorResponse(e);
   }
 }

@@ -1,4 +1,6 @@
 import { NextResponse } from "next/server";
+import { consumeQuota, quotaResponse } from "@/lib/rate-limit";
+import { aiErrorResponse } from "@/lib/ai/errors";
 import { supabaseServer } from "@/lib/supabase-server";
 import { isProUser } from "@/lib/subscription";
 import { tavilySearch } from "@/lib/tavily";
@@ -40,6 +42,8 @@ export async function POST() {
       { status: 403 },
     );
   }
+  const quota = await consumeQuota(user.id, "college", true);
+  if (!quota.ok) return quotaResponse(quota);
 
   try {
     const { data: profile } = await sb
@@ -76,6 +80,6 @@ export async function POST() {
 
     return NextResponse.json({ items: rows });
   } catch (e) {
-    return NextResponse.json({ error: (e as Error).message }, { status: 500 });
+    return aiErrorResponse(e);
   }
 }

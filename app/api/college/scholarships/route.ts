@@ -1,4 +1,6 @@
 import { NextResponse } from "next/server";
+import { consumeQuota, quotaResponse } from "@/lib/rate-limit";
+import { aiErrorResponse } from "@/lib/ai/errors";
 import { supabaseServer } from "@/lib/supabase-server";
 import { isProUser } from "@/lib/subscription";
 import { groqJson } from "@/lib/groq";
@@ -103,6 +105,8 @@ export async function POST() {
       { status: 403 },
     );
   }
+  const quota = await consumeQuota(ctx.user.id, "college", true);
+  if (!quota.ok) return quotaResponse(quota);
 
   try {
     const queries = [
@@ -159,6 +163,6 @@ export async function POST() {
 
     return NextResponse.json({ items: structured.scholarships ?? [] });
   } catch (e) {
-    return NextResponse.json({ error: (e as Error).message }, { status: 500 });
+    return aiErrorResponse(e);
   }
 }

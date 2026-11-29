@@ -35,7 +35,8 @@
     "remotion": "4.0.543",
     "resend": "^4.0.0",
     "tailwind-merge": "^2.5.2",
-    "typescript": "^5.5.4"
+    "typescript": "^5.5.4",
+    "zod": "3.23.8"
   },
   "devDependencies": {
     "@playwright/test": "1.63.0",
