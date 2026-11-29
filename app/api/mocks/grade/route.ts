@@ -125,9 +125,10 @@ export async function POST(req: Request) {
 
     // Error journal: every dropped mark, for review later. Non-fatal.
     if (mistakes.length) {
-      const { error: mErr } = await sb.from("mistakes").insert(
-        mistakes.slice(0, 30).map((m) => ({ ...m, user_id: user.id, subject_id: subject_id || null, subject_name: subject ?? null })),
-      );
+      const rows = mistakes.slice(0, 30).map((m) => ({ ...m, user_id: user.id, subject_id: subject_id || null, subject_name: subject ?? null }));
+      let { error: mErr } = await sb.from("mistakes").insert(rows);
+      // max_marks needs 20261130_winback.sql; journal without it until then.
+      if (mErr) ({ error: mErr } = await sb.from("mistakes").insert(rows.map(({ max_marks: _max, ...r }) => r)));
       if (mErr) console.error("error journal insert failed:", mErr.message);
     }
 
