@@ -36,3 +36,14 @@ test("legal pages link to About and show the support email", async ({ page }) =>
   await expect(page.getByRole("link", { name: "About" })).toBeVisible();
   await expect(page.locator("footer").getByRole("link", { name: SUPPORT })).toBeVisible();
 });
+
+test("a parent link that isn't genuine is turned away politely", async ({ page }) => {
+  await page.goto("/parent?token=not-a-real-link");
+  await expect(page.getByRole("heading", { level: 1 })).toHaveText("This link isn't valid any more.");
+  await expect(page.getByRole("button", { name: "I agree" })).toHaveCount(0);
+});
+
+test("the weekly parent job refuses to run without its secret", async ({ request }) => {
+  const res = await request.get("/api/parents/weekly");
+  expect([401, 503]).toContain(res.status());
+});

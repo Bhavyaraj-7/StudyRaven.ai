@@ -2,6 +2,7 @@ import { NextResponse } from "next/server";
 import { supabaseServer } from "@/lib/supabase-server";
 import { groqJson } from "@/lib/groq";
 import { topicsForCode } from "@/lib/igcse-topics";
+import { streakFrom } from "@/lib/streak";
 
 export const maxDuration = 60;
 
@@ -30,23 +31,6 @@ Rules:
 - "correct" = the student hit the key point(s) of the model answer. Minor wording differences are fine; missing the core point is not.
 - Empty or "idk" answers are incorrect.
 - "explanation": one sentence — if correct, reinforce the key point; if wrong, state the right answer plainly.`;
-
-function streakFrom(dates: string[]): number {
-  // dates: drill dates sorted descending, unique. Streak counts back from
-  // today (or yesterday, so an unplayed today doesn't zero it out).
-  const day = 86_400_000;
-  const today = new Date(new Date().toISOString().slice(0, 10)).getTime();
-  const set = new Set(dates);
-  let cursor = set.has(new Date(today).toISOString().slice(0, 10))
-    ? today
-    : today - day;
-  let n = 0;
-  while (set.has(new Date(cursor).toISOString().slice(0, 10))) {
-    n += 1;
-    cursor -= day;
-  }
-  return n;
-}
 
 /** Today's drill state + streak. */
 export async function GET() {

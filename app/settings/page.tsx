@@ -4,6 +4,7 @@ import { useEffect, useState } from "react";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
 import AppLayout from "@/components/layout/AppLayout";
+import ParentSection from "@/components/parents/ParentSection";
 import PricingModal from "@/components/shared/PricingModal";
 import CopyEmail from "@/components/site/CopyEmail";
 import Button from "@/components/ui/Button";
@@ -22,6 +23,7 @@ const SECTIONS = [
   { id: "appearance", label: "Appearance" },
   { id: "motion", label: "Motion" },
   { id: "notifications", label: "Notifications" },
+  { id: "parents", label: "Parent or guardian" },
   { id: "plan", label: "Plan" },
   { id: "privacy", label: "Privacy and data" },
   { id: "help", label: "Help and support" },
@@ -260,6 +262,14 @@ export default function SettingsPage() {
               label="Email me reminders and results"
               description="Deadline reminders, mock results and study tips. Sign-in and payment emails always arrive."
             />
+          </Section>
+
+          <Section
+            id="parents"
+            title="Parent or guardian"
+            description="Send a parent a short summary once a week: mocks taken, average score, tasks done, your streak and your next exam. Never your answers, essays or chats. They have to agree first, and either of you can stop it."
+          >
+            <ParentSection />
           </Section>
 
           <Section id="plan" title="Plan">
