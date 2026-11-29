@@ -76,7 +76,7 @@ test("reduced motion gets the still welcome card and never downloads Remotion", 
   expect(scripts.some((s) => s.includes("acknowledgeRemotionLicense"))).toBe(false);
 });
 
-test("mark receipts say what was earned and missed, and flagging fails politely without a server", async ({ page }) => {
+test("mark receipts say what was earned and missed, and a flag that can't be sent says why", async ({ page }) => {
   await page.goto("/dev/components");
   const receipts = page.getByRole("region", { name: "Question by question" });
   const q2 = receipts.getByRole("listitem").filter({ hasText: "Question 2" }).first();
@@ -86,7 +86,8 @@ test("mark receipts say what was earned and missed, and flagging fails politely 
   await expect(q2.getByText("Missed:", { exact: false })).toHaveCount(2);
   await q2.getByRole("button", { name: "This mark looks wrong" }).click();
   await q2.getByRole("button", { name: "Flag this mark" }).click();
-  await expect(q2.getByRole("alert")).toContainText("Email");
+  // No server part: "Email us…"; with it but signed out: "Please log in again." Either way, a clear message.
+  await expect(q2.getByRole("alert")).toContainText(/Email|log in/);
 });
 
 test("a hidden predicted grade says why and links to how marking is checked", async ({ page }) => {
