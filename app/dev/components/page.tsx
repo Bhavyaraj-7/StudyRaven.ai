@@ -3,7 +3,7 @@ import { devPagesEnabled } from "@/lib/dev";
 import Button from "@/components/ui/Button";
 import Card, { type Area } from "@/components/ui/Card";
 import SpectrumRibbon from "@/components/ui/SpectrumRibbon";
-import { AlertDemo, MarkedDemo, ProgressDemo, SegmentedDemo, StrokeDemo, WelcomeDemo } from "./Demos";
+import { AlertDemo, MarkedDemo, ProgressDemo, ReceiptsDemo, SegmentedDemo, StrokeDemo, WelcomeDemo } from "./Demos";
 
 export const dynamic = "force-dynamic";
 export const metadata = { title: "Components (dev)", robots: { index: false } };
@@ -91,6 +91,10 @@ export default function ComponentsPage() {
 
         <Section title="Marked score (M21, M22, M23)">
           <MarkedDemo />
+        </Section>
+
+        <Section title="Mark receipts">
+          <ReceiptsDemo />
         </Section>
 
         <Section title="Error message (M24)">

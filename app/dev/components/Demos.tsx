@@ -8,6 +8,7 @@ import Button from "@/components/ui/Button";
 import Celebrate from "@/components/ui/Celebrate";
 import PenLoader from "@/components/ui/PenLoader";
 import MarkedScore from "@/components/mocks/MarkedScore";
+import QuestionReceipts from "@/components/mocks/QuestionReceipts";
 import WelcomeOverlay, { type WelcomeMode } from "@/components/welcome/WelcomeOverlay";
 
 const SUBJECTS = ["Physics", "Chemistry", "Maths", "Biology", "Economics"].map((s) => ({ value: s, label: s }));
@@ -112,5 +113,35 @@ export function WelcomeDemo() {
         />
       )}
     </div>
+  );
+}
+
+export function ReceiptsDemo() {
+  return (
+    <QuestionReceipts
+      receipts={[
+        { q: 1, marks: 2, max: 2, hit: ["Resultant force equals mass × acceleration", "Acceleration is in the direction of the force"], missed: [], why: "" },
+        {
+          q: 2,
+          marks: 1,
+          max: 3,
+          hit: ["Names thermal (heat) energy as the wasted store"],
+          missed: ["States energy is transferred to the surroundings", "Links friction to the heating"],
+          why: "Named the energy store but didn't explain where it goes or why.",
+        },
+        { q: 3, marks: 0, max: 1, hit: [], missed: ["Unit of force: newton (N)"], why: "No answer was given." },
+      ]}
+      questions={[
+        { q: 1, text: "State Newton's second law of motion.", marks: 2 },
+        { q: 2, text: "A car brakes to a stop. Explain what happens to its kinetic energy.", marks: 3 },
+        { q: 3, text: "Give the SI unit of force.", marks: 1 },
+      ]}
+      scheme={[
+        { q: 1, answer: "Resultant force = mass × acceleration (1); acceleration in direction of resultant force (1)" },
+        { q: 2, answer: "Kinetic energy transferred to thermal energy (1) of brakes/surroundings (1) by friction / work done (1)" },
+        { q: 3, answer: "newton / N" },
+      ]}
+      answers={{ "1": "F = ma, and the acceleration is the same way as the force.", "2": "It turns into heat energy." }}
+    />
   );
 }

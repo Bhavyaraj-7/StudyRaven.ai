@@ -75,3 +75,16 @@ test("reduced motion gets the still welcome card and never downloads Remotion", 
   await expect(dialog.getByRole("list", { name: "Your subjects" }).getByRole("listitem")).toHaveCount(4);
   expect(scripts.some((s) => s.includes("acknowledgeRemotionLicense"))).toBe(false);
 });
+
+test("mark receipts say what was earned and missed, and flagging fails politely without a server", async ({ page }) => {
+  await page.goto("/dev/components");
+  const receipts = page.getByRole("region", { name: "Question by question" });
+  const q2 = receipts.getByRole("listitem").filter({ hasText: "Question 2" }).first();
+  await expect(q2.getByText("1/3")).toBeVisible();
+  await expect(q2.getByRole("list", { name: "Mark scheme points for question 2" }).getByRole("listitem")).toHaveCount(3);
+  await expect(q2.getByText("Earned:", { exact: false })).toHaveCount(1);
+  await expect(q2.getByText("Missed:", { exact: false })).toHaveCount(2);
+  await q2.getByRole("button", { name: "This mark looks wrong" }).click();
+  await q2.getByRole("button", { name: "Flag this mark" }).click();
+  await expect(q2.getByRole("alert")).toContainText("Email");
+});
