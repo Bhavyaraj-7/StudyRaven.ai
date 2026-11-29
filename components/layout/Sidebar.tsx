@@ -51,7 +51,7 @@ export default function Sidebar() {
       <Link href="/dashboard" className="flex items-center gap-2 px-5 py-5 text-[19px] font-semibold tracking-tight">
         <LogoMark size={32} />
         <span>
-          StudyRaven<span className="text-graymute">.ai</span>
+          StudyRaven<span className="text-graymute">AI</span>
         </span>
       </Link>
       <nav className="flex-1 px-3">

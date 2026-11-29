@@ -106,7 +106,7 @@ export default function EssayCoachTab() {
             </p>
           )}
           <p className="mt-4 text-xs text-graytext">
-            StudyRaven gives feedback; every word of your essay is yours. Many
+            StudyRavenAI gives feedback; every word of your essay is yours. Many
             universities treat AI-written essays as misrepresentation.
           </p>
         </div>

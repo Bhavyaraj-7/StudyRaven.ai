@@ -235,7 +235,7 @@ export default function MocksPage() {
       {phase === "setup" && (
         <div>
           <p className="text-graytext">
-            Take a timed mock. StudyRaven writes the paper, you type your answers, and it marks them against the mark scheme.
+            Take a timed mock. StudyRavenAI writes the paper, you type your answers, and it marks them against the mark scheme.
           </p>
           <div className="mt-8 grid grid-cols-1 md:grid-cols-2 gap-4 max-w-2xl">
             <label className="block">

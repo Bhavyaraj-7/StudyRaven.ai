@@ -63,7 +63,7 @@ const TABS: { id: TabId; label: string; icon: typeof Gauge }[] = [
   { id: "essay", label: "Essay coach", icon: PenLine },
   { id: "scholarships", label: "Scholarships", icon: Award },
   { id: "gpa", label: "GPA calculator", icon: Calculator },
-  { id: "chat", label: "Ask StudyRaven", icon: MessageCircle },
+  { id: "chat", label: "Ask StudyRavenAI", icon: MessageCircle },
   { id: "applications", label: "Applications", icon: ClipboardList },
   { id: "opportunities", label: "Opportunities", icon: Telescope },
 ];

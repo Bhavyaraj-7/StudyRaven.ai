@@ -47,7 +47,7 @@ function LoginInner() {
       <section className="flex items-center justify-center p-8">
         <div className="w-full max-w-sm">
           <h1 className="text-3xl font-semibold">Log in</h1>
-          <p className="mt-2 text-graytext">Welcome back to StudyRaven.ai.</p>
+          <p className="mt-2 text-graytext">Welcome back to StudyRavenAI.</p>
 
           <div className="mt-8">
             <GoogleButton next={redirect} />

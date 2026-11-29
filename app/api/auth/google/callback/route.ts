@@ -78,10 +78,10 @@ export async function GET(req: Request) {
       try {
         await sendEmail({
           to: before.email,
-          subject: `${serviceLabel} connected to StudyRaven`,
+          subject: `${serviceLabel} connected to StudyRavenAI`,
           title: `${serviceLabel} is connected`,
           body: `<p>Hey ${before.name?.split(" ")[0] || "there"},</p>
-<p>${serviceLabel} is now connected to your StudyRaven account.${
+<p>${serviceLabel} is now connected to your StudyRavenAI account.${
             found.length
               ? ` We found ${found.length} upcoming deadline${found.length === 1 ? "" : "s"} and added ${found.length === 1 ? "it" : "them"} to your task list.`
               : " We'll keep scanning for new deadlines automatically."

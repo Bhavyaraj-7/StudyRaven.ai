@@ -36,7 +36,7 @@ export default function LegalPage({ slug }: { slug: LegalSlug }) {
           <Link href="/" className="flex items-center gap-2 font-semibold text-[18px] tracking-tight">
             <LogoMark size={30} />
             <span>
-              StudyRaven<span className="text-graymute">.ai</span>
+              StudyRaven<span className="text-graymute">AI</span>
             </span>
           </Link>
         </div>

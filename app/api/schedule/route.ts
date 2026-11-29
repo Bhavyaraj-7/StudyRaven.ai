@@ -56,7 +56,7 @@ Subjects: ${(subjects ?? []).map((s) => `${s.name}${s.exam_date ? ` exam ${s.exa
     try {
       await sendEmail({
         to: user.email,
-        subject: "Your StudyRaven study schedule",
+        subject: "Your StudyRavenAI study schedule",
         title: "Your study schedule",
         body: `<pre style="white-space:pre-wrap;font-family:inherit">${(content || "").replace(/</g, "&lt;")}</pre>`,
       });

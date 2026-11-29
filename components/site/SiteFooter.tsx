@@ -38,7 +38,7 @@ export default function SiteFooter() {
           <Link href="/" className="flex items-center gap-2 text-lg font-semibold">
             <LogoMark size={32} onDark />
             <span>
-              StudyRaven<span className="text-on-inverse/70">.ai</span>
+              StudyRaven<span className="text-on-inverse/70">AI</span>
             </span>
           </Link>
           <p className="mt-4 max-w-[28ch] text-sm text-on-inverse/70">Study plans and marked mocks for IGCSE and IB.</p>
@@ -64,7 +64,7 @@ export default function SiteFooter() {
       </div>
       <div className="mx-auto mt-12 max-w-[1200px] space-y-3 border-t border-on-inverse/10 pt-6 text-sm text-on-inverse/70">
         <p className="max-w-[760px] leading-relaxed">{TRADEMARK_NOTE}</p>
-        <p>Built by students, for students. © 2026 StudyRaven.ai</p>
+        <p>Built by students, for students. © 2026 StudyRavenAI</p>
       </div>
     </footer>
   );

@@ -79,7 +79,7 @@ function Greeting({ name }: { name: string }) {
   return (
     <AbsoluteFill style={{ alignItems: "center", justifyContent: "center", opacity: exit(f, 66) }}>
       <div style={{ ...rise(f, 0, 14), fontFamily: TEXT, fontSize: 34, fontWeight: 600, color: rgb("--graytext") }}>
-        StudyRaven
+        StudyRavenAI
       </div>
       <div
         style={{

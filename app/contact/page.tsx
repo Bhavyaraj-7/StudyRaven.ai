@@ -9,8 +9,8 @@ import Reveal from "@/components/ui/Reveal";
 import { SITE } from "@/lib/site";
 
 export const metadata: Metadata = {
-  title: "Contact — StudyRaven",
-  description: "Email StudyRaven support about your account, billing, your data, a mark you think is wrong, or anything else.",
+  title: "Contact — StudyRavenAI",
+  description: "Email StudyRavenAI support about your account, billing, your data, a mark you think is wrong, or anything else.",
 };
 
 const mailto = (subject: string) => `mailto:${SITE.contactEmail}?subject=${encodeURIComponent(subject)}`;
@@ -65,7 +65,7 @@ const TOPICS: { icon: LucideIcon; title: string; body: React.ReactNode; subject:
   {
     icon: GraduationCap,
     title: "Schools and teachers",
-    body: "Using StudyRaven with a class, or want to help us check our marking? We'd love to hear from you.",
+    body: "Using StudyRavenAI with a class, or want to help us check our marking? We'd love to hear from you.",
     subject: "School: ",
   },
 ];
@@ -79,7 +79,7 @@ export default function ContactPage() {
         <p className="text-sm font-semibold text-accent">Contact</p>
         <h1 className="mt-4 max-w-[16ch] font-display text-h1 font-semibold">Write to us about anything.</h1>
         <p className="mt-6 max-w-[56ch] text-lg text-graytext">
-          A bug, your bill, your data or a feature you want. The people who build StudyRaven read every email.
+          A bug, your bill, your data or a feature you want. The people who build StudyRavenAI read every email.
         </p>
 
         <div className="mt-10 rounded-object border border-grayline bg-study-tint p-6 sm:p-8">
@@ -124,7 +124,7 @@ export default function ContactPage() {
 
         {SITE.operator && (
           <p className="mt-12 text-sm text-graytext">
-            StudyRaven is run by {SITE.operator}
+            StudyRavenAI is run by {SITE.operator}
             {SITE.operatorCity ? `, ${SITE.operatorCity}` : ""}, India.
           </p>
         )}

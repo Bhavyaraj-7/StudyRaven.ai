@@ -153,10 +153,10 @@ export const PRINCIPLES: { title: string; body: string }[] = [
   },
   {
     title: "We help you learn, not cheat",
-    body: "StudyRaven explains, marks and coaches. It will not write your essays or coursework.",
+    body: "StudyRavenAI explains, marks and coaches. It will not write your essays or coursework.",
   },
   {
     title: "Priced for students in India",
-    body: "Most of StudyRaven is free. Pro is ₹299 a month or ₹2,499 a year, and you can cancel anytime.",
+    body: "Most of StudyRavenAI is free. Pro is ₹299 a month or ₹2,499 a year, and you can cancel anytime.",
   },
 ];
