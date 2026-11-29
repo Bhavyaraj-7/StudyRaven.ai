@@ -361,6 +361,52 @@
     }
   }
 
+  /* Ink Crew (§5.6): a slow breath and a blink every few seconds, only
+     while on screen (data-visible), never under reduced motion. */
+  @keyframes crew-breathe {
+    0%,
+    100% {
+      transform: scale(1);
+    }
+    50% {
+      transform: scale(1.025);
+    }
+  }
+  @keyframes crew-blink {
+    0%,
+    93%,
+    100% {
+      transform: scaleY(1);
+    }
+    96% {
+      transform: scaleY(0.12);
+    }
+  }
+  .crew [data-part="body"] {
+    transform-box: fill-box;
+    transform-origin: 50% 100%;
+    animation: crew-breathe 3.8s ease-in-out infinite paused;
+  }
+  .crew [data-part="eyes"] {
+    transform-box: fill-box;
+    transform-origin: center;
+    animation: crew-blink var(--blink, 5s) linear infinite paused;
+  }
+  .crew[data-visible] [data-part="body"],
+  .crew[data-visible] [data-part="eyes"] {
+    animation-play-state: running;
+  }
+  @media (prefers-reduced-motion: reduce) {
+    .crew [data-part] {
+      animation: none !important;
+    }
+  }
+  /* Settings › Show the Ink Crew (off) */
+  .crew-off [data-crew],
+  .crew-off [data-crew-says] {
+    display: none !important;
+  }
+
   /* M19: cards lift on pointer devices only; no hover effects on touch. */
   @media (hover: hover) {
     .lift {
