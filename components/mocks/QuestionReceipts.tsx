@@ -56,28 +56,12 @@ export default function QuestionReceipts({ receipts, questions, scheme, answers,
   );
 }
 
-function ReceiptCard({ r, question, scheme, answer, mockTestId }: { r: Receipt; question: string; scheme: string; answer: string; mockTestId?: string | null }) {
-  const full = r.marks >= r.max;
+/** Scheme points earned (examiner tick) and missed (graphite), then why. */
+export function ReceiptPoints({ r, label }: { r: Receipt; label?: string }) {
   return (
-    <article className="rounded-object border border-grayline bg-paper p-5">
-      <div className="flex items-start justify-between gap-4">
-        <div className="min-w-0">
-          <p className="text-sm text-graymute">Question {r.q}</p>
-          <p className="mt-1 line-clamp-3 font-medium">{question}</p>
-        </div>
-        <span
-          className={cn(
-            "shrink-0 rounded-pill px-3 py-1 font-display text-lg font-semibold tabular-nums",
-            full ? "bg-accent text-on-accent" : "border border-control-line text-examiner",
-          )}
-        >
-          {r.marks}/{r.max}
-          <span className="sr-only"> marks</span>
-        </span>
-      </div>
-
+    <>
       {(r.hit.length > 0 || r.missed.length > 0) && (
-        <ul className="mt-4 space-y-2 text-sm" aria-label={`Mark scheme points for question ${r.q}`}>
+        <ul className="mt-4 space-y-2 text-sm" aria-label={label ?? `Mark scheme points for question ${r.q}`}>
           {r.hit.map((p, i) => (
             <li key={`h${i}`} className="flex gap-2.5">
               <span className="mt-0.5 shrink-0 text-examiner">
@@ -104,6 +88,31 @@ function ReceiptCard({ r, question, scheme, answer, mockTestId }: { r: Receipt; 
       )}
 
       {r.why && <p className="mt-3 text-sm text-graytext">{r.why}</p>}
+    </>
+  );
+}
+
+function ReceiptCard({ r, question, scheme, answer, mockTestId }: { r: Receipt; question: string; scheme: string; answer: string; mockTestId?: string | null }) {
+  const full = r.marks >= r.max;
+  return (
+    <article className="rounded-object border border-grayline bg-paper p-5">
+      <div className="flex items-start justify-between gap-4">
+        <div className="min-w-0">
+          <p className="text-sm text-graymute">Question {r.q}</p>
+          <p className="mt-1 line-clamp-3 font-medium">{question}</p>
+        </div>
+        <span
+          className={cn(
+            "shrink-0 rounded-pill px-3 py-1 font-display text-lg font-semibold tabular-nums",
+            full ? "bg-accent text-on-accent" : "border border-control-line text-examiner",
+          )}
+        >
+          {r.marks}/{r.max}
+          <span className="sr-only"> marks</span>
+        </span>
+      </div>
+
+      <ReceiptPoints r={r} />
 
       <details className="group mt-4 text-sm">
         <summary className="cursor-pointer select-none font-medium text-accent underline-offset-4 hover:underline">
