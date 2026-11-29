@@ -7,8 +7,8 @@ import { DEFAULT_BAR, pct } from "@/lib/accuracy/metrics";
 
 export const revalidate = 600;
 export const metadata: Metadata = {
-  title: "Marking accuracy — StudyRaven",
-  description: "How closely StudyRaven's AI marking agrees with teachers marking the same answers blind. Real, measured numbers only.",
+  title: "Marking accuracy — StudyRavenAI",
+  description: "How closely StudyRavenAI's AI marking agrees with teachers marking the same answers blind. Real, measured numbers only.",
 };
 
 interface Run {
@@ -54,7 +54,7 @@ export default async function AccuracyPage() {
       <header className="border-b border-grayline">
         <div className="mx-auto flex h-16 max-w-[960px] items-center px-5">
           <Link href="/" className="text-[18px] font-semibold tracking-tight">
-            StudyRaven<span className="text-graymute">.ai</span>
+            StudyRaven<span className="text-graymute">AI</span>
           </Link>
         </div>
       </header>
@@ -139,7 +139,7 @@ export default async function AccuracyPage() {
             <li>They come from papers our team wrote in the board&apos;s style, not from official exams.</li>
             <li>Grades use our own estimated boundaries. Real boundaries change every series.</li>
             <li>&ldquo;Two teachers agree&rdquo; shows how much experienced markers differ too. No marker, human or AI, is perfect.</li>
-            <li>This is practice marking. Your real exams are marked by the exam board, and StudyRaven isn&apos;t affiliated with any board.</li>
+            <li>This is practice marking. Your real exams are marked by the exam board, and StudyRavenAI isn&apos;t affiliated with any board.</li>
           </ul>
         </section>
       </div>

@@ -28,7 +28,7 @@ export async function POST(req: Request) {
   const pro = await isProUser(user.id);
   if (!pro) {
     return NextResponse.json(
-      { error: "Ask StudyRaven is a Pro feature." },
+      { error: "Ask StudyRavenAI is a Pro feature." },
       { status: 403 },
     );
   }
@@ -73,7 +73,7 @@ export async function POST(req: Request) {
     }
   }
 
-  const system = `You are an expert IGCSE college admissions counselor called StudyRaven.
+  const system = `You are an expert IGCSE college admissions counselor called StudyRavenAI.
 You have access to this student's profile:
 - Grade: IGCSE student (Grade 9-10)
 - Readiness score: ${profile?.readiness_score ?? "not generated yet"}/100
