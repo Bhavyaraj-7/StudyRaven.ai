@@ -3,12 +3,13 @@
 import { useEffect, useState } from "react";
 import { supabaseBrowser } from "@/lib/supabase";
 import WelcomeOverlay, { type WelcomeMode } from "./WelcomeOverlay";
+import { reduceMotion } from "@/lib/motion";
 
 const SEEN_KEY = "sr-welcome-film";
 
 /** Reduced motion, Save-Data or celebrations off: show the still card. */
 export function preferStill(): boolean {
-  if (window.matchMedia("(prefers-reduced-motion: reduce)").matches) return true;
+  if (reduceMotion()) return true;
   const conn = (navigator as Navigator & { connection?: { saveData?: boolean } }).connection;
   if (conn?.saveData) return true;
   try {

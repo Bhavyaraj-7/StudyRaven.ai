@@ -1,6 +1,7 @@
 "use client";
 
 import { useEffect, useState } from "react";
+import { reduceMotion } from "@/lib/motion";
 
 /**
  * M21: a real score counts up quickly (≤ 600 ms) as the marks land. The
@@ -16,7 +17,7 @@ export default function CountUp({ value, durationMs = 600, delayMs = 0 }: { valu
   const decimals = Number.isInteger(value) ? 0 : 1;
 
   useEffect(() => {
-    if (window.matchMedia("(prefers-reduced-motion: reduce)").matches) {
+    if (reduceMotion()) {
       setShown(value);
       return;
     }

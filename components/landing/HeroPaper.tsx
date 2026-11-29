@@ -4,6 +4,7 @@ import { useEffect, useState } from "react";
 import examples from "@/content/hero-examples.json";
 import Segmented from "@/components/ui/Segmented";
 import MarkedExample, { type Example } from "./MarkedExample";
+import { reduceMotion } from "@/lib/motion";
 
 const EXAMPLES = examples as Example[];
 
@@ -20,7 +21,7 @@ export default function HeroPaper() {
   const [run, setRun] = useState(0);
 
   useEffect(() => {
-    const reduce = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+    const reduce = reduceMotion();
     const saveData = (navigator as Navigator & { connection?: { saveData?: boolean } }).connection?.saveData;
     if (!reduce && !saveData) setPlay(true);
   }, []);

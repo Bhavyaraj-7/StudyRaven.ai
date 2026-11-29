@@ -21,12 +21,16 @@ import Reveal from "@/components/ui/Reveal";
 import SiteFooter from "@/components/site/SiteFooter";
 import AccountDeletedNotice from "@/components/site/AccountDeletedNotice";
 
+const HEADLINE = "Study plans and marked mock tests for IGCSE and IB.";
+const d = (ms: number) => ({ "--delay": `${ms}ms` }) as React.CSSProperties;
+
 // Premium, minimal, trustworthy: mostly white and black, blue only for
 // actions, the examiner's pen and small accents. Hairlines, not tinted boxes.
 
 export default function Landing() {
   return (
     <main className="overflow-x-hidden bg-paper text-ink">
+      <div aria-hidden className="scroll-progress" />
       <StickyNav />
       <AccountDeletedNotice />
 
@@ -34,18 +38,24 @@ export default function Landing() {
       <header className="border-b border-grayline">
         <div className="mx-auto grid max-w-[1200px] grid-cols-1 items-center gap-12 px-5 pb-14 pt-28 md:pb-28 md:pt-40 lg:grid-cols-12 lg:gap-16">
           <div className="min-w-0 lg:col-span-6">
-            <p className="inline-flex items-center gap-2 rounded-pill border border-grayline px-3 py-1 text-sm text-graytext">
+            <p className="rise-in inline-flex items-center gap-2 rounded-pill border border-grayline px-3 py-1 text-sm text-graytext">
               <span aria-hidden className="h-1.5 w-1.5 rounded-pill bg-accent" />
               For IGCSE and IB, Grades 8–12
             </p>
             <h1 className="mt-6 text-[40px] font-semibold leading-[1.04] sm:text-h1 lg:text-hero">
-              Study plans and marked mock tests for IGCSE and IB.
+              {HEADLINE.split(" ").map((word, i) => (
+                <span key={i}>
+                  <span className="word-rise" style={d(80 + i * 45)}>
+                    {word}
+                  </span>{" "}
+                </span>
+              ))}
             </h1>
-            <p className="mt-6 max-w-[50ch] text-lg leading-relaxed text-graytext">
+            <p className="rise-in mt-6 max-w-[50ch] text-lg leading-relaxed text-graytext" style={d(520)}>
               Get a 7-day plan built around your exam dates, take AI-marked mocks, and see exactly where you dropped
               marks and which topics to fix.
             </p>
-            <div className="mt-10 flex flex-wrap gap-3">
+            <div className="rise-in mt-10 flex flex-wrap gap-3" style={d(620)}>
               <Button href="/signup" size="lg">
                 Start free
               </Button>
@@ -53,10 +63,12 @@ export default function Landing() {
                 Log in
               </Button>
             </div>
-            <p className="mt-4 text-sm text-graymute">Free plan · No card needed</p>
+            <p className="rise-in mt-4 text-sm text-graymute" style={d(720)}>
+              Free plan · No card needed
+            </p>
           </div>
           <div className="min-w-0 lg:col-span-6">
-            <div className="rounded-object bg-study-tint p-4 sm:p-8">
+            <div className="rise-in rounded-object bg-study-tint p-4 sm:p-8" style={d(300)}>
               <HeroPaper />
             </div>
           </div>
@@ -66,8 +78,8 @@ export default function Landing() {
       {/* ---------- Trust: only things that are true today ---------- */}
       <section aria-label="Why you can trust StudyRavenAI" className="border-b border-grayline">
         <ul className="mx-auto grid max-w-[1200px] grid-cols-1 gap-x-8 gap-y-4 px-5 py-6 sm:grid-cols-2 md:py-8 lg:grid-cols-4">
-          {TRUST.map((t) => (
-            <li key={t.title} className="flex items-start gap-3">
+          {TRUST.map((t, i) => (
+            <li key={t.title} className="rise-in flex items-start gap-3" style={d(800 + i * 70)}>
               <t.icon className="mt-0.5 h-5 w-5 shrink-0 text-accent" strokeWidth={1.75} aria-hidden />
               <div>
                 <div className="text-sm font-semibold">{t.title}</div>
@@ -81,6 +93,7 @@ export default function Landing() {
       {/* ---------- What it does ---------- */}
       <section id="features" className="mx-auto max-w-[1200px] px-5 py-16 md:py-32">
         <Reveal className="max-w-[640px]">
+          <span aria-hidden className="rule-grow mb-5" />
           <h2 className="text-h3 font-semibold md:text-h2">What StudyRavenAI does</h2>
           <p className="mt-4 text-lg text-graytext">Four tools that work together, from your first plan to the day of the exam.</p>
         </Reveal>
@@ -89,10 +102,10 @@ export default function Landing() {
             <Reveal
               key={f.title}
               delayMs={i * 80}
-              className={`border-b border-grayline py-8 sm:py-10 ${i % 2 === 0 ? "sm:border-r sm:pr-10" : "sm:pl-10"}`}
+              className={`group border-b border-grayline py-8 sm:py-10 ${i % 2 === 0 ? "sm:border-r sm:pr-10" : "sm:pl-10"}`}
             >
               <div className="flex items-center justify-between">
-                <f.icon className="h-6 w-6 text-accent" strokeWidth={1.5} aria-hidden />
+                <f.icon className="nudge h-6 w-6 text-accent" strokeWidth={1.5} aria-hidden />
                 {f.pro && (
                   <span className="rounded-pill border border-control-line px-2 py-0.5 text-xs font-medium text-graytext">
                     Pro
@@ -110,6 +123,7 @@ export default function Landing() {
       <section id="how" className="bg-inverse px-5 py-24 text-on-inverse md:py-32">
         <div className="mx-auto max-w-[1200px]">
           <Reveal>
+            <span aria-hidden className="rule-grow mb-5" />
             <h2 className="text-h3 font-semibold md:text-h2">How it works</h2>
           </Reveal>
           <ol className="mt-10 grid grid-cols-1 border-t border-on-inverse/15 md:mt-14 md:grid-cols-3">
@@ -119,7 +133,7 @@ export default function Landing() {
                 className={`border-b border-on-inverse/15 py-8 md:border-b-0 md:py-10 ${i > 0 ? "md:border-l md:pl-10" : ""} ${i < 2 ? "md:pr-10" : ""}`}
               >
                 <Reveal delayMs={i * 100}>
-                  <span className="grid h-11 w-11 place-items-center rounded-pill border border-on-inverse/25">
+                  <span className="pop-on-reveal grid h-11 w-11 place-items-center rounded-pill border border-on-inverse/25" style={d(150)}>
                     <s.icon className="h-5 w-5" strokeWidth={1.75} aria-hidden />
                   </span>
                   <h3 className="mt-6 text-lg font-semibold">{s.title}</h3>
@@ -147,9 +161,9 @@ export default function Landing() {
           </div>
         </Reveal>
         <Reveal delayMs={120}>
-          <ul className="border-t border-grayline">
-            {COLLEGE_TABS.map((t) => (
-              <li key={t.label} className="flex gap-4 border-b border-grayline py-5">
+          <ul className="stagger border-t border-grayline">
+            {COLLEGE_TABS.map((t, i) => (
+              <li key={t.label} className="flex gap-4 border-b border-grayline py-5" style={{ "--i": i } as React.CSSProperties}>
                 <span aria-hidden className="mt-2 h-1.5 w-1.5 shrink-0 rounded-pill bg-accent" />
                 <div>
                   <div className="font-semibold">{t.label}</div>
@@ -165,6 +179,7 @@ export default function Landing() {
       <section id="pricing" className="border-t border-grayline px-5 py-16 md:py-32">
         <div className="mx-auto max-w-[960px]">
           <Reveal className="text-center">
+            <span aria-hidden className="rule-grow mx-auto mb-5" />
             <h2 className="text-h3 font-semibold md:text-h2">Start free. Upgrade when you need more.</h2>
             <p className="mt-4 text-lg text-graytext">No credit card to start. Cancel Pro anytime.</p>
           </Reveal>
@@ -228,6 +243,7 @@ export default function Landing() {
       <section id="about" className="border-t border-grayline px-5 py-16 md:py-32">
         <div className="mx-auto grid max-w-[1200px] grid-cols-1 gap-10 lg:grid-cols-12 lg:gap-16">
           <Reveal className="lg:col-span-5">
+            <span aria-hidden className="rule-grow mb-5" />
             <h2 className="text-h3 font-semibold md:text-h2">Built by four 14-year-olds who lived the pain.</h2>
             <p className="mt-5 text-lg text-graytext">
               We&apos;re IGCSE students ourselves, buried in past papers, missed deadlines, and mark schemes that never
@@ -329,7 +345,7 @@ function PriceCard({
 }) {
   return (
     <div
-      className={`relative h-full rounded-object p-8 md:p-10 ${
+      className={`lift relative h-full rounded-object p-8 md:p-10 ${
         featured ? "bg-inverse text-on-inverse" : "bg-paper ring-1 ring-grayline"
       }`}
     >

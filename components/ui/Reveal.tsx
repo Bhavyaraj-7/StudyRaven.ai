@@ -1,6 +1,7 @@
 "use client";
 
 import { useEffect, useRef } from "react";
+import { reduceMotion } from "@/lib/motion";
 
 /**
  * M17: content pops in once (12px rise + fade, spring) when 30% of it
@@ -55,7 +56,7 @@ export default function Reveal({
 
   useEffect(() => {
     const el = ref.current;
-    if (!el || window.matchMedia("(prefers-reduced-motion: reduce)").matches) return;
+    if (!el || reduceMotion()) return;
     const io = getObserver();
     io.observe(el);
     return () => io.unobserve(el);

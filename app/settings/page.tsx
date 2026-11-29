@@ -17,6 +17,7 @@ import { useProfile } from "@/hooks/useProfile";
 import { supabaseBrowser } from "@/lib/supabase";
 import { SITE } from "@/lib/site";
 import { getStoredTheme, setStoredTheme, type Theme } from "@/lib/theme";
+import { getMotionPref, setMotionPref, type MotionPref } from "@/lib/motion";
 import DataControls from "@/components/settings/DataControls";
 
 const SECTIONS = [
@@ -32,6 +33,11 @@ const SECTIONS = [
 ];
 
 const GRADES = [6, 7, 8, 9, 10, 11, 12, 13];
+const MOTION = [
+  { value: "system", label: "Match device" },
+  { value: "full", label: "On" },
+  { value: "reduced", label: "Reduced" },
+];
 const THEMES = [
   { value: "light", label: "Light" },
   { value: "dark", label: "Dark" },
@@ -65,6 +71,7 @@ export default function SettingsPage() {
   const [savedAt, setSavedAt] = useState(0);
   const [saveError, setSaveError] = useState<string | null>(null);
   const [theme, setTheme] = useState<Theme>("system");
+  const [motion, setMotion] = useState<MotionPref>("system");
   const [celebrations, setCelebrations] = useState(true);
   const [crew, setCrew] = useState(true);
   const [unsubscribed, setUnsubscribed] = useState(false);
@@ -87,6 +94,7 @@ export default function SettingsPage() {
 
   useEffect(() => {
     setTheme(getStoredTheme());
+    setMotion(getMotionPref());
     try {
       setCelebrations(window.localStorage.getItem("sr-celebrations") !== "off");
       setCrew(window.localStorage.getItem("sr-crew") !== "off");
@@ -105,6 +113,11 @@ export default function SettingsPage() {
   function pickTheme(t: string) {
     setTheme(t as Theme);
     setStoredTheme(t as Theme);
+  }
+
+  function pickMotion(m: string) {
+    setMotion(m as MotionPref);
+    setMotionPref(m as MotionPref);
   }
 
   function toggleCelebrations(on: boolean) {
@@ -254,13 +267,20 @@ export default function SettingsPage() {
             <Segmented label="Theme" options={THEMES} value={theme} onChange={pickTheme} />
           </Section>
 
-          <Section id="motion" title="Motion" description="Animations always respect your device's reduce-motion setting.">
-            <Switch
-              checked={celebrations}
-              onChange={toggleCelebrations}
-              label="Celebrations"
-              description="Confetti for big moments, like your first marked mock, and the animated welcome film."
-            />
+          <Section
+            id="motion"
+            title="Motion"
+            description="Match device follows your device's reduce-motion setting. If animations never play for you, your device has them switched off: choose On."
+          >
+            <Segmented label="Animations" options={MOTION} value={motion} onChange={pickMotion} />
+            <div className="mt-4 border-t border-grayline pt-2">
+              <Switch
+                checked={celebrations}
+                onChange={toggleCelebrations}
+                label="Celebrations"
+                description="Confetti for big moments, like your first marked mock, and the animated welcome film."
+              />
+            </div>
             <div className="mt-2 border-t border-grayline pt-2">
               <Switch
                 checked={crew}

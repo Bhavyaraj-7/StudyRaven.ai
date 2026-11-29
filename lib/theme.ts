@@ -7,7 +7,7 @@ export type Theme = "light" | "dark" | "system";
 const KEY = "sr-theme";
 
 /** Inline <head> script: runs before paint so there's no light flash. */
-export const THEME_SCRIPT = `(function(){try{var t=localStorage.getItem("${KEY}");var d=t==="dark"||(t!=="light"&&window.matchMedia("(prefers-color-scheme: dark)").matches);document.documentElement.classList.toggle("dark",d);document.documentElement.classList.toggle("crew-off",localStorage.getItem("sr-crew")==="off")}catch(e){}})();`;
+export const THEME_SCRIPT = `(function(){try{var t=localStorage.getItem("${KEY}");var d=t==="dark"||(t!=="light"&&window.matchMedia("(prefers-color-scheme: dark)").matches);document.documentElement.classList.toggle("dark",d);document.documentElement.classList.toggle("crew-off",localStorage.getItem("sr-crew")==="off");var m=localStorage.getItem("sr-motion");if(m==="full"||m==="reduced")document.documentElement.dataset.motion=m}catch(e){}})();`;
 
 export function getStoredTheme(): Theme {
   try {

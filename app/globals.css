@@ -181,9 +181,12 @@
     outline-offset: 2px;
   }
 
+  /* Reduced motion: the device setting, unless the student chose
+     Settings › Motion › On (html[data-motion="full"]); or always, when they
+     chose Reduced (html[data-motion="reduced"]). See lib/motion.ts. */
   @media (prefers-reduced-motion: reduce) {
     /* 0.01ms, not 0ms: 0ms transitions never fire transitionend. */
-    :root {
+    :root:not([data-motion="full"]) {
       --dur-micro: 0.01ms;
       --dur-small: 0.01ms;
       --dur-medium: 0.01ms;
@@ -191,9 +194,9 @@
       --dur-stamp: 0.01ms;
       --dur-signature: 0.01ms;
     }
-    *,
-    *::before,
-    *::after {
+    html:not([data-motion="full"]) *,
+    html:not([data-motion="full"]) *::before,
+    html:not([data-motion="full"]) *::after {
       animation-duration: 0.01ms !important;
       animation-iteration-count: 1 !important;
       transition-duration: 0.01ms !important;
@@ -201,6 +204,23 @@
       animation-delay: 0ms !important;
       transition-delay: 0ms !important;
     }
+  }
+  :root[data-motion="reduced"] {
+    --dur-micro: 0.01ms;
+    --dur-small: 0.01ms;
+    --dur-medium: 0.01ms;
+    --dur-large: 0.01ms;
+    --dur-stamp: 0.01ms;
+    --dur-signature: 0.01ms;
+  }
+  html[data-motion="reduced"] *,
+  html[data-motion="reduced"] *::before,
+  html[data-motion="reduced"] *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+    animation-delay: 0ms !important;
+    transition-delay: 0ms !important;
   }
 
   @media (forced-colors: active) {
@@ -355,10 +375,14 @@
     animation: pen-scribble 1.4s var(--ease-out) infinite;
   }
   @media (prefers-reduced-motion: reduce) {
-    .pen-scribble {
+    html:not([data-motion="full"]) .pen-scribble {
       animation: none;
       stroke-dashoffset: 0;
     }
+  }
+  html[data-motion="reduced"] .pen-scribble {
+    animation: none;
+    stroke-dashoffset: 0;
   }
 
   /* Ink Crew (§5.6): a slow breath and a blink every few seconds, only
@@ -397,9 +421,12 @@
     animation-play-state: running;
   }
   @media (prefers-reduced-motion: reduce) {
-    .crew [data-part] {
+    html:not([data-motion="full"]) .crew [data-part] {
       animation: none !important;
     }
+  }
+  html[data-motion="reduced"] .crew [data-part] {
+    animation: none !important;
   }
   /* Settings › Show the Ink Crew (off) */
   .crew-off [data-crew],
@@ -451,6 +478,96 @@
         var(--shadow-float),
         0 0 0 2px rgb(var(--area-bright) / 0.35);
     }
+  }
+
+  /* Hero headline: each word rises into place, one after another. */
+  @keyframes word-rise {
+    from {
+      opacity: 0;
+      transform: translateY(0.4em);
+    }
+    to {
+      opacity: 1;
+      transform: none;
+    }
+  }
+  .word-rise {
+    display: inline-block;
+    animation: word-rise var(--dur-large) var(--ease-spring) both;
+    animation-delay: var(--delay, 0ms);
+  }
+
+  /* A 2px blue bar at the top of long pages shows how far you've read.
+     Pure CSS (scroll-driven animation); browsers without it show nothing,
+     and it's hidden when motion is reduced. */
+  .scroll-progress {
+    display: none;
+  }
+  @supports (animation-timeline: scroll()) {
+    .scroll-progress {
+      display: block;
+      position: fixed;
+      inset: 0 0 auto 0;
+      z-index: 60;
+      height: 2px;
+      background: rgb(var(--accent));
+      transform-origin: left;
+      animation: grow-x linear both;
+      animation-timeline: scroll(root);
+      pointer-events: none;
+    }
+    @media (prefers-reduced-motion: reduce) {
+      html:not([data-motion="full"]) .scroll-progress {
+        display: none;
+      }
+    }
+    html[data-motion="reduced"] .scroll-progress {
+      display: none;
+    }
+  }
+
+  /* A short blue rule above a section heading grows in when the section
+     scrolls into view. Fully drawn without JavaScript. */
+  .rule-grow {
+    display: block;
+    height: 2px;
+    width: 40px;
+    background: rgb(var(--accent));
+    transform-origin: left;
+  }
+  [data-reveal="pending"] .rule-grow {
+    transform: scaleX(0);
+  }
+  [data-reveal="shown"] .rule-grow {
+    animation: grow-x var(--dur-large) var(--ease-out) 150ms both;
+  }
+
+  /* Children of a revealed block rise in one by one (set --i on each). */
+  [data-reveal="pending"] .stagger > * {
+    opacity: 0;
+  }
+  [data-reveal="shown"] .stagger > * {
+    animation: page-in var(--dur-medium) var(--ease-out) both;
+    animation-delay: calc(var(--i, 0) * 60ms + 120ms);
+  }
+
+  /* A badge or icon pops when its <Reveal> section scrolls in. */
+  [data-reveal="pending"] .pop-on-reveal {
+    opacity: 0;
+  }
+  [data-reveal="shown"] .pop-on-reveal {
+    animation: pop-in var(--dur-medium) var(--ease-spring) both;
+    animation-delay: var(--delay, 0ms);
+  }
+
+  /* Icons nudge on hover of their card (pointer devices only). */
+  @media (hover: hover) {
+    .group:hover .nudge {
+      transform: translateY(-2px) rotate(-4deg);
+    }
+  }
+  .nudge {
+    transition: transform var(--dur-small) var(--ease-spring);
   }
 
   /* One-time pop for badges and stamps. */

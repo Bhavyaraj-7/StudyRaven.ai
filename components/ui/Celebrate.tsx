@@ -1,6 +1,7 @@
 "use client";
 
 import { useEffect, useRef, useState } from "react";
+import { reduceMotion } from "@/lib/motion";
 
 const COLOURS = ["--accent", "--area-study-bright", "--area-profile-bright", "--area-compete-bright", "--ink"];
 const PIECES = 70;
@@ -17,7 +18,7 @@ export default function Celebrate({ fire }: { fire: boolean }) {
 
   useEffect(() => {
     if (!fire) return;
-    let off = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+    let off = reduceMotion();
     try {
       off ||= window.localStorage.getItem("sr-celebrations") === "off";
     } catch {
