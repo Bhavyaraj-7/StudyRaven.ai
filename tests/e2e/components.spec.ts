@@ -28,8 +28,8 @@ test("a marked score counts up to the real total and announces it once", async (
   await expect(section.getByText("Marked: 31 out of 40. Predicted grade A.")).toHaveCount(1);
   await page.getByRole("button", { name: "Replay marking" }).click();
   await page.getByRole("button", { name: "Replay marking" }).click();
-  // Replaying swaps the card; it never stacks a second one.
-  await expect(section.getByText("Raw score")).toHaveCount(1);
+  // Replaying swaps the card; it never stacks another (the second card is the gated example).
+  await expect(section.getByText("Raw score")).toHaveCount(2);
   await expect(section.locator('[aria-hidden="true"]', { hasText: /^31$/ })).toBeVisible();
   await expect(section.getByText("Predicted from this mock, not an official grade")).toBeVisible();
 });
@@ -87,4 +87,11 @@ test("mark receipts say what was earned and missed, and flagging fails politely 
   await q2.getByRole("button", { name: "This mark looks wrong" }).click();
   await q2.getByRole("button", { name: "Flag this mark" }).click();
   await expect(q2.getByRole("alert")).toContainText("Email");
+});
+
+test("a hidden predicted grade says why and links to how marking is checked", async ({ page }) => {
+  await page.goto("/dev/components");
+  const section = page.locator("section", { hasText: "Marked score" });
+  await expect(section.getByText("No predicted grade yet")).toBeVisible();
+  await expect(section.getByRole("link", { name: "How we check" })).toHaveAttribute("href", "/accuracy");
 });

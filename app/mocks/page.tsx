@@ -32,6 +32,8 @@ interface Result {
   score: number;
   max_score: number;
   predicted_grade: string | null;
+  /** Set when the accuracy gate hides the predicted grade. */
+  predicted_grade_note?: string | null;
   feedback: string;
   topic_breakdown: { topic: string; correct: number; total: number; comment: string }[];
   /** Per-question receipts from the consistent marker (absent from older servers). */
@@ -379,6 +381,7 @@ export default function MocksPage() {
             score={result.score}
             maxScore={result.max_score}
             predictedGrade={result.predicted_grade}
+            predictedGradeNote={result.predicted_grade_note}
             feedback={result.feedback}
           />
 

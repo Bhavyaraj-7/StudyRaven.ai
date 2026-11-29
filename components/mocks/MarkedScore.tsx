@@ -12,11 +12,14 @@ export default function MarkedScore({
   score,
   maxScore,
   predictedGrade,
+  predictedGradeNote,
   feedback,
 }: {
   score: number;
   maxScore: number;
   predictedGrade?: string | null;
+  /** Why there's no predicted grade (the accuracy gate), shown in its place. */
+  predictedGradeNote?: string | null;
   feedback?: string;
 }) {
   return (
@@ -61,11 +64,23 @@ export default function MarkedScore({
           <div className="mt-1 text-sm text-graytext">Raw score</div>
         </div>
 
-        {predictedGrade && (
+        {predictedGrade ? (
           <div className="pop-in" style={{ "--delay": "1200ms" } as React.CSSProperties}>
             <div className="font-display text-h1 font-semibold">{predictedGrade}</div>
             <div className="mt-1 max-w-[24ch] text-sm text-graytext">Predicted from this mock, not an official grade</div>
           </div>
+        ) : (
+          predictedGradeNote && (
+            <div className="pop-in max-w-[32ch]" style={{ "--delay": "1200ms" } as React.CSSProperties}>
+              <div className="text-sm font-semibold">No predicted grade yet</div>
+              <p className="mt-1 text-sm text-graytext">
+                {predictedGradeNote}{" "}
+                <a href="/accuracy" className="font-medium text-accent underline-offset-4 hover:underline">
+                  How we check
+                </a>
+              </p>
+            </div>
+          )
         )}
       </div>
 
