@@ -4,7 +4,7 @@
 
 Draft · last updated 23 November 2026
 
-StudyRaven ({{SITE_URL}}) is run by {{OPERATOR}}, {{OPERATOR_CITY}}, India ("we"). This page explains what we collect, why, who helps us process it, and what you can ask us to do with it. Questions: {{CONTACT_EMAIL}}.
+StudyRavenAI ({{SITE_URL}}) is run by {{OPERATOR}}, {{OPERATOR_CITY}}, India ("we"). This page explains what we collect, why, who helps us process it, and what you can ask us to do with it. Questions: {{CONTACT_EMAIL}}.
 
 ## The short version
 
@@ -15,7 +15,7 @@ StudyRaven ({{SITE_URL}}) is run by {{OPERATOR}}, {{OPERATOR_CITY}}, India ("we"
 
 ## Students under 18
 
-Most StudyRaven users are under 18. Under India's Digital Personal Data Protection Act, 2023, a person under 18 is a child, and their data needs a parent or guardian's consent. If you are under 18, use StudyRaven only with your parent or guardian's agreement. We are building a step where a parent confirms consent by email. Until then, a parent or guardian can email {{CONTACT_EMAIL}} at any time to see or delete their child's data.
+Most StudyRavenAI users are under 18. Under India's Digital Personal Data Protection Act, 2023, a person under 18 is a child, and their data needs a parent or guardian's consent. If you are under 18, use StudyRavenAI only with your parent or guardian's agreement. We are building a step where a parent confirms consent by email. Until then, a parent or guardian can email {{CONTACT_EMAIL}} at any time to see or delete their child's data.
 
 ## What we collect and why
 

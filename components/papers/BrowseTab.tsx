@@ -64,12 +64,12 @@ export default function BrowseTab({ mode }: { mode: "papers" | "marks" }) {
         ))}
       </div>
       <p className="mt-4 text-xs text-graymute">
-        StudyRaven does not host papers. All links open the original source in a new tab.
+        StudyRavenAI does not host papers. All links open the original source in a new tab.
       </p>
       <p className="mt-2 text-xs text-graymute">
         Past papers and mark schemes are the copyright of their respective exam
         boards (Cambridge Assessment International Education, Pearson Edexcel).
-        StudyRaven.ai is not affiliated with or endorsed by any exam board.
+        StudyRavenAI is not affiliated with or endorsed by any exam board.
       </p>
     </div>
   );

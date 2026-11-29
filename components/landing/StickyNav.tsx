@@ -70,7 +70,7 @@ export default function StickyNav() {
             </span>
             <span>
               StudyRaven
-              <span className="hidden min-[400px]:inline text-graymute">.ai</span>
+              <span className="text-graymute">AI</span>
             </span>
           </Link>
 

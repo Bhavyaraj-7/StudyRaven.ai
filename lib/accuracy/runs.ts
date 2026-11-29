@@ -31,7 +31,7 @@ export function toMarkedAnswers(raw: RawAnswer[]): MarkedAnswer[] {
 export const METHOD =
   "Teachers marked anonymised answers blind, without seeing the AI's mark or each other's. The AI marked the same answers. " +
   "A script counts only when every answer has an AI mark and at least one teacher mark; where two teachers marked, their average is used. " +
-  "Grades use StudyRaven's own estimated boundaries for each paper, not official ones.";
+  "Grades use StudyRavenAI's own estimated boundaries for each paper, not official ones.";
 
 export function runRow(subject: { key: string; label: string }, r: AccuracyResult, bar: Bar, userId: string) {
   return {
