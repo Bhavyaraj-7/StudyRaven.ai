@@ -64,6 +64,13 @@ export function MarkedDemo() {
           feedback="Strong on forces and energy. Two method marks dropped on units in question 4."
         />
       </div>
+      <div className="mt-4">
+        <MarkedScore
+          score={22}
+          maxScore={40}
+          predictedGradeNote="Predicted grades for this subject appear once our marking has been checked against teachers."
+        />
+      </div>
       <div className="flex flex-wrap items-center gap-6">
         <Button variant="secondary" onClick={() => setRun((r) => r + 1)}>
           Replay marking
