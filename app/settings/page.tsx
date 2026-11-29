@@ -65,6 +65,7 @@ export default function SettingsPage() {
   const [saveError, setSaveError] = useState<string | null>(null);
   const [theme, setTheme] = useState<Theme>("system");
   const [celebrations, setCelebrations] = useState(true);
+  const [crew, setCrew] = useState(true);
   const [unsubscribed, setUnsubscribed] = useState(false);
   const [emailSaving, setEmailSaving] = useState(false);
   const [cancelling, setCancelling] = useState(false);
@@ -87,6 +88,7 @@ export default function SettingsPage() {
     setTheme(getStoredTheme());
     try {
       setCelebrations(window.localStorage.getItem("sr-celebrations") !== "off");
+      setCrew(window.localStorage.getItem("sr-crew") !== "off");
     } catch {
       // storage blocked: keep the default
     }
@@ -109,6 +111,17 @@ export default function SettingsPage() {
     try {
       if (on) window.localStorage.removeItem("sr-celebrations");
       else window.localStorage.setItem("sr-celebrations", "off");
+    } catch {
+      // storage blocked: the choice lasts for this visit only
+    }
+  }
+
+  function toggleCrew(on: boolean) {
+    setCrew(on);
+    document.documentElement.classList.toggle("crew-off", !on);
+    try {
+      if (on) window.localStorage.removeItem("sr-crew");
+      else window.localStorage.setItem("sr-crew", "off");
     } catch {
       // storage blocked: the choice lasts for this visit only
     }
@@ -247,6 +260,14 @@ export default function SettingsPage() {
               label="Celebrations"
               description="Confetti for big moments, like your first marked mock, and the animated welcome film."
             />
+            <div className="mt-2 border-t border-grayline pt-2">
+              <Switch
+                checked={crew}
+                onChange={toggleCrew}
+                label="Show the Ink Crew"
+                description="Rook and friends cheer you on around the app. Turn them off for a quieter look."
+              />
+            </div>
             <div className="mt-4 border-t border-grayline pt-4">
               <Button variant="quiet" onClick={() => setFilm(preferStill() ? "still" : "film")}>
                 Watch the welcome film again
