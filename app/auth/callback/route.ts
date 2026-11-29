@@ -2,11 +2,21 @@ import { NextResponse } from "next/server";
 import { createServerClient, type CookieOptions } from "@supabase/ssr";
 import { cookies } from "next/headers";
 import { safeRedirectPath } from "@/lib/safe-redirect";
+import { SCHOOL_BLOCKED, isSchoolBlock } from "@/lib/auth-errors";
 
 export async function GET(req: Request) {
   const url = new URL(req.url);
   const code = url.searchParams.get("code");
   const next = safeRedirectPath(url.searchParams.get("next"));
+
+  // Google sent the student back with an error (e.g. a school account that
+  // blocks unapproved apps). Show it in plain words on the sign-in page.
+  const oauthError = url.searchParams.get("error");
+  if (oauthError) {
+    const description = url.searchParams.get("error_description");
+    const reason = isSchoolBlock(oauthError, description) ? SCHOOL_BLOCKED : description || oauthError;
+    return NextResponse.redirect(new URL(`/login?error=${encodeURIComponent(reason)}`, req.url));
+  }
 
   if (!code) {
     return NextResponse.redirect(new URL("/login?error=missing_code", req.url));
