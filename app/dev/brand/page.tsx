@@ -26,17 +26,17 @@ export default function BrandPage() {
           <div className="mt-6 flex flex-wrap items-end gap-8">
             {SIZES.map((s) => (
               <span key={s} className="flex flex-col items-center gap-2">
-                <LogoMark size={s} label={`StudyRaven logo, ${s}px`} />
+                <LogoMark size={s} label={`StudyRavenAI logo, ${s}px`} />
                 <span className="text-xs text-graymute">{s}px</span>
               </span>
             ))}
             <span className="flex items-center gap-2 text-[19px] font-semibold tracking-tight">
               <LogoMark size={32} />
-              StudyRaven<span className="text-graymute">.ai</span>
+              StudyRaven<span className="text-graymute">AI</span>
             </span>
             <span className="flex items-center gap-2 rounded-input bg-inverse px-4 py-3 text-[19px] font-semibold tracking-tight text-on-inverse">
               <LogoMark size={32} onDark />
-              StudyRaven
+              StudyRavenAI
             </span>
           </div>
         </section>

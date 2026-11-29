@@ -58,7 +58,7 @@ export default function ParentDecision({ token, student, initial }: { token: str
             </p>
           )}
           <p className="font-medium">
-            I am {student}&apos;s parent or guardian, and I agree to StudyRaven emailing me this weekly summary of their
+            I am {student}&apos;s parent or guardian, and I agree to StudyRavenAI emailing me this weekly summary of their
             study activity.
           </p>
           <div className="mt-6 flex flex-wrap gap-3">

@@ -9,9 +9,9 @@ import { SITE } from "@/lib/site";
 import { cn } from "@/lib/utils";
 
 export const metadata: Metadata = {
-  title: "About — StudyRaven",
+  title: "About — StudyRavenAI",
   description:
-    "What StudyRaven is, who it's for, and a short guide to every feature: marked mocks, mark schemes, the AI tutor, Studio, flashcards, plans and the college guide.",
+    "What StudyRavenAI is, who it's for, and a short guide to every feature: marked mocks, mark schemes, the AI tutor, Studio, flashcards, plans and the college guide.",
 };
 
 const slug = (s: string) => s.toLowerCase().replace(/[^a-z]+/g, "-");
@@ -36,10 +36,10 @@ export default function AboutPage() {
       <StickyNav />
 
       <section className="page-in mx-auto max-w-[1200px] px-5 pb-16 pt-32 md:pb-24 md:pt-40">
-        <p className="text-sm font-semibold text-accent">About StudyRaven</p>
+        <p className="text-sm font-semibold text-accent">About StudyRavenAI</p>
         <h1 className="mt-4 max-w-[18ch] font-display text-h1 font-semibold">A study app that marks like an examiner.</h1>
         <p className="mt-6 max-w-[60ch] text-lg text-graytext">
-          StudyRaven helps IGCSE and IB students practise, get their answers marked against the mark scheme, and see
+          StudyRavenAI helps IGCSE and IB students practise, get their answers marked against the mark scheme, and see
           exactly where the marks went. It&apos;s made by IGCSE students, for the exams we sit too.
         </p>
         <nav aria-label="Feature groups" className="mt-10 flex flex-wrap gap-2">

@@ -54,7 +54,7 @@ export default function WelcomeOverlay({
         onClick={(e) => e.stopPropagation()}
       >
         <h2 id="welcome-title" className="sr-only">
-          {first ? `Welcome to StudyRaven, ${first}` : "Welcome to StudyRaven"}
+          {first ? `Welcome to StudyRavenAI, ${first}` : "Welcome to StudyRavenAI"}
         </h2>
         <p id="welcome-desc" className="sr-only">
           A short welcome: an answer is marked tick by tick against the mark scheme, then your subjects appear. Take your

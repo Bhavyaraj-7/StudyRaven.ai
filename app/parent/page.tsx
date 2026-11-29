@@ -10,7 +10,7 @@ import LogoMark from "@/components/brand/LogoMark";
 // database fetch and show a stale choice.
 export const dynamic = "force-dynamic";
 export const fetchCache = "force-no-store";
-export const metadata: Metadata = { title: "Weekly study summary — StudyRaven", robots: { index: false, follow: false } };
+export const metadata: Metadata = { title: "Weekly study summary — StudyRavenAI", robots: { index: false, follow: false } };
 
 async function load(token: string): Promise<{ student: string; status: ParentStatus } | null> {
   const secret = linkSecret();
@@ -37,7 +37,7 @@ export default async function ParentPage({ searchParams }: { searchParams: { tok
           <Link href="/" className="flex items-center gap-2 text-[18px] font-semibold tracking-tight">
             <LogoMark size={30} />
             <span>
-              StudyRaven<span className="text-graymute">.ai</span>
+              StudyRaven<span className="text-graymute">AI</span>
             </span>
           </Link>
         </div>
@@ -62,7 +62,7 @@ export default async function ParentPage({ searchParams }: { searchParams: { tok
               {data.student} would like to share a weekly study summary with you.
             </h1>
             <p className="mt-4 max-w-[60ch] text-graytext">
-              StudyRaven is an exam-practice app. Once a week we&apos;d email you a few numbers from {data.student}&apos;s
+              StudyRavenAI is an exam-practice app. Once a week we&apos;d email you a few numbers from {data.student}&apos;s
               account. No ads, and you can stop with one click.
             </p>
 

@@ -62,7 +62,7 @@ export default function Landing() {
       </header>
 
       {/* ---------- Trust: only things that are true today ---------- */}
-      <section aria-label="Why you can trust StudyRaven" className="border-b border-grayline">
+      <section aria-label="Why you can trust StudyRavenAI" className="border-b border-grayline">
         <ul className="mx-auto grid max-w-[1200px] grid-cols-1 gap-x-8 gap-y-4 px-5 py-6 sm:grid-cols-2 md:py-8 lg:grid-cols-4">
           {TRUST.map((t) => (
             <li key={t.title} className="flex items-start gap-3">
@@ -79,7 +79,7 @@ export default function Landing() {
       {/* ---------- What it does ---------- */}
       <section id="features" className="mx-auto max-w-[1200px] px-5 py-16 md:py-32">
         <Reveal className="max-w-[640px]">
-          <h2 className="text-h3 font-semibold md:text-h2">What StudyRaven does</h2>
+          <h2 className="text-h3 font-semibold md:text-h2">What StudyRavenAI does</h2>
           <p className="mt-4 text-lg text-graytext">Four tools that work together, from your first plan to the day of the exam.</p>
         </Reveal>
         <div className="mt-10 grid grid-cols-1 border-t border-grayline sm:grid-cols-2 md:mt-14">
@@ -272,7 +272,7 @@ const FEATURES: { icon: LucideIcon; title: string; desc: string; pro?: boolean }
   },
   {
     icon: Layers,
-    title: "StudyRaven Studio",
+    title: "StudyRavenAI Studio",
     desc: "Turn any topic or PDF into a summary, study guide, slide deck, flashcards, mind map or quiz.",
   },
   {
@@ -289,7 +289,7 @@ const FEATURES: { icon: LucideIcon; title: string; desc: string; pro?: boolean }
 ];
 
 const STEPS: { icon: LucideIcon; title: string; body: string }[] = [
-  { icon: ListChecks, title: "Tell StudyRaven about you", body: "Add your curriculum, subjects, exam dates and target grades." },
+  { icon: ListChecks, title: "Tell StudyRavenAI about you", body: "Add your curriculum, subjects, exam dates and target grades." },
   { icon: Target, title: "Get your study plan", body: "A 7-day plan with three tasks a day, weighted towards your nearest exams." },
   { icon: ClipboardCheck, title: "Practise and track", body: "Take mocks, see where you dropped marks, and keep every deadline in one place." },
 ];

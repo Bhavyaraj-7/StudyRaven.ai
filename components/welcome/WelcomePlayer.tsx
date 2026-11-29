@@ -10,7 +10,7 @@ import type { WelcomeProps } from "./shared";
  * Remotion never touches any other page's bundle.
  *
  * Licence: Remotion is free for individuals and companies of up to three
- * people. The founder confirmed StudyRaven qualifies (3 or fewer people work
+ * people. The founder confirmed StudyRavenAI qualifies (3 or fewer people work
  * on it); revisit if the team grows past three.
  */
 export default function WelcomePlayer({ onEnded, ...props }: WelcomeProps & { onEnded: () => void }) {

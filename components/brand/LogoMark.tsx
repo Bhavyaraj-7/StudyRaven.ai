@@ -2,7 +2,7 @@ import Image from "next/image";
 import { cn } from "@/lib/utils";
 
 /**
- * The StudyRaven raven in a mortarboard (the founder's artwork, cut out to a
+ * The StudyRavenAI raven in a mortarboard (the founder's artwork, cut out to a
  * transparent PNG). The raven is black, so on dark surfaces it sits on a
  * light tile: always when `onDark`, and in dark mode everywhere else.
  */
@@ -15,7 +15,7 @@ export default function LogoMark({
   size?: number;
   /** The surface behind it is dark even in light mode (e.g. the footer). */
   onDark?: boolean;
-  /** Name it when it stands alone; leave empty when "StudyRaven" is next to it. */
+  /** Name it when it stands alone; leave empty when "StudyRavenAI" is next to it. */
   label?: string;
   className?: string;
 }) {

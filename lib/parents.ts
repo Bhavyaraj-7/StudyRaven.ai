@@ -153,7 +153,7 @@ function shell(title: string, body: string, footer: string): string {
   <table width="100%" cellpadding="0" cellspacing="0" style="padding:32px 16px"><tr><td align="center">
     <table width="560" cellpadding="0" cellspacing="0" style="max-width:560px;border:1px solid ${LINE};border-radius:16px">
       <tr><td style="padding:32px">
-        <div style="font-weight:700;font-size:18px">StudyRaven<span style="color:${GRAY}">.ai</span></div>
+        <div style="font-weight:700;font-size:18px">StudyRaven<span style="color:${GRAY}">AI</span></div>
         <h1 style="margin:24px 0 12px;font-size:26px;line-height:1.25;font-weight:600">${title}</h1>
         <div style="font-size:16px;line-height:1.6;color:${GRAY}">${body}</div>
       </td></tr>
@@ -172,7 +172,7 @@ export function inviteEmail(opts: { studentFirst: string; link: string; supportE
     subject: `${opts.studentFirst} invited you to their weekly study summary`,
     html: shell(
       `${name} would like to share their week with you`,
-      `<p>${name} uses StudyRaven to practise for exams. They invited you to get a short summary once a week: mocks taken, average score, tasks done, study streak and the next exam.</p>
+      `<p>${name} uses StudyRavenAI to practise for exams. They invited you to get a short summary once a week: mocks taken, average score, tasks done, study streak and the next exam.</p>
        <p>You will <strong style="color:${INK}">not</strong> see their answers, essays or chats.</p>
        <p style="margin:24px 0">${button(opts.link, "See it and decide")}</p>
        <p>Nothing is sent until you agree, and you can stop at any time.</p>`,
@@ -195,13 +195,13 @@ export function weeklyEmail(opts: { studentFirst: string; summary: WeeklySummary
   ].join("");
   const quiet = s.mocks === 0 && s.tasksDone === 0 && s.streak === 0;
   return {
-    subject: `${opts.studentFirst}'s week on StudyRaven`,
+    subject: `${opts.studentFirst}'s week on StudyRavenAI`,
     html: shell(
       `${name}'s week`,
       `<table width="100%" cellpadding="0" cellspacing="0" style="font-size:15px">${rows}</table>
        ${
          quiet
-           ? `<p style="margin-top:20px;padding:16px;background:${TINT};border-radius:12px;color:${INK}">A quiet week on StudyRaven. They may have revised another way this week.</p>`
+           ? `<p style="margin-top:20px;padding:16px;background:${TINT};border-radius:12px;color:${INK}">A quiet week on StudyRavenAI. They may have revised another way this week.</p>`
            : ""
        }
        <p style="margin-top:20px">These are counts from the app, not grades or predictions.</p>`,

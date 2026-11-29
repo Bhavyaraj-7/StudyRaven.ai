@@ -20,13 +20,13 @@ Supabase's built-in email only sends a handful of emails an hour, and Resend's f
    | Field | Value |
    |---|---|
    | Sender email | `no-reply@studyravenai.com` |
-   | Sender name | `StudyRaven` |
+   | Sender name | `StudyRavenAI` |
    | Host | `smtp.resend.com` |
    | Port | `465` (if password-reset emails fail, try `587`) |
    | Username | `resend` |
    | Password | the API key from step 4 |
 
-6. **Vercel → Settings → Environment Variables (Production):** set `RESEND_FROM_EMAIL` = `StudyRaven <no-reply@studyravenai.com>`, then redeploy.
+6. **Vercel → Settings → Environment Variables (Production):** set `RESEND_FROM_EMAIL` = `StudyRavenAI <no-reply@studyravenai.com>`, then redeploy.
 7. **Supabase → Edge Functions → Secrets:** set the same `RESEND_FROM_EMAIL`.
 8. **Test it:** sign up with a new email and check the inbox (and spam). Then try "Forgot password".
 
@@ -35,9 +35,9 @@ Supabase's built-in email only sends a handful of emails an hour, and Resend's f
 
 ## D. Answers Claude still needs
 1. Are the 4 email jobs scheduled in Supabase (deadline, exam, abandoned-mock, weekly digest)? If yes, "email reminders" can go back into the landing copy.
-2. **Vercel plan.** Hobby is for non-commercial use only, and StudyRaven takes payments. Pro costs about $20/month. Your call.
+2. **Vercel plan.** Hobby is for non-commercial use only, and StudyRavenAI takes payments. Pro costs about $20/month. Your call.
 3. **Supabase plan.** The Free plan has no backups and can pause projects (you saw "paused" earlier). Pro costs about $25/month. Your call.
 4. **Self-granted Pro check.** Run `select user_id, razorpay_id, current_period_end from subscriptions where plan = 'pro';` and compare it with Razorpay. Tell Claude about any fakes.
-5. **Remotion licence:** how many people work on StudyRaven (4 are listed on the site)?
+5. **Remotion licence:** how many people work on StudyRavenAI (4 are listed on the site)?
 6. **OpenRouter → Settings → Privacy:** is "allow providers that may train on inputs" turned **off**?
 7. **A test account** (email and password) so Claude can measure the logged-in pages.
