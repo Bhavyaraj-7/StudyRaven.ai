@@ -4,6 +4,7 @@ import ParentDecision from "@/components/parents/ParentDecision";
 import { supabaseAdmin } from "@/lib/supabase-server";
 import { firstNameOf, linkSecret, verifyLink, type ParentStatus } from "@/lib/parents";
 import { SITE } from "@/lib/site";
+import LogoMark from "@/components/brand/LogoMark";
 
 // Always read the parent's current answer: Next would otherwise cache the
 // database fetch and show a stale choice.
@@ -33,8 +34,11 @@ export default async function ParentPage({ searchParams }: { searchParams: { tok
     <main className="min-h-screen bg-paper text-ink">
       <header className="border-b border-grayline">
         <div className="mx-auto flex h-16 max-w-[720px] items-center px-5">
-          <Link href="/" className="text-[18px] font-semibold tracking-tight">
-            StudyRaven<span className="text-graymute">.ai</span>
+          <Link href="/" className="flex items-center gap-2 text-[18px] font-semibold tracking-tight">
+            <LogoMark size={30} />
+            <span>
+              StudyRaven<span className="text-graymute">.ai</span>
+            </span>
           </Link>
         </div>
       </header>

@@ -4,6 +4,7 @@ import Link from "next/link";
 import { useEffect, useRef, useState } from "react";
 import { Menu, X } from "lucide-react";
 import { cn } from "@/lib/utils";
+import LogoMark from "@/components/brand/LogoMark";
 
 // Absolute (/#…) so the same nav works on About and Contact too.
 const LINKS = [
@@ -67,9 +68,7 @@ export default function StickyNav() {
             href="/"
             className="flex items-center gap-2 font-semibold text-[19px] tracking-tight whitespace-nowrap min-w-0"
           >
-            <span className="w-[26px] h-[26px] shrink-0 rounded-[7px] bg-ink text-paper inline-flex items-center justify-center font-mono text-[14px]">
-              S
-            </span>
+            <LogoMark size={32} />
             <span>
               StudyRaven
               <span className="hidden min-[400px]:inline text-graymute">.ai</span>

@@ -1,5 +1,6 @@
 import Link from "next/link";
 import { SITE, TRADEMARK_NOTE } from "@/lib/site";
+import LogoMark from "@/components/brand/LogoMark";
 
 const COLUMNS: { title: string; items: { label: string; href: string }[] }[] = [
   {
@@ -35,7 +36,7 @@ export default function SiteFooter() {
       <div className="mx-auto grid max-w-[1200px] grid-cols-2 gap-10 md:grid-cols-4">
         <div className="col-span-2 md:col-span-1">
           <Link href="/" className="flex items-center gap-2 text-lg font-semibold">
-            <span className="grid h-7 w-7 place-items-center rounded-input bg-on-inverse font-mono text-sm text-inverse">S</span>
+            <LogoMark size={32} onDark />
             <span>
               StudyRaven<span className="text-on-inverse/70">.ai</span>
             </span>

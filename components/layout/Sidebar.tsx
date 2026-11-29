@@ -18,6 +18,7 @@ import {
   Target,
 } from "lucide-react";
 import { cn } from "@/lib/utils";
+import LogoMark from "@/components/brand/LogoMark";
 
 const NAV = [
   { href: "/dashboard", label: "Home", icon: LayoutDashboard },
@@ -47,11 +48,11 @@ export default function Sidebar() {
 
   return (
     <aside className="hidden md:flex flex-col w-[240px] shrink-0 border-r border-grayline bg-paper h-screen sticky top-0">
-      <Link
-        href="/dashboard"
-        className="px-6 py-6 font-mono font-bold text-xl tracking-tight"
-      >
-        StudyRaven<span className="text-graymute">.ai</span>
+      <Link href="/dashboard" className="flex items-center gap-2 px-5 py-5 text-[19px] font-semibold tracking-tight">
+        <LogoMark size={32} />
+        <span>
+          StudyRaven<span className="text-graymute">.ai</span>
+        </span>
       </Link>
       <nav className="flex-1 px-3">
         {NAV.map(({ href, label, icon: Icon }) => {
