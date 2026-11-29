@@ -7,6 +7,7 @@ import { aiErrorResponse } from "@/lib/ai/errors";
 import { escapeHtml, sendLifecycleEmail } from "@/lib/resend";
 import { markAgainstScheme, mapLimit, supabaseMarkCache } from "@/lib/marking/scheme-marker";
 import { answerFor, droppedMarks, schemeFor, totalMarks, type QuestionReceipt } from "@/lib/marking/paper";
+import { GATE_MESSAGE, predictedGradeGate } from "@/lib/accuracy/gate";
 
 export const maxDuration = 60;
 
@@ -107,6 +108,12 @@ export async function POST(req: Request) {
     }
     recordTokens(user.id, "marking", usage);
 
+    // R0 gate: with FLAG_GATE_PREDICTED_GRADES on, a subject shows predicted
+    // grades only once its marking has passed the accuracy bar.
+    const gate = await predictedGradeGate(subject);
+    const predicted_grade = gate.allowed ? overview.predicted_grade || null : null;
+    const predicted_grade_note = gate.allowed ? null : GATE_MESSAGE[gate.reason];
+
     const mistakes = droppedMarks(questions, mark_scheme, answers, receipts);
     const question_marks = receipts.map(({ cached: _cached, ...r }) => r);
     const row = {
@@ -115,7 +122,7 @@ export async function POST(req: Request) {
       score,
       max_score,
       feedback: overview.feedback,
-      predicted_grade: overview.predicted_grade || null,
+      predicted_grade,
       topic_breakdown: overview.topic_breakdown,
     };
     // question_marks needs 20261129_consistent_marking.sql; save without it
@@ -156,7 +163,8 @@ export async function POST(req: Request) {
 
     return NextResponse.json({
       ...overview,
-      predicted_grade: overview.predicted_grade || null,
+      predicted_grade,
+      predicted_grade_note,
       score,
       max_score,
       mistakes,

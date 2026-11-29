@@ -27,3 +27,30 @@ test("the review desk sends anonymous visitors to log in", async ({ page }) => {
   await page.goto("/review");
   await expect(page).toHaveURL(/\/login\?redirect=%2Freview/);
 });
+
+test("accuracy admin and flag tools are hidden from anonymous visitors", async ({ request }) => {
+  for (const [method, path] of [
+    ["get", "/api/accuracy/papers"],
+    ["post", "/api/accuracy/papers"],
+    ["post", "/api/accuracy/scripts"],
+    ["get", "/api/accuracy/runs"],
+    ["post", "/api/accuracy/runs"],
+    ["patch", "/api/accuracy/runs"],
+    ["get", "/api/accuracy/flags"],
+    ["patch", "/api/accuracy/flags"],
+  ] as const) {
+    const res = await request[method](path, method === "get" ? undefined : { data: {} });
+    expect(res.status(), `${method} ${path}`).toBe(404);
+  }
+});
+
+test("staff pages send anonymous visitors to log in", async ({ page }) => {
+  await page.goto("/admin/accuracy");
+  await expect(page).toHaveURL(/\/login/);
+  await page.goto("/review/flags");
+  await expect(page).toHaveURL(/\/login/);
+});
+
+test("the public accuracy page stays hidden until its flag is on", async ({ request }) => {
+  expect((await request.get("/accuracy")).status()).toBe(404);
+});

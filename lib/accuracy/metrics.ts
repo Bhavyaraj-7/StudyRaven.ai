@@ -61,9 +61,11 @@ export function gradeIndex(total: number, boundaries: GradeBoundary[]): number {
  */
 export function computeAccuracy(
   answers: MarkedAnswer[],
-  boundaries: GradeBoundary[] = [],
+  /** One set for every script, or per script when a subject has several papers. */
+  boundaries: GradeBoundary[] | ((scriptId: string) => GradeBoundary[]) = [],
   bar: Bar = DEFAULT_BAR,
 ): AccuracyResult {
+  const boundsFor = typeof boundaries === "function" ? boundaries : () => boundaries;
   const byScript = new Map<string, MarkedAnswer[]>();
   for (const a of answers) byScript.set(a.scriptId, [...(byScript.get(a.scriptId) ?? []), a]);
 
@@ -86,6 +88,7 @@ export function computeAccuracy(
   const questionWithin1 = diffs.filter((d) => d <= 1).length / diffs.length;
 
   const totals = complete.map((list) => ({
+    bounds: boundsFor(list[0].scriptId),
     ai: list.reduce((s, a) => s + (a.ai as number), 0),
     teacher: list.reduce((s, a) => s + teacherMark(a.teachers), 0),
   }));
@@ -93,8 +96,9 @@ export function computeAccuracy(
 
   let gradeExact: number | null = null;
   let gradeWithin1: number | null = null;
-  if (boundaries.length > 0) {
-    const gaps = totals.map((t) => Math.abs(gradeIndex(t.ai, boundaries) - gradeIndex(t.teacher, boundaries)));
+  const graded = totals.filter((t) => t.bounds.length > 0);
+  if (graded.length > 0) {
+    const gaps = graded.map((t) => Math.abs(gradeIndex(t.ai, t.bounds) - gradeIndex(t.teacher, t.bounds)));
     gradeExact = gaps.filter((g) => g === 0).length / gaps.length;
     gradeWithin1 = gaps.filter((g) => g <= 1).length / gaps.length;
   }
