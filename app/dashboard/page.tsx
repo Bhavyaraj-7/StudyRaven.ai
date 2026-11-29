@@ -12,6 +12,7 @@ import { supabaseServer } from "@/lib/supabase-server";
 import { daysUntil, greeting } from "@/lib/utils";
 import WeekPlan from "@/components/dashboard/WeekPlan";
 import DailyDrill from "@/components/dashboard/DailyDrill";
+import WinBackBanner from "@/components/winback/WinBackBanner";
 
 export default async function DashboardPage({
   searchParams,
@@ -58,6 +59,8 @@ export default async function DashboardPage({
       )}
 
       {/* Today panel — the first thing a student sees is what to do, not setup chores. */}
+      <WinBackBanner />
+
       <section className="mt-8" aria-label="Today">
         <div className="grid grid-cols-1 lg:grid-cols-3 gap-4">
           <div className="rounded-2xl border border-grayline bg-paper p-5 flex flex-col">

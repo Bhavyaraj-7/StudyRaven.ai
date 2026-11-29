@@ -3,7 +3,7 @@
  * About page. Keep it true: if a feature changes or is removed, change it
  * here in the same pull request.
  */
-export type Access = "Free" | "Free, 5 AI uses a day" | "Pro";
+export type Access = "Free" | "Free, 5 AI uses a day" | "Free, 3 retries a day" | "Pro";
 
 export interface Feature {
   name: string;
@@ -29,6 +29,13 @@ export const FEATURE_GROUPS: FeatureGroup[] = [
         brief:
           "A timed one-hour paper on any topic, or from a past paper you upload. Type your answers and get a score, topic-by-topic breakdown and feedback against the mark scheme.",
         access: "Free, 5 AI uses a day",
+      },
+      {
+        name: "Win back marks",
+        href: "/fix",
+        brief:
+          "Every mark you drop in a mock comes back for another go after 1, 3, 7 and 21 days, marked the same way each time, until it's yours for good.",
+        access: "Free, 3 retries a day",
       },
       {
         name: "Mark schemes",
