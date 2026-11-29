@@ -407,6 +407,37 @@
     display: none !important;
   }
 
+  /* Admin charts: lines draw in, bars and columns grow from their baseline, once. */
+  @keyframes draw-unit {
+    to {
+      stroke-dashoffset: 0;
+    }
+  }
+  .draw-line {
+    stroke-dasharray: 1;
+    stroke-dashoffset: 1;
+    animation: draw-unit var(--dur-signature) var(--ease-out) forwards;
+  }
+  @keyframes grow-x {
+    from {
+      transform: scaleX(0);
+    }
+  }
+  .grow-bar {
+    transform-origin: left;
+    animation: grow-x var(--dur-large) var(--ease-out) both;
+  }
+  @keyframes grow-y {
+    from {
+      transform: scaleY(0);
+    }
+  }
+  .grow-col {
+    transform-box: fill-box;
+    transform-origin: bottom;
+    animation: grow-y var(--dur-large) var(--ease-out) both;
+  }
+
   /* M19: cards lift on pointer devices only; no hover effects on touch. */
   @media (hover: hover) {
     .lift {

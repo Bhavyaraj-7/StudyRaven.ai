@@ -54,3 +54,13 @@ test("staff pages send anonymous visitors to log in", async ({ page }) => {
 test("the public accuracy page stays hidden until its flag is on", async ({ request }) => {
   expect((await request.get("/accuracy")).status()).toBe(404);
 });
+
+test("the admin dashboard and analytics routes are closed to visitors", async ({ page, request }) => {
+  await page.goto("/admin");
+  await expect(page).toHaveURL(/\/login/);
+  expect((await request.post("/api/attribution", { data: { source: "google" } })).status()).toBe(401);
+  // Visit counting never fails loudly and never echoes anything back.
+  const res = await request.post("/api/track", { data: { path: "/about?token=secret", source: "google" }, headers: { "user-agent": "Mozilla/5.0 Safari/604.1" } });
+  expect(res.status()).toBe(204);
+  expect(await res.text()).toBe("");
+});

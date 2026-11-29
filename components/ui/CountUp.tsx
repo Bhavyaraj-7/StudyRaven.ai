@@ -7,6 +7,10 @@ import { useEffect, useState } from "react";
  * only count-up allowed, because it's the student's own result. Screen
  * readers get the final value once; reduced motion shows it at once.
  */
+// Thousands separators, Indian style (1,00,000); small numbers unchanged.
+const format = (n: number, decimals: number) =>
+  n.toLocaleString("en-IN", { minimumFractionDigits: decimals, maximumFractionDigits: decimals });
+
 export default function CountUp({ value, durationMs = 600, delayMs = 0 }: { value: number; durationMs?: number; delayMs?: number }) {
   const [shown, setShown] = useState(0);
   const decimals = Number.isInteger(value) ? 0 : 1;
@@ -33,8 +37,8 @@ export default function CountUp({ value, durationMs = 600, delayMs = 0 }: { valu
 
   return (
     <>
-      <span aria-hidden>{shown.toFixed(decimals)}</span>
-      <span className="sr-only">{value.toFixed(decimals)}</span>
+      <span aria-hidden>{format(shown, decimals)}</span>
+      <span className="sr-only">{format(value, decimals)}</span>
     </>
   );
 }
