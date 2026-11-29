@@ -13,6 +13,8 @@ import { daysUntil, greeting } from "@/lib/utils";
 import WeekPlan from "@/components/dashboard/WeekPlan";
 import DailyDrill from "@/components/dashboard/DailyDrill";
 import WinBackBanner from "@/components/winback/WinBackBanner";
+import CrewSays from "@/components/crew/CrewSays";
+import { crewLine } from "@/lib/crew";
 
 export default async function DashboardPage({
   searchParams,
@@ -51,6 +53,7 @@ export default async function DashboardPage({
       <h1 className="text-h2">
         {greeting()}, {firstName}. How&apos;s it going?
       </h1>
+      <CrewSays name="rook" pose="wave" line={crewLine("rook", "greet", new Date().getDate())} size={64} className="mt-3" />
 
       {googleNotice && (
         <div className="mt-4 rounded-lg border border-grayline bg-graylite/60 px-4 py-3 text-sm text-graytext">

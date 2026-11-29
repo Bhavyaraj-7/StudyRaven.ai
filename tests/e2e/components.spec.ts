@@ -95,3 +95,19 @@ test("a hidden predicted grade says why and links to how marking is checked", as
   await expect(section.getByText("No predicted grade yet")).toBeVisible();
   await expect(section.getByRole("link", { name: "How we check" })).toHaveAttribute("href", "/accuracy");
 });
+
+test("the Ink Crew cast sheet draws every character and pose, hidden from screen readers", async ({ page }) => {
+  await page.goto("/dev/crew");
+  const drawings = page.locator("svg[data-crew]");
+  // 7 characters × 7 poses, plus Rook and Nova's big celebration, plus one speaking sample each.
+  await expect(drawings).toHaveCount(7 * 7 + 2 + 7);
+  expect(await drawings.evaluateAll((els) => els.every((e) => e.getAttribute("aria-hidden") === "true"))).toBe(true);
+  await expect(page.getByText("Morning. One mock today keeps the rust away.")).toBeVisible();
+});
+
+test("Show the Ink Crew off hides every character", async ({ page }) => {
+  await page.addInitScript(() => window.localStorage.setItem("sr-crew", "off"));
+  await page.goto("/dev/crew");
+  await expect(page.locator("html")).toHaveClass(/crew-off/);
+  await expect(page.locator("svg[data-crew]").first()).toBeHidden();
+});
