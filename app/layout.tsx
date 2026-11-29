@@ -6,6 +6,7 @@ import GridOverlay from "@/components/dev/GridOverlay";
 import { SITE } from "@/lib/site";
 import { THEME_SCRIPT } from "@/lib/theme";
 import "./globals.css";
+import Track from "@/components/analytics/Track";
 
 // Two font files on every page (budget: <= 3 preloaded, <= 120 KB on /).
 // Inter is preloaded (body text); Bricolage loads without preload.
@@ -60,6 +61,7 @@ export default function RootLayout({
         <script dangerouslySetInnerHTML={{ __html: THEME_SCRIPT }} />
       </head>
       <body className="bg-paper text-ink font-sans antialiased">
+        <Track />
         <Suspense fallback={null}>
           <NavProgress />
         </Suspense>

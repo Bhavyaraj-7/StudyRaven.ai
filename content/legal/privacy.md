@@ -32,6 +32,8 @@ Most StudyRavenAI users are under 18. Under India's Digital Personal Data Protec
 
 **Cookies:** only the login cookies needed to keep you signed in, and your light/dark theme choice saved in your browser. No advertising or analytics cookies.
 
+**Visit counts:** we count how many times each page is visited and which kind of site sent the visit (for example Google, an AI assistant or Instagram), so we know what helps students find us. These counts are anonymous: no IP address, no cookie, no name or account. When you sign up, we note on your account where you first came from (for example "Google" or a campaign name), and nothing more. If your browser sends Do Not Track or Global Privacy Control, we count nothing.
+
 ## Who processes data for us
 
 | Service | What it does | Where |
