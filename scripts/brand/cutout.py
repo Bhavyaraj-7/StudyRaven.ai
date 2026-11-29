@@ -62,7 +62,8 @@ def tile(size, pad=0.1, radius=0.22, transparent_corners=True):
     t.alpha_composite(crop.resize((inner, inner), Image.LANCZOS), (int(size * pad), int(size * pad)))
     return t
 
-tile(512).save("app/icon.png", optimize=True)
+# Google Search shows this next to results: a square, multiple of 48px, over 48px.
+tile(192).save("app/icon.png", optimize=True)
 tile(180, pad=0.08, transparent_corners=False).convert("RGB").save("app/apple-icon.png", optimize=True)
 tile(64, pad=0.04, radius=0.18).save("app/favicon.ico", sizes=[(16, 16), (32, 32), (48, 48)])
 prev = Image.new("RGB", (600, 300), (243, 243, 239))
