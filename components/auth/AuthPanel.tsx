@@ -1,6 +1,7 @@
 import Link from "next/link";
 import examples from "@/content/hero-examples.json";
 import MarkedExample, { type Example } from "@/components/landing/MarkedExample";
+import LogoMark from "@/components/brand/LogoMark";
 
 /**
  * Left half of the sign-in pages on desktop (§9.1): never an empty panel.
@@ -11,7 +12,7 @@ export default function AuthPanel({ title, line }: { title: string; line: string
   return (
     <section className="relative hidden overflow-hidden bg-study-tint md:flex md:flex-col md:justify-between md:p-12">
       <Link href="/" className="relative flex items-center gap-2 text-lg font-semibold">
-        <span className="grid h-7 w-7 place-items-center rounded-input bg-ink font-mono text-sm text-paper">S</span>
+        <LogoMark size={32} />
         StudyRaven<span className="text-graymute">.ai</span>
       </Link>
       <div className="relative max-w-[480px]">

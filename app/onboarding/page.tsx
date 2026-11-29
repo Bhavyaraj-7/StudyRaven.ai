@@ -6,6 +6,7 @@ import { supabaseBrowser } from "@/lib/supabase";
 import { IGCSE_SUBJECTS, codeForSubject } from "@/lib/igcse-subjects";
 import { IB_SUBJECTS, codeForIbSubject } from "@/lib/ib-subjects";
 import { ChevronRight, Plus, X } from "lucide-react";
+import LogoMark from "@/components/brand/LogoMark";
 
 type SubjectDraft = { name: string; code: string; exam_date: string };
 
@@ -98,9 +99,7 @@ export default function OnboardingPage() {
     <main className="min-h-screen flex flex-col bg-paper">
       <header className="px-8 py-6 border-b border-grayline flex items-center justify-between">
         <div className="flex items-center gap-2 font-semibold text-[19px] tracking-tight">
-          <span className="w-[26px] h-[26px] rounded-[7px] bg-ink text-paper inline-flex items-center justify-center font-mono text-[14px]">
-            S
-          </span>
+          <LogoMark size={32} />
           StudyRaven<span className="text-graymute">.ai</span>
         </div>
         <div className="text-sm text-graytext">Step {step} of 4</div>

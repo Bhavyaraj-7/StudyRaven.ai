@@ -1,8 +1,6 @@
 {
   "style": {
     "app/mocks/page.tsx::off-scale-spacing": 1,
-    "app/onboarding/page.tsx::off-scale-radius": 1,
-    "components/landing/StickyNav.tsx::off-scale-radius": 1,
     "components/shared/PricingModal.tsx::hex-colour": 1,
     "components/stats/ScoreChart.tsx::hex-colour": 6,
     "components/stats/WeaknessRadar.tsx::hex-colour": 7,

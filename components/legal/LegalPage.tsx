@@ -4,6 +4,7 @@ import Link from "next/link";
 import Markdown from "react-markdown";
 import remarkGfm from "remark-gfm";
 import { SITE, TRADEMARK_NOTE } from "@/lib/site";
+import LogoMark from "@/components/brand/LogoMark";
 
 export type LegalSlug = "privacy" | "terms" | "refunds";
 
@@ -32,8 +33,11 @@ export default function LegalPage({ slug }: { slug: LegalSlug }) {
     <main className="min-h-screen bg-paper text-ink">
       <header className="border-b border-grayline">
         <div className="max-w-[720px] mx-auto px-5 h-16 flex items-center">
-          <Link href="/" className="font-semibold text-[18px] tracking-tight">
-            StudyRaven<span className="text-graymute">.ai</span>
+          <Link href="/" className="flex items-center gap-2 font-semibold text-[18px] tracking-tight">
+            <LogoMark size={30} />
+            <span>
+              StudyRaven<span className="text-graymute">.ai</span>
+            </span>
           </Link>
         </div>
       </header>
