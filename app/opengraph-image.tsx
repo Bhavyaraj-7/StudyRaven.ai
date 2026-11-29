@@ -1,12 +1,14 @@
+import { readFileSync } from "node:fs";
+import { join } from "node:path";
 import { ImageResponse } from "next/og";
 
-export const alt = "StudyRaven — AI study partner for IGCSE and IB, Grades 8–12";
+export const alt = "StudyRaven: AI study partner for IGCSE and IB, Grades 8–12";
 export const size = { width: 1200, height: 630 };
 export const contentType = "image/png";
 
-// Basic share card until the Phase 1a brand mark exists. Built at deploy
-// time — no runtime cost.
+// Share card with the raven logo. Built at deploy time, no runtime cost.
 export default function OpengraphImage() {
+  const logo = `data:image/png;base64,${readFileSync(join(process.cwd(), "public/brand/studyraven-logo.png")).toString("base64")}`;
   return new ImageResponse(
     (
       <div
@@ -14,40 +16,23 @@ export default function OpengraphImage() {
           width: "100%",
           height: "100%",
           display: "flex",
-          flexDirection: "column",
+          alignItems: "center",
           justifyContent: "space-between",
           background: "#FCFCFA",
           color: "#0B0B0C",
-          padding: 80,
+          padding: "72px 80px",
         }}
       >
-        <div style={{ display: "flex", alignItems: "center", gap: 20, fontSize: 40, fontWeight: 600 }}>
-          <div
-            style={{
-              width: 56,
-              height: 56,
-              borderRadius: 14,
-              background: "#0B0B0C",
-              color: "#FCFCFA",
-              display: "flex",
-              alignItems: "center",
-              justifyContent: "center",
-              fontSize: 30,
-            }}
-          >
-            S
+        <div style={{ display: "flex", flexDirection: "column", justifyContent: "space-between", height: "100%", maxWidth: 680 }}>
+          <div style={{ fontSize: 40, fontWeight: 600 }}>StudyRaven</div>
+          <div style={{ display: "flex", flexDirection: "column", gap: 24 }}>
+            <div style={{ fontSize: 68, fontWeight: 700, letterSpacing: -2, lineHeight: 1.05 }}>Your AI study partner for IGCSE and IB.</div>
+            <div style={{ fontSize: 30, color: "#3D3D40" }}>Mocks marked against the mark scheme, study plans and a college guide.</div>
           </div>
-          StudyRaven
+          <div style={{ fontSize: 26, color: "#1F4FD8" }}>studyravenai.com</div>
         </div>
-        <div style={{ display: "flex", flexDirection: "column", gap: 24 }}>
-          <div style={{ fontSize: 76, fontWeight: 700, letterSpacing: -2, lineHeight: 1.05 }}>
-            Your AI study partner for IGCSE and IB.
-          </div>
-          <div style={{ fontSize: 32, color: "#3D3D40" }}>
-            AI-marked mock tests, study plans and a college guide. Grades 8–12.
-          </div>
-        </div>
-        <div style={{ fontSize: 26, color: "#6B6B70" }}>studyravenai.com</div>
+        {/* eslint-disable-next-line @next/next/no-img-element */}
+        <img src={logo} width={380} height={380} alt="" />
       </div>
     ),
     size,
