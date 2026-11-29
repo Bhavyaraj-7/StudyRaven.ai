@@ -5,6 +5,7 @@ import { Play, Timer, Upload } from "lucide-react";
 import AppLayout from "@/components/layout/AppLayout";
 import LibraryTab from "@/components/papers/LibraryTab";
 import MarkedScore from "@/components/mocks/MarkedScore";
+import QuestionReceipts, { type Receipt } from "@/components/mocks/QuestionReceipts";
 import Button from "@/components/ui/Button";
 import Celebrate from "@/components/ui/Celebrate";
 import PenLoader from "@/components/ui/PenLoader";
@@ -30,9 +31,12 @@ interface MarkSchemeItem {
 interface Result {
   score: number;
   max_score: number;
-  predicted_grade: string;
+  predicted_grade: string | null;
   feedback: string;
   topic_breakdown: { topic: string; correct: number; total: number; comment: string }[];
+  /** Per-question receipts from the consistent marker (absent from older servers). */
+  questions?: Receipt[];
+  mock_test_id?: string | null;
 }
 
 export default function MocksPage() {
@@ -377,6 +381,16 @@ export default function MocksPage() {
             predictedGrade={result.predicted_grade}
             feedback={result.feedback}
           />
+
+          {result.questions && result.questions.length > 0 && (
+            <QuestionReceipts
+              receipts={result.questions}
+              questions={questions}
+              scheme={markScheme}
+              answers={answers}
+              mockTestId={result.mock_test_id}
+            />
+          )}
 
           {result.topic_breakdown?.length > 0 && (
             <>
