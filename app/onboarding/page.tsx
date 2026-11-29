@@ -100,7 +100,9 @@ export default function OnboardingPage() {
       <header className="px-8 py-6 border-b border-grayline flex items-center justify-between">
         <div className="flex items-center gap-2 font-semibold text-[19px] tracking-tight">
           <LogoMark size={32} />
-          StudyRaven<span className="text-graymute">AI</span>
+          <span>
+            StudyRaven<span className="text-graymute">AI</span>
+          </span>
         </div>
         <div className="text-sm text-graytext">Step {step} of 4</div>
       </header>

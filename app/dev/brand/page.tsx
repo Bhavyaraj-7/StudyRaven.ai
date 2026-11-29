@@ -32,7 +32,9 @@ export default function BrandPage() {
             ))}
             <span className="flex items-center gap-2 text-[19px] font-semibold tracking-tight">
               <LogoMark size={32} />
-              StudyRaven<span className="text-graymute">AI</span>
+              <span>
+                StudyRaven<span className="text-graymute">AI</span>
+              </span>
             </span>
             <span className="flex items-center gap-2 rounded-input bg-inverse px-4 py-3 text-[19px] font-semibold tracking-tight text-on-inverse">
               <LogoMark size={32} onDark />
