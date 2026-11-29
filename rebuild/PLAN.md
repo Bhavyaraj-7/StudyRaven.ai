@@ -37,7 +37,7 @@ New flags: `FLAG_ACCURACY_PAGE`, `FLAG_SNAP_MARK`, `FLAG_MOCK_SERIES`, `FLAG_FAM
 
 ## The 7-day test (§10A.8): you do this now, mostly without code
 1. The team writes **one original Physics (0625-style) mock paper** plus its marking points, and a teacher checks both. Don't use past-paper content.
-2. Post a "StudyRaven December Physics Mock" to existing users and school WhatsApp groups. Students download the PDF, sit it on paper and upload photos through a simple form. Optionally add a ₹199 "priority results + parent report" using a Razorpay **payment link**, which needs no code change.
+2. Post a "StudyRavenAI December Physics Mock" to existing users and school WhatsApp groups. Students download the PDF, sit it on paper and upload photos through a simple form. Optionally add a ₹199 "priority results + parent report" using a Razorpay **payment link**, which needs no code change.
 3. A teacher blind-marks 30 of the scripts. Claude runs the AI marking on the same scripts and compares the two. That's your first real accuracy number.
 4. Count sign-ups, completed papers, payments, parents who opened the report, and shares. **If fewer than about 40 students complete it, distribution is the problem, not features.**
 
