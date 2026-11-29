@@ -42,6 +42,12 @@ export async function sendEmail(args: {
   });
 }
 
+/** A complete email we built ourselves (e.g. parent emails, own footer). */
+export async function sendRawEmail(args: { to: string; subject: string; html: string }) {
+  const { error } = await resend.emails.send({ from: FROM, to: args.to, subject: args.subject, html: args.html });
+  if (error) throw new Error(error.message);
+}
+
 /**
  * For lifecycle/marketing sends (welcome, mock results, upgrade nudges,
  * payment recovery) — anything the student didn't just click a button to
