@@ -24,6 +24,8 @@ export interface DroppedMark {
   correct_answer: string;
   topic: null;
   marks_lost: number;
+  /** The question's total, so a later retry is marked out of the right number. */
+  max_marks: number;
   why: string;
 }
 
@@ -59,6 +61,7 @@ export function droppedMarks(
         correct_answer: schemeFor(scheme, r.q).slice(0, 2000),
         topic: null,
         marks_lost: r.max - r.marks,
+        max_marks: r.max,
         why: r.why.slice(0, 500),
       };
     });
