@@ -13,6 +13,8 @@ import Progress from "@/components/ui/Progress";
 import Reveal from "@/components/ui/Reveal";
 import { supabaseBrowser } from "@/lib/supabase";
 import { extractPdfText } from "@/lib/pdf";
+import CrewSays from "@/components/crew/CrewSays";
+import { crewLine } from "@/lib/crew";
 
 type Phase = "setup" | "running" | "results";
 
@@ -377,6 +379,12 @@ export default function MocksPage() {
           {firstMock && (
             <p className="mb-4 font-medium text-accent">Your first marked mock. Well done.</p>
           )}
+          <CrewSays
+            name="rook"
+            pose={moodFor(result.score, result.max_score).pose}
+            line={crewLine("rook", moodFor(result.score, result.max_score).moment, result.score)}
+            className="mb-4"
+          />
           <MarkedScore
             score={result.score}
             maxScore={result.max_score}
@@ -436,6 +444,14 @@ export default function MocksPage() {
       )}
     </AppLayout>
   );
+}
+
+/** Rook's reaction: cheer at 70%+, steady from 40%, kind below. Never shames. */
+function moodFor(score: number, max: number): { pose: "cheer" | "idle" | "oops"; moment: "cheer" | "steady" | "oops" } {
+  const pct = max > 0 ? score / max : 0;
+  if (pct >= 0.7) return { pose: "cheer", moment: "cheer" };
+  if (pct >= 0.4) return { pose: "idle", moment: "steady" };
+  return { pose: "oops", moment: "oops" };
 }
 
 function formatTime(s: number) {

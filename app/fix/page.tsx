@@ -10,6 +10,8 @@ import CountUp from "@/components/ui/CountUp";
 import PenLoader from "@/components/ui/PenLoader";
 import Reveal from "@/components/ui/Reveal";
 import Stroke from "@/components/ui/Stroke";
+import CrewSays from "@/components/crew/CrewSays";
+import { crewLine } from "@/lib/crew";
 
 interface Due {
   id: string;
@@ -121,10 +123,8 @@ export default function WinBackPage() {
 
           {queue.due.length === 0 ? (
             <div className="mt-8 rounded-object border border-grayline p-6 sm:p-8">
-              <span className="text-examiner">
-                <Stroke variant="tick" play width={28} />
-              </span>
-              <p className="mt-3 text-lg font-semibold">Nothing to win back today.</p>
+              <CrewSays name="rook" pose="cheer" line={crewLine("rook", "empty", new Date().getDate())} />
+              <p className="mt-4 text-lg font-semibold">Nothing to win back today.</p>
               <p className="mt-1 text-graytext">Take a mock. Any marks you drop will come back here tomorrow.</p>
               <div className="mt-6">
                 <Button href="/mocks">Take a mock</Button>
