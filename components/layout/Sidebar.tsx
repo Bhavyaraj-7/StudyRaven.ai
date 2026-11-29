@@ -15,6 +15,7 @@ import {
   Layers,
   Timer,
   BookOpen,
+  Target,
 } from "lucide-react";
 import { cn } from "@/lib/utils";
 
@@ -25,6 +26,7 @@ const NAV = [
   { href: "/papers", label: "AI tutor", icon: GraduationCap },
   { href: "/marks", label: "Mark schemes", icon: ScrollText },
   { href: "/mocks", label: "Mock tests", icon: TimerReset },
+  { href: "/fix", label: "Win back marks", icon: Target },
   { href: "/flashcards", label: "Flashcards", icon: Layers },
   { href: "/focus", label: "Focus", icon: Timer },
   { href: "/stats", label: "Stats", icon: BarChart3 },

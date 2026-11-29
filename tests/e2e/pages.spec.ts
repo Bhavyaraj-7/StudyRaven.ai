@@ -47,3 +47,10 @@ test("the weekly parent job refuses to run without its secret", async ({ request
   const res = await request.get("/api/parents/weekly");
   expect([401, 503]).toContain(res.status());
 });
+
+test("Win back marks needs a login, and About lists it", async ({ page }) => {
+  await page.goto("/fix");
+  await expect(page).toHaveURL(/\/login/);
+  await page.goto("/about");
+  await expect(page.getByRole("region", { name: "Every feature, briefly" }).getByRole("link", { name: "Win back marks", exact: true })).toBeVisible();
+});
