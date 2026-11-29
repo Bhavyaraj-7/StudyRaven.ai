@@ -54,3 +54,14 @@ test("Win back marks needs a login, and About lists it", async ({ page }) => {
   await page.goto("/about");
   await expect(page.getByRole("region", { name: "Every feature, briefly" }).getByRole("link", { name: "Win back marks", exact: true })).toBeVisible();
 });
+
+test("download and delete need a signed-in student", async ({ request }) => {
+  expect((await request.get("/api/account/export")).status()).toBe(401);
+  expect((await request.post("/api/account/delete", { data: { confirm: "DELETE" } })).status()).toBe(401);
+});
+
+test("after deleting an account, the home page confirms it once", async ({ page }) => {
+  await page.goto("/?account=deleted");
+  await expect(page.getByRole("status").filter({ hasText: "Your account and its data have been deleted." })).toBeVisible();
+  await expect(page).toHaveURL(/\/$/);
+});

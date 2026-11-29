@@ -19,6 +19,7 @@ import HeroPaper from "@/components/landing/HeroPaper";
 import Button from "@/components/ui/Button";
 import Reveal from "@/components/ui/Reveal";
 import SiteFooter from "@/components/site/SiteFooter";
+import AccountDeletedNotice from "@/components/site/AccountDeletedNotice";
 
 // Premium, minimal, trustworthy: mostly white and black, blue only for
 // actions, the examiner's pen and small accents. Hairlines, not tinted boxes.
@@ -27,6 +28,7 @@ export default function Landing() {
   return (
     <main className="overflow-x-hidden bg-paper text-ink">
       <StickyNav />
+      <AccountDeletedNotice />
 
       {/* ---------- Hero ---------- */}
       <header className="border-b border-grayline">

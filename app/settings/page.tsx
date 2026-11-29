@@ -17,6 +17,7 @@ import { useProfile } from "@/hooks/useProfile";
 import { supabaseBrowser } from "@/lib/supabase";
 import { SITE } from "@/lib/site";
 import { getStoredTheme, setStoredTheme, type Theme } from "@/lib/theme";
+import DataControls from "@/components/settings/DataControls";
 
 const SECTIONS = [
   { id: "profile", label: "Profile" },
@@ -328,32 +329,7 @@ export default function SettingsPage() {
             title="Privacy and your data"
             description="Other students can never see your work. We don't sell data, run ads or use trackers."
           >
-            <ul className="divide-y divide-grayline rounded-object border border-grayline">
-              {[
-                { label: "Get a copy of my data", subject: "Data request: copy of my data" },
-                { label: "Correct something about me", subject: "Data request: correction" },
-                { label: "Delete my account and data", subject: "Data request: delete my account" },
-              ].map((r) => (
-                <li key={r.label}>
-                  <a
-                    href={`mailto:${SITE.contactEmail}?subject=${encodeURIComponent(r.subject)}`}
-                    className="flex min-h-[52px] items-center justify-between gap-4 px-5 text-sm font-medium transition-colors hover:bg-paper-2"
-                  >
-                    {r.label}
-                    <span aria-hidden className="text-graymute">
-                      →
-                    </span>
-                  </a>
-                </li>
-              ))}
-            </ul>
-            <p className="mt-3 text-sm text-graytext">
-              These open an email to us from your account address. Read the{" "}
-              <Link href="/privacy" className="font-medium text-ink underline underline-offset-4">
-                privacy policy
-              </Link>
-              .
-            </p>
+            <DataControls />
           </Section>
 
           <Section id="help" title="Help and support" description="Stuck, found a bug, or think a mark is wrong? Write to us.">
