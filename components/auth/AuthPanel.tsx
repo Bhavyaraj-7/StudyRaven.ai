@@ -13,7 +13,9 @@ export default function AuthPanel({ title, line }: { title: string; line: string
     <section className="relative hidden overflow-hidden bg-study-tint md:flex md:flex-col md:justify-between md:p-12">
       <Link href="/" className="relative flex items-center gap-2 text-lg font-semibold">
         <LogoMark size={32} />
-        StudyRaven<span className="text-graymute">AI</span>
+        <span>
+          StudyRaven<span className="text-graymute">AI</span>
+        </span>
       </Link>
       <div className="relative max-w-[480px]">
         <h2 className="text-h2 font-semibold">{title}</h2>
