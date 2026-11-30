@@ -56,8 +56,10 @@ test("the public accuracy page stays hidden until its flag is on", async ({ requ
 });
 
 test("the admin dashboard and analytics routes are closed to visitors", async ({ page, request }) => {
-  await page.goto("/admin");
-  await expect(page).toHaveURL(/\/login/);
+  for (const path of ["/admin", "/admin/growth", "/admin/conversion", "/admin/marketing", "/admin/seo", "/admin/aeo", "/admin/engagement", "/admin/product"]) {
+    await page.goto(path);
+    await expect(page).toHaveURL(/\/login/);
+  }
   expect((await request.post("/api/attribution", { data: { source: "google" } })).status()).toBe(401);
   // Visit counting never fails loudly and never echoes anything back.
   const res = await request.post("/api/track", { data: { path: "/about?token=secret", source: "google" }, headers: { "user-agent": "Mozilla/5.0 Safari/604.1" } });
