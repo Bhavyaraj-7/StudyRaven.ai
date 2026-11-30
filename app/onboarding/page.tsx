@@ -1,348 +1,380 @@
 "use client";
 
-import { useState } from "react";
+import { useEffect, useMemo, useRef, useState } from "react";
 import { useRouter } from "next/navigation";
-import { supabaseBrowser } from "@/lib/supabase";
-import { IGCSE_SUBJECTS, codeForSubject } from "@/lib/igcse-subjects";
-import { IB_SUBJECTS, codeForIbSubject } from "@/lib/ib-subjects";
-import { ChevronRight, Plus, X } from "lucide-react";
+import { ArrowLeft, ArrowRight, Check, Search, X } from "lucide-react";
 import LogoMark from "@/components/brand/LogoMark";
+import CrewSays from "@/components/crew/CrewSays";
+import type { Pose } from "@/components/crew/types";
+import Button from "@/components/ui/Button";
+import { supabaseBrowser } from "@/lib/supabase";
+import { BOARDS, EMPTY_DRAFT, GRADES, MAX_SUBJECTS, STEPS, TARGETS, daysUntil, parseDraft, rowsFor, stepError, subjectsFor, switchBoard, type Draft } from "@/lib/onboarding";
+import { cn } from "@/lib/utils";
 
-type SubjectDraft = { name: string; code: string; exam_date: string };
+const DRAFT_KEY = "sr-onboarding-draft";
+const INPUT =
+  "mt-1.5 w-full rounded-input border-[1.5px] border-control-line bg-paper px-4 py-3 text-ink outline-none transition-colors focus:border-accent";
+const todayIst = () => new Date(Date.now() + 5.5 * 3_600_000).toISOString().slice(0, 10);
 
-// IB Diploma is a single global programme (no Cambridge/Edexcel-style board);
-// picking it sets curriculum to "IB" and swaps the subject list.
-const BOARDS = ["Cambridge (CIE)", "Edexcel (Pearson)", "IB Diploma"] as const;
-type Board = (typeof BOARDS)[number];
+const ROOK: { pose: Pose; line: (d: Draft) => string }[] = [
+  { pose: "wave", line: () => "Hi, I'm Rook. Let's set you up: about a minute." },
+  { pose: "point", line: (d) => `Nice to meet you${d.name.trim() ? `, ${d.name.trim().split(/\s+/)[0]}` : ""}. Which exams are you sitting?` },
+  { pose: "think", line: () => "Pick every subject you're taking. You can change them later." },
+  { pose: "point", line: () => "Exam dates power your countdowns and your plan. Skip any you don't know yet." },
+  { pose: "cheer", line: () => "Last one. What are you aiming for?" },
+];
 
+const TITLES = ["About you", "Your exam board", "Your subjects", "Exam dates", "Your goal"];
+
+/**
+ * Onboarding (master prompt 1b.2): five short steps hosted by Rook. Only a
+ * first name and one subject are required. The draft is kept on this device
+ * until it's saved, so a refresh never loses answers.
+ */
 export default function OnboardingPage() {
   const router = useRouter();
   const [step, setStep] = useState(1);
-  const [loading, setLoading] = useState(false);
+  const [d, setD] = useState<Draft>(EMPTY_DRAFT);
+  const [error, setError] = useState<string | null>(null);
+  const [saving, setSaving] = useState(false);
+  const [query, setQuery] = useState("");
+  const heading = useRef<HTMLHeadingElement>(null);
+  const first = useRef(true);
+  const today = todayIst();
 
-  // Step 1 — personal
-  const [name, setName] = useState("");
-  const [grade, setGrade] = useState<number>(10);
-  const [country, setCountry] = useState("");
+  useEffect(() => {
+    try {
+      setD(parseDraft(window.localStorage.getItem(DRAFT_KEY)));
+    } catch {
+      // storage blocked: start fresh
+    }
+  }, []);
 
-  // Step 2 — exam board / curriculum
-  const [board, setBoard] = useState<Board>("Cambridge (CIE)");
-  const isIb = board === "IB Diploma";
-  const curriculum: "IGCSE" | "IB" = isIb ? "IB" : "IGCSE";
-  const subjectList = isIb ? IB_SUBJECTS : IGCSE_SUBJECTS;
-  const codeFor = isIb ? codeForIbSubject : codeForSubject;
+  useEffect(() => {
+    try {
+      window.localStorage.setItem(DRAFT_KEY, JSON.stringify(d));
+    } catch {
+      // storage blocked: answers last for this visit
+    }
+  }, [d]);
 
-  // Step 3 — subjects
-  const [subjects, setSubjects] = useState<SubjectDraft[]>([
-    { name: "Mathematics", code: "0580", exam_date: "" },
-  ]);
+  // Move focus to the new step's heading so screen readers announce it.
+  useEffect(() => {
+    if (first.current) {
+      first.current = false;
+      return;
+    }
+    heading.current?.focus();
+  }, [step]);
 
-  // Step 4 — goals
-  const [goal, setGoal] = useState("");
-  const [targetGrade, setTargetGrade] = useState("A*");
+  const list = useMemo(() => subjectsFor(d.board), [d.board]);
+  const shown = list.filter((s) => s.name.toLowerCase().includes(query.trim().toLowerCase()));
+  const set = (patch: Partial<Draft>) => {
+    setError(null);
+    setD((cur) => ({ ...cur, ...patch }));
+  };
 
-  function addSubject() {
-    setSubjects((s) => [...s, { name: "", code: "", exam_date: "" }]);
+  function next(e?: React.FormEvent) {
+    e?.preventDefault();
+    const problem = stepError(step, d, today);
+    if (problem) return setError(problem);
+    setError(null);
+    if (step < STEPS) setStep(step + 1);
+    else finish();
   }
-  function removeSubject(i: number) {
-    setSubjects((s) => s.filter((_, idx) => idx !== i));
-  }
-  function updateSubject(i: number, patch: Partial<SubjectDraft>) {
-    setSubjects((s) => s.map((x, idx) => (idx === i ? { ...x, ...patch } : x)));
+
+  function toggleSubject(name: string) {
+    setError(null);
+    setD((cur) => {
+      if (cur.subjects.includes(name)) {
+        const dates = { ...cur.dates };
+        delete dates[name];
+        return { ...cur, subjects: cur.subjects.filter((s) => s !== name), dates };
+      }
+      if (cur.subjects.length >= MAX_SUBJECTS) return cur;
+      return { ...cur, subjects: [...cur.subjects, name] };
+    });
   }
 
   async function finish() {
-    setLoading(true);
+    setSaving(true);
+    setError(null);
     const sb = supabaseBrowser();
-    const { data: auth } = await sb.auth.getUser();
-    if (!auth.user) {
-      router.push("/login");
+    const {
+      data: { user },
+    } = await sb.auth.getUser();
+    if (!user) {
+      router.push("/login?redirect=/onboarding");
       return;
     }
-    const uid = auth.user.id;
-
-    await sb
-      .from("profiles")
-      .update({ name, grade, curriculum, country })
-      .eq("id", uid);
-
-    const valid = subjects.filter((s) => s.name.trim());
-    if (valid.length) {
-      await sb.from("subjects").insert(
-        valid.map((s) => ({
-          user_id: uid,
-          name: s.name,
-          code: s.code || null,
-          exam_date: s.exam_date || null,
-        })),
-      );
+    const rows = rowsFor(d, user.id);
+    const p = await sb.from("profiles").update(rows.profile).eq("id", user.id);
+    // A subject saved before (an earlier attempt, or added in Subjects) is
+    // updated with the new code and date instead of being added twice.
+    const existing = await sb.from("subjects").select("id, name").eq("user_id", user.id);
+    const byName = new Map((existing.data ?? []).map((r) => [r.name as string, r.id as string]));
+    const fresh = rows.subjects.filter((x) => !byName.has(x.name));
+    await Promise.all(
+      rows.subjects
+        .filter((x) => byName.has(x.name) && (x.code || x.exam_date))
+        .map((x) =>
+          sb
+            .from("subjects")
+            .update({ ...(x.code ? { code: x.code } : {}), ...(x.exam_date ? { exam_date: x.exam_date } : {}) })
+            .eq("id", byName.get(x.name)!),
+        ),
+    );
+    const s = fresh.length ? await sb.from("subjects").insert(fresh) : { error: null };
+    if (p.error || s.error) {
+      setSaving(false);
+      return setError("Couldn't save your answers. Check your connection and press Finish again.");
     }
-
-    if (goal.trim()) {
-      await sb.from("notes").insert({
-        user_id: uid,
-        title: `Goal: target grade ${targetGrade} · ${board}`,
-        content: goal,
-        type: "summary",
-      });
+    await sb.from("notes").insert(rows.note);
+    try {
+      window.localStorage.removeItem(DRAFT_KEY);
+    } catch {
+      // storage blocked
     }
-
-    // Fire-and-forget — must never block the redirect the student is waiting on.
+    // Fire-and-forget: must never block the redirect the student is waiting on.
     fetch("/api/welcome-email", { method: "POST" }).catch(() => {});
-
     // ?welcome=1 plays the welcome film once (components/welcome/WelcomeGate).
     router.push("/studio?welcome=1");
     router.refresh();
   }
 
+  const rook = ROOK[step - 1];
+
   return (
-    <main className="min-h-screen flex flex-col bg-paper">
-      <header className="px-8 py-6 border-b border-grayline flex items-center justify-between">
-        <div className="flex items-center gap-2 font-semibold text-[19px] tracking-tight">
+    <main className="flex min-h-screen flex-col bg-paper text-ink">
+      <header className="flex items-center justify-between border-b border-grayline px-5 py-4 sm:px-8">
+        <div className="flex items-center gap-2 text-[19px] font-semibold tracking-tight">
           <LogoMark size={32} />
           <span>
             StudyRaven<span className="text-graymute">AI</span>
           </span>
         </div>
-        <div className="text-sm text-graytext">Step {step} of 4</div>
+        <span className="text-sm text-graytext">
+          Step {step} of {STEPS}
+        </span>
       </header>
 
-      <div className="flex-1 px-8 py-12 max-w-2xl mx-auto w-full">
-        <Progress step={step} />
+      <div className="mx-auto w-full max-w-2xl flex-1 px-5 py-8 sm:px-8 sm:py-12">
+        <ol className="flex gap-2" aria-label="Progress">
+          {TITLES.map((t, i) => (
+            <li key={t} className="flex-1">
+              <span className="sr-only">
+                {t}: {i + 1 < step ? "done" : i + 1 === step ? "current" : "to do"}
+              </span>
+              <span aria-hidden className="block h-1.5 overflow-hidden rounded-pill bg-grayline">
+                <span className={cn("block h-full rounded-pill bg-accent transition-[width] duration-medium", i + 1 <= step ? "w-full" : "w-0")} />
+              </span>
+            </li>
+          ))}
+        </ol>
 
-        {step === 1 && (
-          <Step title="Tell us about you" subtitle="So we can personalize everything.">
-            <Input label="Full name" value={name} onChange={setName} placeholder="Your full name" />
-            <div className="grid grid-cols-2 gap-4">
-              <Select
-                label="Grade"
-                value={String(grade)}
-                onChange={(v) => setGrade(Number(v))}
-                options={["8", "9", "10", "11", "12"]}
-              />
-              <Input label="Country" value={country} onChange={setCountry} placeholder="India" />
-            </div>
-          </Step>
-        )}
-
-        {step === 2 && (
-          <Step
-            title="Which curriculum are you on?"
-            subtitle="We'll match subjects, papers, and mark schemes to your programme."
-          >
-            <div className="grid grid-cols-1 sm:grid-cols-3 gap-3">
-              {BOARDS.map((b) => (
-                <button
-                  key={b}
-                  onClick={() => setBoard(b)}
-                  className={`rounded-xl border px-6 py-5 text-left transition ${
-                    board === b
-                      ? "border-ink bg-ink text-paper"
-                      : "border-grayline hover:border-graytext"
-                  }`}
-                >
-                  <div className="font-medium">{b}</div>
-                  <div className="text-sm opacity-70 mt-1">
-                    {b === "Cambridge (CIE)"
-                      ? "IGCSE · 0580, 0625, 0620…"
-                      : b === "Edexcel (Pearson)"
-                        ? "IGCSE · 4MA1, 4PH1, 4CH1…"
-                        : "IB Diploma · HL & SL, six groups"}
-                  </div>
-                </button>
-              ))}
-            </div>
-          </Step>
-        )}
-
-        {step === 3 && (
-          <Step
-            title="Your subjects and exam dates"
-            subtitle="Add the subjects you're studying. You can edit these later."
-          >
-            <div className="space-y-3">
-              {subjects.map((s, i) => (
-                <div key={i} className="grid grid-cols-12 gap-2 items-center">
-                  <select
-                    value={s.name}
-                    onChange={(e) =>
-                      updateSubject(i, {
-                        name: e.target.value,
-                        code: codeFor(e.target.value),
-                      })
-                    }
-                    className="col-span-5 rounded-lg border border-grayline px-3 py-2 outline-none focus:border-ink bg-paper"
-                  >
-                    <option value="">Select subject…</option>
-                    {subjectList.map((subj) => (
-                      <option key={`${subj.code}-${subj.name}`} value={subj.name}>
-                        {subj.name}
-                      </option>
-                    ))}
-                  </select>
-                  <input
-                    placeholder="Code"
-                    value={s.code}
-                    onChange={(e) => updateSubject(i, { code: e.target.value })}
-                    className="col-span-2 rounded-lg border border-grayline px-3 py-2 outline-none focus:border-ink"
-                  />
-                  <input
-                    type="date"
-                    value={s.exam_date}
-                    onChange={(e) =>
-                      updateSubject(i, { exam_date: e.target.value })
-                    }
-                    className="col-span-4 rounded-lg border border-grayline px-3 py-2 outline-none focus:border-ink"
-                  />
-                  <button
-                    onClick={() => removeSubject(i)}
-                    className="col-span-1 text-graymute hover:text-ink"
-                  >
-                    <X className="w-4 h-4 mx-auto" />
-                  </button>
-                </div>
-              ))}
-              <button
-                onClick={addSubject}
-                className="flex items-center gap-2 text-sm text-graytext hover:text-ink"
-              >
-                <Plus className="w-4 h-4" /> Add subject
-              </button>
-            </div>
-          </Step>
-        )}
-
-        {step === 4 && (
-          <Step title="What's your goal?" subtitle="Tell us what you're aiming for.">
-            <Select
-              label="Target grade"
-              value={targetGrade}
-              onChange={setTargetGrade}
-              options={["A*", "A", "B", "C"]}
-            />
-            <label className="block">
-              <span className="text-sm text-graytext">In your own words</span>
-              <textarea
-                value={goal}
-                onChange={(e) => setGoal(e.target.value)}
-                placeholder="I want to maintain A* in maths and physics for top engineering programs..."
-                rows={4}
-                className="mt-1 w-full rounded-lg border border-grayline px-4 py-3 outline-none focus:border-ink resize-none"
-              />
-            </label>
-          </Step>
-        )}
-
-        <div className="mt-10 flex items-center justify-between">
-          <button
-            onClick={() => setStep((s) => Math.max(1, s - 1))}
-            disabled={step === 1}
-            className="text-graytext hover:text-ink disabled:opacity-30"
-          >
-            ← Back
-          </button>
-          {step < 4 ? (
-            <button
-              onClick={() => setStep((s) => s + 1)}
-              className="inline-flex items-center gap-2 rounded-lg bg-ink text-paper px-6 py-3 hover:opacity-90"
-            >
-              Continue <ChevronRight className="w-4 h-4" />
-            </button>
-          ) : (
-            <button
-              onClick={finish}
-              disabled={loading}
-              className="rounded-lg bg-ink text-paper px-6 py-3 hover:opacity-90 disabled:opacity-50"
-            >
-              {loading ? "Saving..." : "Finish setup"}
-            </button>
-          )}
+        <div className="mt-8 min-h-[96px]">
+          <CrewSays key={step} name="rook" pose={rook.pose} line={rook.line(d)} size={80} className="rise-in" />
         </div>
+
+        <form key={step} onSubmit={next} className="rise-in mt-6" noValidate>
+          <h1 ref={heading} tabIndex={-1} className="text-h3 font-semibold outline-none md:text-h2">
+            {TITLES[step - 1]}
+          </h1>
+
+          {step === 1 && (
+            <div className="mt-6 space-y-5">
+              <label className="block text-sm font-medium">
+                First name
+                <input className={INPUT} value={d.name} onChange={(e) => set({ name: e.target.value })} autoComplete="given-name" autoFocus placeholder="Your first name" maxLength={60} />
+              </label>
+              <fieldset>
+                <legend className="text-sm font-medium">Grade</legend>
+                <div className="mt-1.5 flex flex-wrap gap-2">
+                  {GRADES.map((g) => (
+                    <Chip key={g} on={d.grade === g} onClick={() => set({ grade: g })}>
+                      Grade {g}
+                    </Chip>
+                  ))}
+                </div>
+              </fieldset>
+              <label className="block text-sm font-medium">
+                Country <span className="font-normal text-graymute">(optional)</span>
+                <input className={INPUT} value={d.country} onChange={(e) => set({ country: e.target.value })} autoComplete="country-name" maxLength={60} />
+              </label>
+            </div>
+          )}
+
+          {step === 2 && (
+            <fieldset className="mt-6">
+              <legend className="sr-only">Exam board</legend>
+              <div className="grid grid-cols-1 gap-3 sm:grid-cols-3">
+                {BOARDS.map((b) => {
+                  const on = d.board === b.id;
+                  return (
+                    <button
+                      key={b.id}
+                      type="button"
+                      aria-pressed={on}
+                      onClick={() => {
+                        setError(null);
+                        setD((cur) => switchBoard(cur, b.id));
+                      }}
+                      className={cn(
+                        "press lift rounded-object border-[1.5px] p-5 text-left",
+                        on ? "border-accent bg-study-tint" : "border-control-line bg-paper hover:bg-paper-2",
+                      )}
+                    >
+                      <span className="flex items-center justify-between font-semibold">
+                        {b.label}
+                        {on && <Check className="pop-in h-5 w-5 text-accent" aria-hidden />}
+                      </span>
+                      <span className="mt-1 block text-sm text-graytext">{b.hint}</span>
+                    </button>
+                  );
+                })}
+              </div>
+            </fieldset>
+          )}
+
+          {step === 3 && (
+            <div className="mt-6">
+              <div className="relative">
+                <Search className="pointer-events-none absolute left-4 top-1/2 h-4 w-4 -translate-y-1/2 text-graymute" aria-hidden />
+                <input
+                  className={cn(INPUT, "mt-0 pl-10")}
+                  value={query}
+                  onChange={(e) => setQuery(e.target.value)}
+                  placeholder="Search subjects"
+                  aria-label="Search subjects"
+                />
+              </div>
+              <p className="mt-3 text-sm text-graytext" aria-live="polite">
+                {d.subjects.length ? `${d.subjects.length} picked` : "None picked yet"} · up to {MAX_SUBJECTS}
+              </p>
+              <div className="mt-3 flex max-h-[320px] flex-wrap gap-2 overflow-y-auto pb-1" role="group" aria-label="Subjects">
+                {shown.map((s) => (
+                  <Chip key={`${s.code}-${s.name}`} on={d.subjects.includes(s.name)} onClick={() => toggleSubject(s.name)}>
+                    {s.name}
+                  </Chip>
+                ))}
+                {shown.length === 0 && <p className="text-sm text-graytext">No subject matches &ldquo;{query}&rdquo;.</p>}
+              </div>
+              {d.board === "edexcel" && <p className="mt-3 text-xs text-graymute">Some Edexcel codes aren&apos;t filled in yet. Add them later in Subjects.</p>}
+            </div>
+          )}
+
+          {step === 4 && (
+            <ul className="mt-6 divide-y divide-grayline rounded-object border border-grayline">
+              {d.subjects.map((s) => {
+                const date = d.dates[s] ?? "";
+                const days = date && date >= today ? daysUntil(date, today) : null;
+                return (
+                  <li key={s} className="flex flex-wrap items-center gap-3 px-4 py-3">
+                    <label htmlFor={`date-${s}`} className="min-w-0 flex-1 font-medium">
+                      {s}
+                      {days !== null && <span className="ml-2 text-sm font-normal text-accent">in {days} {days === 1 ? "day" : "days"}</span>}
+                    </label>
+                    <input
+                      id={`date-${s}`}
+                      type="date"
+                      min={today}
+                      value={date}
+                      onChange={(e) => set({ dates: { ...d.dates, [s]: e.target.value } })}
+                      className="rounded-input border-[1.5px] border-control-line bg-paper px-3 py-2 text-sm outline-none focus:border-accent"
+                    />
+                    {date && (
+                      <button
+                        type="button"
+                        onClick={() => {
+                          const dates = { ...d.dates };
+                          delete dates[s];
+                          set({ dates });
+                        }}
+                        className="press grid h-8 w-8 place-items-center rounded-pill text-graymute hover:bg-paper-2"
+                        aria-label={`Clear the ${s} date`}
+                      >
+                        <X className="h-4 w-4" aria-hidden />
+                      </button>
+                    )}
+                  </li>
+                );
+              })}
+            </ul>
+          )}
+
+          {step === 5 && (
+            <div className="mt-6 space-y-5">
+              <fieldset>
+                <legend className="text-sm font-medium">Target grade</legend>
+                <div className="mt-1.5 flex flex-wrap gap-2">
+                  {TARGETS[d.board].map((t) => (
+                    <Chip key={t} on={d.target === t} onClick={() => set({ target: t })}>
+                      {t}
+                    </Chip>
+                  ))}
+                </div>
+              </fieldset>
+              <label className="block text-sm font-medium">
+                In your own words <span className="font-normal text-graymute">(optional)</span>
+                <textarea
+                  className={cn(INPUT, "resize-none")}
+                  rows={3}
+                  maxLength={500}
+                  value={d.goal}
+                  onChange={(e) => set({ goal: e.target.value })}
+                  placeholder="Keep my A* in maths and physics, and get Chemistry up from a B."
+                />
+              </label>
+            </div>
+          )}
+
+          {error && (
+            <p role="alert" className="mt-5 rounded-input border border-danger/30 bg-danger/5 p-3 text-sm text-danger">
+              {error}
+            </p>
+          )}
+
+          <div className="mt-10 flex items-center justify-between gap-4">
+            <button
+              type="button"
+              onClick={() => {
+                setError(null);
+                setStep((s) => Math.max(1, s - 1));
+              }}
+              disabled={step === 1}
+              className="press inline-flex items-center gap-2 rounded-pill px-3 py-2 text-graytext hover:text-ink disabled:invisible"
+            >
+              <ArrowLeft className="h-4 w-4" aria-hidden /> Back
+            </button>
+            <Button type="submit" size="lg" loading={saving}>
+              {step < STEPS ? (
+                <>
+                  Continue <ArrowRight className="h-4 w-4" aria-hidden />
+                </>
+              ) : (
+                "Finish setup"
+              )}
+            </Button>
+          </div>
+        </form>
       </div>
     </main>
   );
 }
 
-function Progress({ step }: { step: number }) {
+function Chip({ on, onClick, children }: { on: boolean; onClick: () => void; children: React.ReactNode }) {
   return (
-    <div className="flex gap-2 mb-12">
-      {[1, 2, 3, 4].map((n) => (
-        <div
-          key={n}
-          className={`h-1 flex-1 rounded ${n <= step ? "bg-ink" : "bg-grayline"}`}
-        />
-      ))}
-    </div>
-  );
-}
-
-function Step({
-  title,
-  subtitle,
-  children,
-}: {
-  title: string;
-  subtitle: string;
-  children: React.ReactNode;
-}) {
-  return (
-    <div>
-      <h1 className="text-h2">{title}</h1>
-      <p className="mt-2 text-graytext">{subtitle}</p>
-      <div className="mt-8 space-y-4">{children}</div>
-    </div>
-  );
-}
-
-function Input({
-  label,
-  value,
-  onChange,
-  placeholder,
-}: {
-  label: string;
-  value: string;
-  onChange: (v: string) => void;
-  placeholder?: string;
-}) {
-  return (
-    <label className="block">
-      <span className="text-sm text-graytext">{label}</span>
-      <input
-        value={value}
-        onChange={(e) => onChange(e.target.value)}
-        placeholder={placeholder}
-        className="mt-1 w-full rounded-lg border border-grayline px-4 py-3 outline-none focus:border-ink"
-      />
-    </label>
-  );
-}
-
-function Select({
-  label,
-  value,
-  onChange,
-  options,
-}: {
-  label: string;
-  value: string;
-  onChange: (v: string) => void;
-  options: string[];
-}) {
-  return (
-    <label className="block">
-      <span className="text-sm text-graytext">{label}</span>
-      <select
-        value={value}
-        onChange={(e) => onChange(e.target.value)}
-        className="mt-1 w-full rounded-lg border border-grayline px-4 py-3 outline-none focus:border-ink bg-paper"
-      >
-        {options.map((o) => (
-          <option key={o} value={o}>
-            {o}
-          </option>
-        ))}
-      </select>
-    </label>
+    <button
+      type="button"
+      aria-pressed={on}
+      onClick={onClick}
+      className={cn(
+        "press inline-flex items-center gap-1.5 rounded-pill border-[1.5px] px-4 py-2 text-sm font-medium",
+        on ? "border-accent bg-accent text-on-accent" : "border-control-line text-ink hover:bg-paper-2",
+      )}
+    >
+      {on && <Check className="h-3.5 w-3.5" aria-hidden />}
+      {children}
+    </button>
   );
 }
