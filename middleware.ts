@@ -74,6 +74,8 @@ export const config = {
     "/fix/:path*",
     "/flashcards/:path*",
     "/focus/:path*",
+    "/tracker/:path*",
+    "/log/:path*",
     "/stats/:path*",
     "/college/:path*",
     "/schedule/:path*",

@@ -16,6 +16,8 @@ import {
   Timer,
   BookOpen,
   Target,
+  FileCheck2,
+  CalendarRange,
 } from "lucide-react";
 import { cn } from "@/lib/utils";
 import LogoMark from "@/components/brand/LogoMark";
@@ -28,8 +30,10 @@ const NAV = [
   { href: "/marks", label: "Mark schemes", icon: ScrollText },
   { href: "/mocks", label: "Mock tests", icon: TimerReset },
   { href: "/fix", label: "Win back marks", icon: Target },
+  { href: "/tracker", label: "Paper tracker", icon: FileCheck2 },
   { href: "/flashcards", label: "Flashcards", icon: Layers },
   { href: "/focus", label: "Focus", icon: Timer },
+  { href: "/log", label: "Study log", icon: CalendarRange },
   { href: "/stats", label: "Stats", icon: BarChart3 },
   { href: "/college", label: "College guide", icon: Compass },
   { href: "/settings", label: "Settings", icon: Settings },

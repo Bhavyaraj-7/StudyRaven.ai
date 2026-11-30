@@ -73,13 +73,13 @@ export const FEATURE_GROUPS: FeatureGroup[] = [
       {
         name: "Flashcards",
         href: "/flashcards",
-        brief: "Review your saved decks. Cards you miss come back sooner until you know them.",
+        brief: "Review your saved decks with keyboard shortcuts and shuffle. Cards you miss come back sooner until you know them.",
         access: "Free",
       },
       {
         name: "Focus",
         href: "/focus",
-        brief: "A 25-minute focus timer with 5-minute breaks. Pick one task and start.",
+        brief: "A 25-minute focus timer with 5-minute breaks. Pick a subject; every finished session is saved to your study log.",
         access: "Free",
       },
     ],
@@ -103,7 +103,20 @@ export const FEATURE_GROUPS: FeatureGroup[] = [
       {
         name: "Schedule",
         href: "/schedule",
-        brief: "Generate a study plan around your test dates, set deadline reminders and email it to yourself.",
+        brief: "Generate a study plan around your test dates, set deadline reminders, email it to yourself, and add every exam date and deadline to Google, Apple or Outlook calendar.",
+        access: "Free",
+      },
+      {
+        name: "Paper tracker",
+        href: "/tracker",
+        brief:
+          "Log each past paper you sit and the mark you gave it. A year-by-series grid shows what you've covered, and it suggests the next paper to try.",
+        access: "Free",
+      },
+      {
+        name: "Study log",
+        href: "/log",
+        brief: "Twelve weeks of your studying as a heatmap: focus sessions, time you add, mocks, drills and past papers, with time per subject.",
         access: "Free",
       },
       {

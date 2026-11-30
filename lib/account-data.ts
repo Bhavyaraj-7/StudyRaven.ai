@@ -28,6 +28,8 @@ export const USER_TABLES: { table: string; column: string }[] = [
   // Added by later migrations; skipped quietly if not run yet.
   { table: "mark_flags", column: "user_id" },
   { table: "api_usage", column: "user_id" },
+  { table: "past_papers", column: "user_id" },
+  { table: "study_sessions", column: "user_id" },
 ];
 
 export const PAPERS_BUCKET = "papers";

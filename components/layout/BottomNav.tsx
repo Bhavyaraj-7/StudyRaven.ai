@@ -18,6 +18,8 @@ import {
   Compass,
   CalendarDays,
   Settings,
+  FileCheck2,
+  CalendarRange,
 } from "lucide-react";
 import { cn } from "@/lib/utils";
 
@@ -34,6 +36,8 @@ const MORE = [
   { href: "/marks", label: "Mark schemes", icon: ScrollText },
   { href: "/flashcards", label: "Flashcards", icon: Layers },
   { href: "/focus", label: "Focus", icon: Timer },
+  { href: "/log", label: "Study log", icon: CalendarRange },
+  { href: "/tracker", label: "Paper tracker", icon: FileCheck2 },
   { href: "/college", label: "College guide", icon: Compass },
   { href: "/schedule", label: "Schedule", icon: CalendarDays },
   { href: "/settings", label: "Settings", icon: Settings },

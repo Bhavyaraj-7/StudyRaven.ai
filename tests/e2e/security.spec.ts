@@ -66,3 +66,10 @@ test("the admin dashboard and analytics routes are closed to visitors", async ({
   expect(res.status()).toBe(204);
   expect(await res.text()).toBe("");
 });
+
+test("the paper tracker and study log need an account", async ({ page }) => {
+  for (const path of ["/tracker", "/log"]) {
+    await page.goto(path);
+    await expect(page).toHaveURL(/\/login\?redirect=/);
+  }
+});

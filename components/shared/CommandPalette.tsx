@@ -20,6 +20,8 @@ import {
   CalendarDays,
   Search,
   CornerDownLeft,
+  FileCheck2,
+  CalendarRange,
 } from "lucide-react";
 import { cn } from "@/lib/utils";
 
@@ -33,6 +35,9 @@ const ITEMS = [
   { href: "/fix", label: "Win back marks", hint: "mistakes retry review dropped marks spaced", icon: Target },
   { href: "/flashcards", label: "Flashcards", hint: "review cards spaced repetition", icon: Layers },
   { href: "/focus", label: "Focus", hint: "pomodoro study timer", icon: Timer },
+  { href: "/log", label: "Study log", hint: "heatmap streak minutes studied time", icon: CalendarRange },
+  { href: "/tracker", label: "Paper tracker", hint: "past papers logged coverage years series score", icon: FileCheck2 },
+  { href: "/welcome", label: "Welcome film", hint: "watch video intro", icon: Info },
   { href: "/stats", label: "Stats", hint: "progress scores analytics streak", icon: BarChart3 },
   { href: "/college", label: "College guide", hint: "pro readiness roadmap essay scholarships", icon: Compass },
   { href: "/schedule", label: "Schedule", hint: "study plan reminders email", icon: CalendarDays },
