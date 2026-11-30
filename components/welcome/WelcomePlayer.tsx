@@ -13,12 +13,12 @@ import type { WelcomeProps } from "./shared";
  * people. The founder confirmed StudyRavenAI qualifies (3 or fewer people work
  * on it); revisit if the team grows past three.
  */
-export default function WelcomePlayer({ onEnded, ...props }: WelcomeProps & { onEnded: () => void }) {
+export default function WelcomePlayer({ onEnded, ...props }: WelcomeProps & { onEnded?: () => void }) {
   const ref = useRef<PlayerRef>(null);
 
   useEffect(() => {
     const player = ref.current;
-    if (!player) return;
+    if (!player || !onEnded) return;
     player.addEventListener("ended", onEnded);
     return () => player.removeEventListener("ended", onEnded);
   }, [onEnded]);

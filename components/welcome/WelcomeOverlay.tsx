@@ -14,7 +14,7 @@ export type WelcomeMode = "film" | "still";
  * Plays the welcome film in a dialog. It never blocks: Skip, Esc, a tap on
  * the film or a tap outside all close it at once. "still" (reduced motion,
  * Save-Data, celebrations off) shows the same message as a calm card and
- * never downloads Remotion.
+ * never downloads Remotion, unless the student taps "Play the film".
  */
 export default function WelcomeOverlay({
   name,
@@ -22,6 +22,7 @@ export default function WelcomeOverlay({
   mode,
   onClose,
 }: WelcomeProps & { mode: WelcomeMode; onClose: () => void }) {
+  const [view, setView] = useState<WelcomeMode>(mode);
   const [ended, setEnded] = useState(mode === "still");
   const first = firstName(name);
 
@@ -61,7 +62,7 @@ export default function WelcomeOverlay({
           first mock when you are ready.
         </p>
 
-        {mode === "film" ? (
+        {view === "film" ? (
           <div className="aspect-square w-full cursor-pointer" onClick={close} aria-hidden>
             <WelcomePlayer name={name} subjects={subjects} onEnded={onEnded} />
           </div>
@@ -82,6 +83,16 @@ export default function WelcomeOverlay({
               </ul>
             )}
             <p className="mt-6 font-medium">Take your first mock when you&apos;re ready.</p>
+            <button
+              type="button"
+              onClick={() => {
+                setEnded(false);
+                setView("film");
+              }}
+              className="mt-6 text-sm font-semibold text-accent underline-offset-4 hover:underline"
+            >
+              Play the film (9 seconds)
+            </button>
           </div>
         )}
 
