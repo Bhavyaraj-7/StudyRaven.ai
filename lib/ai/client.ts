@@ -1,10 +1,9 @@
 import type { z } from "zod";
-import { EnvError, requireEnv } from "@/lib/env";
-import { modelChain, visionChain, TASKS, type AiTask } from "./models";
+import { TASKS, type AiTask } from "./models";
+import { pickProvider, type Provider } from "./provider";
 
-// OpenRouter's OpenAI-compatible endpoint (routes to Groq and others).
-// OPENROUTER_BASE_URL exists for local tests against a fake server only.
-const ENDPOINT = `${process.env.OPENROUTER_BASE_URL || "https://openrouter.ai/api/v1"}/chat/completions`;
+// Requests go to MeshAPI when MESH_API_KEY is set, else OpenRouter (both
+// speak the OpenAI chat-completions format): see lib/ai/provider.ts.
 
 export type AiErrorKind =
   | "config" // key missing or rejected
@@ -65,16 +64,13 @@ function backoffMs(attempt: number, retryAfter: string | null): number {
  * OK response with its body unread (so streaming callers can use it too).
  */
 async function send(
-  build: (model: string) => Record<string, unknown>,
+  build: (model: string, provider: Provider) => Record<string, unknown>,
   task: AiTask,
-  chain: string[] = modelChain(),
+  kind: "text" | "vision" = "text",
 ): Promise<{ res: Response; model: string }> {
-  let key: string;
-  try {
-    key = requireEnv("OPENROUTER_API_KEY");
-  } catch (e) {
-    throw new AiError("config", (e as EnvError).message);
-  }
+  const provider = pickProvider(kind);
+  if (!provider) throw new AiError("config", "No AI key: set MESH_API_KEY or OPENROUTER_API_KEY");
+  const { key, chain } = provider;
 
   const started = Date.now();
   let last = new AiError("busy", "No attempt was made");
@@ -87,20 +83,20 @@ async function send(
       const ctrl = new AbortController();
       const timer = setTimeout(() => ctrl.abort(), Math.min(TASKS[task].timeoutMs, remaining));
       try {
-        const res = await fetch(ENDPOINT, {
+        const res = await fetch(provider.url, {
           method: "POST",
           headers: { "Content-Type": "application/json", Authorization: `Bearer ${key}` },
-          body: JSON.stringify(build(model)),
+          body: JSON.stringify(build(model, provider)),
           signal: ctrl.signal,
         });
         if (res.ok) return { res, model };
 
         const detail = (await res.text().catch(() => "")).slice(0, 300);
         if (res.status === 401 || res.status === 403) {
-          throw new AiError("config", `OpenRouter rejected the key (${res.status})`, res.status);
+          throw new AiError("config", `${provider.name} rejected the key (${res.status})`, res.status);
         }
         const retryable = res.status === 429 || res.status >= 500;
-        last = new AiError(retryable ? "busy" : "rejected", `OpenRouter ${res.status} on ${model}: ${detail}`, res.status);
+        last = new AiError(retryable ? "busy" : "rejected", `${provider.name} ${res.status} on ${model}: ${detail}`, res.status);
         if (!retryable) break; // e.g. 400 model unavailable: go to the fallback
         if (attempt < retryConfig.attempts - 1) await sleep(backoffMs(attempt, res.headers.get("retry-after")));
       } catch (e) {
@@ -116,7 +112,7 @@ async function send(
   throw last;
 }
 
-function body(model: string, messages: ChatMessage[], opts: ChatOptions, stream: boolean) {
+function body(model: string, provider: Provider, messages: ChatMessage[], opts: ChatOptions, stream: boolean) {
   const cfg = TASKS[opts.task ?? "generation"];
   return {
     model,
@@ -124,8 +120,8 @@ function body(model: string, messages: ChatMessage[], opts: ChatOptions, stream:
     temperature: opts.temperature ?? cfg.temperature,
     max_tokens: opts.maxTokens ?? cfg.maxTokens,
     response_format: opts.json ? { type: "json_object" } : undefined,
-    // Fastest provider for this model: long generations must finish in time.
-    provider: { sort: "throughput" },
+    // OpenRouter only: fastest host for this model, so long generations finish in time.
+    provider: provider.name === "openrouter" ? { sort: "throughput" } : undefined,
     stream: stream || undefined,
   };
 }
@@ -137,7 +133,7 @@ interface CompletionResponse {
 
 export async function chat(messages: ChatMessage[], opts: ChatOptions = {}): Promise<ChatResult> {
   const task = opts.task ?? "generation";
-  const { res, model } = await send((m) => body(m, messages, opts, false), task);
+  const { res, model } = await send((m, p) => body(m, p, messages, opts, false), task);
   const data = (await res.json().catch(() => null)) as CompletionResponse | null;
   const text = data?.choices?.[0]?.message?.content ?? "";
   if (!text.trim()) throw new AiError("bad_output", `Empty reply from ${model}`);
@@ -153,7 +149,7 @@ export async function chat(messages: ChatMessage[], opts: ChatOptions = {}): Pro
 
 /** For streaming routes: retries happen before the first byte is sent. */
 export async function chatStream(messages: ChatMessage[], opts: ChatOptions = {}) {
-  const { res, model } = await send((m) => body(m, messages, opts, true), opts.task ?? "chat");
+  const { res, model } = await send((m, p) => body(m, p, messages, opts, true), opts.task ?? "chat");
   if (!res.body) throw new AiError("bad_output", `No stream body from ${model}`);
   return { body: res.body, model };
 }
@@ -230,7 +226,7 @@ export async function chatVisionJson<S extends z.ZodTypeAny>(
   const task = opts.task ?? "analysis";
   const cfg = TASKS[task];
   const content = [{ type: "text", text }, ...images.map((url) => ({ type: "image_url", image_url: { url } }))];
-  const build = (model: string) => ({
+  const build = (model: string, p: Provider) => ({
     model,
     messages: [
       { role: "system", content: system },
@@ -239,9 +235,9 @@ export async function chatVisionJson<S extends z.ZodTypeAny>(
     temperature: opts.temperature ?? 0,
     max_tokens: opts.maxTokens ?? cfg.maxTokens,
     response_format: { type: "json_object" },
-    provider: { data_collection: "deny", sort: "throughput" },
+    provider: p.name === "openrouter" ? { data_collection: "deny", sort: "throughput" } : undefined,
   });
-  const { res, model } = await send(build, task, visionChain());
+  const { res, model } = await send(build, task, "vision");
   const data = (await res.json().catch(() => null)) as CompletionResponse | null;
   const reply = data?.choices?.[0]?.message?.content ?? "";
   const raw = extractJson(reply);

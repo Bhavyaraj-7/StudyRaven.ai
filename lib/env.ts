@@ -21,7 +21,11 @@ export type ServerEnvName =
   | "GOOGLE_CLIENT_SECRET"
   // Reserved for the Mesh API. Not used by any code yet: wiring it in
   // needs the founder's yes (new processor of student data, §0 rule 5).
-  | "MESH_API_KEY";
+  | "MESH_API_KEY"
+  | "MESH_BASE_URL"
+  | "MESH_MODEL"
+  | "MESH_FALLBACK_MODEL"
+  | "MESH_VISION_MODEL";
 
 export class EnvError extends Error {
   constructor(public variable: ServerEnvName) {
