@@ -3,7 +3,7 @@
  * About page. Keep it true: if a feature changes or is removed, change it
  * here in the same pull request.
  */
-export type Access = "Free" | "Free, 5 AI uses a day" | "Free, 3 retries a day" | "Pro";
+export type Access = "Free" | "Free, 5 AI uses a day" | "Free, 3 retries a day" | "Free, 2 photos a day" | "Pro";
 
 export interface Feature {
   name: string;
@@ -29,6 +29,13 @@ export const FEATURE_GROUPS: FeatureGroup[] = [
         brief:
           "A timed one-hour paper on any topic, or from a past paper you upload. Type your answers and get a score, topic-by-topic breakdown and feedback against the mark scheme.",
         access: "Free, 5 AI uses a day",
+      },
+      {
+        name: "Snap and mark",
+        href: "/snap",
+        brief:
+          "Photograph a question and your handwritten answer. Check what we read, then see every mark won and lost against the mark scheme; lost marks go into Win back. Photos are never stored.",
+        access: "Free, 2 photos a day",
       },
       {
         name: "Win back marks",

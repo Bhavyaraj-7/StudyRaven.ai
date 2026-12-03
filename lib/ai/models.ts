@@ -27,3 +27,16 @@ export function modelChain(): string[] {
   const fallback = env("AI_FALLBACK_MODEL") ?? DEFAULT_FALLBACK_MODEL;
   return primary === fallback ? [primary] : [primary, fallback];
 }
+
+// Photo reading (Snap and mark). Checked on 3 Dec 2026: Gemini 2.5 Flash-Lite
+// $0.10/M in, $0.40/M out; Qwen 3.7 Flash $0.03/M in, $0.13/M out. Free
+// models are not used for photos of students' work: their providers may
+// keep the images.
+export const DEFAULT_VISION_MODEL = "google/gemini-2.5-flash-lite";
+export const DEFAULT_VISION_FALLBACK = "qwen/qwen3.7-flash";
+
+export function visionChain(): string[] {
+  const primary = env("AI_VISION_MODEL") ?? DEFAULT_VISION_MODEL;
+  const fallback = env("AI_VISION_FALLBACK") ?? DEFAULT_VISION_FALLBACK;
+  return primary === fallback ? [primary] : [primary, fallback];
+}

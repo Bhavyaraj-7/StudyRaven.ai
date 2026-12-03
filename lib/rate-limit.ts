@@ -7,7 +7,7 @@ import type { Usage } from "@/lib/ai/client";
 // by public.consume_api_quota (migration 20261124_api_usage.sql).
 // Starting numbers, for the founder to tune. Studio and practice papers keep
 // their existing shared 5-a-day free quota (lib/subscription.ts).
-export type Bucket = "marking" | "drill" | "planner" | "insight" | "tutor" | "college" | "winback";
+export type Bucket = "marking" | "drill" | "planner" | "insight" | "tutor" | "college" | "winback" | "snap";
 
 export const DAILY_LIMITS: Record<Bucket, { free: number; pro: number; label: string }> = {
   marking: { free: 10, pro: 60, label: "mock marking" },
@@ -17,6 +17,7 @@ export const DAILY_LIMITS: Record<Bucket, { free: number; pro: number; label: st
   tutor: { free: 0, pro: 150, label: "AI tutor messages" }, // Pro-only route
   college: { free: 0, pro: 60, label: "college guide requests" }, // Pro-only routes
   winback: { free: 3, pro: 60, label: "win-back retries" },
+  snap: { free: 2, pro: 30, label: "photo marking" },
 };
 
 export interface Quota {

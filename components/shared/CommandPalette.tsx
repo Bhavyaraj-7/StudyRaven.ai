@@ -21,6 +21,7 @@ import {
   Search,
   CornerDownLeft,
   FileCheck2,
+  Camera,
   CalendarRange,
 } from "lucide-react";
 import { cn } from "@/lib/utils";
@@ -32,6 +33,7 @@ const ITEMS = [
   { href: "/papers", label: "Past papers", hint: "browse practice papers", icon: FileText },
   { href: "/marks", label: "Mark schemes", hint: "grading answers", icon: ScrollText },
   { href: "/mocks", label: "Mock tests", hint: "timed exam practice grade", icon: TimerReset },
+  { href: "/snap", label: "Snap and mark", hint: "photo handwritten answer mark camera", icon: Camera },
   { href: "/fix", label: "Win back marks", hint: "mistakes retry review dropped marks spaced", icon: Target },
   { href: "/flashcards", label: "Flashcards", hint: "review cards spaced repetition", icon: Layers },
   { href: "/focus", label: "Focus", hint: "pomodoro study timer", icon: Timer },

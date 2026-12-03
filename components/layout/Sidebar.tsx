@@ -17,6 +17,7 @@ import {
   BookOpen,
   Target,
   FileCheck2,
+  Camera,
   CalendarRange,
 } from "lucide-react";
 import { cn } from "@/lib/utils";
@@ -29,6 +30,7 @@ const NAV = [
   { href: "/papers", label: "AI tutor", icon: GraduationCap },
   { href: "/marks", label: "Mark schemes", icon: ScrollText },
   { href: "/mocks", label: "Mock tests", icon: TimerReset },
+  { href: "/snap", label: "Snap and mark", icon: Camera },
   { href: "/fix", label: "Win back marks", icon: Target },
   { href: "/tracker", label: "Paper tracker", icon: FileCheck2 },
   { href: "/flashcards", label: "Flashcards", icon: Layers },

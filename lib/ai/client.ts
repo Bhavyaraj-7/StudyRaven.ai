@@ -1,9 +1,10 @@
 import type { z } from "zod";
 import { EnvError, requireEnv } from "@/lib/env";
-import { modelChain, TASKS, type AiTask } from "./models";
+import { modelChain, visionChain, TASKS, type AiTask } from "./models";
 
 // OpenRouter's OpenAI-compatible endpoint (routes to Groq and others).
-const ENDPOINT = "https://openrouter.ai/api/v1/chat/completions";
+// OPENROUTER_BASE_URL exists for local tests against a fake server only.
+const ENDPOINT = `${process.env.OPENROUTER_BASE_URL || "https://openrouter.ai/api/v1"}/chat/completions`;
 
 export type AiErrorKind =
   | "config" // key missing or rejected
@@ -66,6 +67,7 @@ function backoffMs(attempt: number, retryAfter: string | null): number {
 async function send(
   build: (model: string) => Record<string, unknown>,
   task: AiTask,
+  chain: string[] = modelChain(),
 ): Promise<{ res: Response; model: string }> {
   let key: string;
   try {
@@ -77,7 +79,7 @@ async function send(
   const started = Date.now();
   let last = new AiError("busy", "No attempt was made");
 
-  for (const model of modelChain()) {
+  for (const model of chain) {
     for (let attempt = 0; attempt < retryConfig.attempts; attempt++) {
       const remaining = retryConfig.totalBudgetMs - (Date.now() - started);
       if (remaining < 1_500) throw new AiError("timeout", `Time budget used up (last: ${last.message})`);
@@ -210,4 +212,44 @@ export async function chatJson<S extends z.ZodTypeAny>(
     );
   }
   throw new AiError("bad_output", `Reply failed validation twice: ${problem}`);
+}
+
+/**
+ * Reads photos (handwritten answers, a printed question or mark scheme) and
+ * returns validated JSON. Photos of students' work only ever go to
+ * providers that neither store nor train on them (data_collection: deny);
+ * if none can take the request, it fails rather than falling back.
+ */
+export async function chatVisionJson<S extends z.ZodTypeAny>(
+  schema: S,
+  system: string,
+  text: string,
+  images: string[],
+  opts: ChatOptions = {},
+): Promise<{ data: z.infer<S>; model: string; usage: Usage }> {
+  const task = opts.task ?? "analysis";
+  const cfg = TASKS[task];
+  const content = [{ type: "text", text }, ...images.map((url) => ({ type: "image_url", image_url: { url } }))];
+  const build = (model: string) => ({
+    model,
+    messages: [
+      { role: "system", content: system },
+      { role: "user", content },
+    ],
+    temperature: opts.temperature ?? 0,
+    max_tokens: opts.maxTokens ?? cfg.maxTokens,
+    response_format: { type: "json_object" },
+    provider: { data_collection: "deny", sort: "throughput" },
+  });
+  const { res, model } = await send(build, task, visionChain());
+  const data = (await res.json().catch(() => null)) as CompletionResponse | null;
+  const reply = data?.choices?.[0]?.message?.content ?? "";
+  const raw = extractJson(reply);
+  const parsed = raw === undefined ? null : schema.safeParse(raw);
+  if (!parsed?.success) throw new AiError("bad_output", `Couldn't read the photo reply from ${model}`);
+  return {
+    data: parsed.data,
+    model,
+    usage: { promptTokens: data?.usage?.prompt_tokens ?? 0, completionTokens: data?.usage?.completion_tokens ?? 0 },
+  };
 }

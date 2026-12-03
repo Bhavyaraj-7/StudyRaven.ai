@@ -19,6 +19,7 @@ import {
   CalendarDays,
   Settings,
   FileCheck2,
+  Camera,
   CalendarRange,
 } from "lucide-react";
 import { cn } from "@/lib/utils";
@@ -31,6 +32,7 @@ const PRIMARY = [
 ];
 
 const MORE = [
+  { href: "/snap", label: "Snap and mark", icon: Camera },
   { href: "/subjects", label: "Subjects", icon: BookOpen },
   { href: "/papers", label: "Past papers", icon: FileText },
   { href: "/marks", label: "Mark schemes", icon: ScrollText },
