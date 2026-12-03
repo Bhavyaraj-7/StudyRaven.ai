@@ -1,7 +1,13 @@
 import { NextResponse, type NextRequest } from "next/server";
 import { createServerClient, type CookieOptions } from "@supabase/ssr";
+import { flag } from "@/lib/flags";
+import { consentOk, type ConsentStatus } from "@/lib/consent-copy";
 
 const AUTH_PAGES = ["/login", "/signup", "/forgot-password"];
+// Reachable before a parent agrees: the consent page itself; Settings,
+// where a student can always export or delete their data; and the staff
+// pages, which check staff_roles themselves.
+const CONSENT_FREE = ["/consent", "/settings", "/admin", "/review"];
 
 /**
  * Supabase's Next.js integration requires the session to be refreshed on
@@ -60,6 +66,17 @@ export async function middleware(req: NextRequest) {
     return NextResponse.redirect(url);
   }
 
+  // Parental consent (master prompt 1b.3): off unless FLAG_PARENTAL_CONSENT
+  // is on. Then every app page waits for a parent's yes (or a Grade 12
+  // student's 18+ declaration). If the table can't be read, nobody is
+  // locked out.
+  if (flag("FLAG_PARENTAL_CONSENT") && !CONSENT_FREE.some((p) => path === p || path.startsWith(`${p}/`))) {
+    const { data, error } = await supabase.from("parental_consents").select("status").eq("student_id", user!.id).maybeSingle();
+    if (!error && !consentOk((data?.status ?? null) as ConsentStatus | null)) {
+      return NextResponse.redirect(new URL("/consent", req.url));
+    }
+  }
+
   return res;
 }
 
@@ -82,6 +99,8 @@ export const config = {
     "/settings/:path*",
     "/review/:path*",
     "/admin/:path*",
+    "/onboarding",
+    "/consent",
     "/login",
     "/signup",
     "/forgot-password",

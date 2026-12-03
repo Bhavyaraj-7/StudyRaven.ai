@@ -43,10 +43,25 @@ export default function OnboardingPage() {
   const today = todayIst();
 
   useEffect(() => {
+    let draft = EMPTY_DRAFT;
     try {
-      setD(parseDraft(window.localStorage.getItem(DRAFT_KEY)));
+      draft = parseDraft(window.localStorage.getItem(DRAFT_KEY));
     } catch {
       // storage blocked: start fresh
+    }
+    setD(draft);
+    // A name given earlier (e.g. when asking a parent's permission) fills step 1.
+    if (!draft.name) {
+      const sb = supabaseBrowser();
+      sb.auth
+        .getUser()
+        .then(async ({ data: { user } }) => {
+          if (!user) return;
+          const { data } = await sb.from("profiles").select("name").eq("id", user.id).maybeSingle();
+          const known = (data?.name as string | undefined)?.trim();
+          if (known) setD((cur) => (cur.name ? cur : { ...cur, name: known.slice(0, 60) }));
+        })
+        .catch(() => {});
     }
   }, []);
 

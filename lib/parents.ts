@@ -147,7 +147,7 @@ const LINE = "#E4E4E7";
 const BLUE = "#1F4FD8";
 const TINT = "#EEF2FF";
 
-function shell(title: string, body: string, footer: string): string {
+export function shell(title: string, body: string, footer: string): string {
   return `<!doctype html>
 <html><body style="margin:0;padding:0;background:#FFFFFF;font-family:Inter,-apple-system,Segoe UI,sans-serif;color:${INK}">
   <table width="100%" cellpadding="0" cellspacing="0" style="padding:32px 16px"><tr><td align="center">
@@ -163,7 +163,7 @@ function shell(title: string, body: string, footer: string): string {
 </body></html>`;
 }
 
-const button = (href: string, label: string) =>
+export const button = (href: string, label: string) =>
   `<a href="${href}" style="display:inline-block;background:${BLUE};color:#FFFFFF;padding:12px 22px;border-radius:999px;text-decoration:none;font-weight:600">${label}</a>`;
 
 export function inviteEmail(opts: { studentFirst: string; link: string; supportEmail: string }) {

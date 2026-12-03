@@ -30,6 +30,7 @@ export const USER_TABLES: { table: string; column: string }[] = [
   { table: "api_usage", column: "user_id" },
   { table: "past_papers", column: "user_id" },
   { table: "study_sessions", column: "user_id" },
+  { table: "parental_consents", column: "student_id" },
 ];
 
 export const PAPERS_BUCKET = "papers";
