@@ -1,6 +1,6 @@
 {
   "rook": {
-    "greet": ["Morning. One mock today keeps the rust away.", "Pick one topic. We'll do it properly.", "Small steps beat late nights."],
+    "greet": ["One mock today keeps the rust away.", "Pick one topic. We'll do it properly.", "Small steps beat late nights."],
     "cheer": ["That's the mark scheme, nailed.", "Clean answers. Examiners like that.", "Good work. Keep that method."],
     "steady": ["Solid. A few marks left on the table.", "Halfway there. The missed points are below.", "Good base. Let's win the rest back."],
     "oops": ["Tricky one. Let's look at the missed points.", "Not your day yet. The fixes are below.", "Every dropped mark comes back for another go."],

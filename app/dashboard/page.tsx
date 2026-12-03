@@ -12,7 +12,10 @@ import { supabaseServer } from "@/lib/supabase-server";
 import { daysUntil, greeting } from "@/lib/utils";
 import WeekPlan from "@/components/dashboard/WeekPlan";
 import DailyDrill from "@/components/dashboard/DailyDrill";
-import WinBackBanner from "@/components/winback/WinBackBanner";
+import TodayPlan from "@/components/dashboard/TodayPlan";
+import { buildToday } from "@/lib/today";
+import { nextToTry, type PastPaper } from "@/lib/papers";
+import { activityByDay, currentStreak, istDay } from "@/lib/study-log";
 import CrewSays from "@/components/crew/CrewSays";
 import { crewLine } from "@/lib/crew";
 
@@ -27,7 +30,11 @@ export default async function DashboardPage({
   } = await sb.auth.getUser();
   if (!user) redirect("/login");
 
-  const [{ data: profile }, { data: subjects }, { data: tasks }] = await Promise.all([
+  const now = new Date();
+  const todayIst = istDay(now);
+  const todayStart = new Date(Date.parse(`${todayIst}T00:00:00+05:30`)).toISOString();
+  const since = new Date(now.getTime() - 62 * 86_400_000).toISOString();
+  const [{ data: profile }, { data: subjects }, { data: tasks }, due, retried, drills, sessions, mocks, papers] = await Promise.all([
     sb.from("profiles").select("name, grade, gmail_connected, classroom_connected").eq("id", user.id).maybeSingle(),
     sb.from("subjects").select("id, name, exam_date").eq("user_id", user.id),
     sb
@@ -37,9 +44,17 @@ export default async function DashboardPage({
       .neq("status", "done")
       .order("due_date", { ascending: true })
       .limit(3),
+    // Today plan. Each read is optional: a table that doesn't exist yet
+    // (migration not run) just leaves its item out.
+    sb.from("mistakes").select("marks_lost").eq("user_id", user.id).is("won_back_at", null).lte("next_review_at", now.toISOString()),
+    sb.from("mistakes").select("id").eq("user_id", user.id).gte("last_attempt_at", todayStart),
+    sb.from("drills").select("drill_date").eq("user_id", user.id).gte("drill_date", since.slice(0, 10)),
+    sb.from("study_sessions").select("minutes, subject_name, kind, ended_at").eq("user_id", user.id).gte("ended_at", since),
+    sb.from("mock_tests").select("taken_at").eq("user_id", user.id).gte("taken_at", since),
+    sb.from("past_papers").select("id, subject_name, year, series, paper, score, max_score, done_on").eq("user_id", user.id),
   ]);
 
-  const firstName = (profile?.name || "there").split(" ")[0];
+  const firstName = (profile?.name || "").trim().split(/\s+/)[0];
 
   const nextExam = (subjects ?? [])
     .filter((s) => s.exam_date)
@@ -48,10 +63,32 @@ export default async function DashboardPage({
 
   const googleNotice = notice(searchParams?.google, searchParams?.imported);
 
+  const ok = <T,>(r: { data: T[] | null; error: unknown }) => (r.error ? [] : (r.data ?? []));
+  const dueRows = ok(due) as { marks_lost: number }[];
+  const sessionRows = ok(sessions) as { minutes: number; subject_name: string | null; kind: "focus" | "manual"; ended_at: string }[];
+  const drillDays = (ok(drills) as { drill_date: string }[]).map((d) => d.drill_date);
+  const paperRows = ok(papers) as PastPaper[];
+  const activity = activityByDay({ sessions: sessionRows, mocks: (ok(mocks) as { taken_at: string }[]).map((m) => m.taken_at), drills: drillDays, papers: paperRows.map((p) => p.done_on) });
+  const today = buildToday({
+    due: { count: dueRows.length, marks: dueRows.reduce((n, m) => n + (m.marks_lost ?? 0), 0) },
+    attemptsToday: ok(retried).length,
+    // Drills are saved under the UTC date (app/api/drill).
+    drillToday: drillDays.includes(now.toISOString().slice(0, 10)),
+    focusMinutesToday: sessionRows.filter((x) => x.kind === "focus" && istDay(x.ended_at) === todayIst).reduce((n, x) => n + x.minutes, 0),
+    paperToday: paperRows.some((p) => p.done_on === todayIst),
+    nextExam: nextExam && examDays !== null && examDays >= 0 ? { subject: nextExam.name, days: examDays } : null,
+    nextPaper: nextExam ? nextToTry(paperRows, nextExam.name, now) : null,
+  });
+  // A ticked item is studying today even when its date is stored in UTC
+  // (drills), so the streak chip never contradicts the ticks.
+  const activeToday = (activity.get(todayIst)?.items ?? 0) > 0 || today.done > 0;
+  const streak = Math.max(currentStreak(activity, now), activeToday ? 1 : 0);
+
   return (
     <AppLayout title="Home">
       <h1 className="text-h2">
-        {greeting()}, {firstName}. How&apos;s it going?
+        {greeting()}
+        {firstName ? `, ${firstName}` : ""}. How&apos;s it going?
       </h1>
       <CrewSays name="rook" pose="wave" line={crewLine("rook", "greet", new Date().getDate())} size={64} className="mt-3" />
 
@@ -61,10 +98,10 @@ export default async function DashboardPage({
         </div>
       )}
 
-      {/* Today panel — the first thing a student sees is what to do, not setup chores. */}
-      <WinBackBanner />
+      {/* The first thing a student sees is what to do today, not setup chores. */}
+      <TodayPlan {...today} streak={streak} activeToday={activeToday} />
 
-      <section className="mt-8" aria-label="Today">
+      <section className="mt-8" aria-label="At a glance">
         <div className="grid grid-cols-1 lg:grid-cols-3 gap-4">
           <div className="rounded-2xl border border-grayline bg-paper p-5 flex flex-col">
             <div className="flex items-center gap-2 font-semibold">
@@ -85,7 +122,7 @@ export default async function DashboardPage({
                             : "shrink-0 text-xs text-graymute"
                         }
                       >
-                        {d === 0 ? "today" : d === 1 ? "tomorrow" : d !== null ? `${d} days` : "—"}
+                        {d === null ? "—" : d < 0 ? "overdue" : d === 0 ? "today" : d === 1 ? "tomorrow" : `${d} days`}
                       </span>
                     </li>
                   );
@@ -104,7 +141,9 @@ export default async function DashboardPage({
             </Link>
           </div>
 
-          <DailyDrill />
+          <div id="drill" className="flex scroll-mt-24 flex-col [&>*]:flex-1">
+            <DailyDrill />
+          </div>
 
           <div className="rounded-2xl border border-grayline bg-paper p-5 flex flex-col">
             <div className="flex items-center gap-2 font-semibold">

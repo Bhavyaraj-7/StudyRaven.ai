@@ -103,7 +103,7 @@ test("the Ink Crew cast sheet draws every character and pose, hidden from screen
   // 7 characters × 7 poses, plus Rook and Nova's big celebration, plus one speaking sample each.
   await expect(drawings).toHaveCount(7 * 7 + 2 + 7);
   expect(await drawings.evaluateAll((els) => els.every((e) => e.getAttribute("aria-hidden") === "true"))).toBe(true);
-  await expect(page.getByText("Morning. One mock today keeps the rust away.")).toBeVisible();
+  await expect(page.getByText("One mock today keeps the rust away.")).toBeVisible();
 });
 
 test("Show the Ink Crew off hides every character", async ({ page }) => {
