@@ -18,6 +18,7 @@ import {
   Target,
   FileCheck2,
   Camera,
+  UserRound,
   CalendarRange,
 } from "lucide-react";
 import { cn } from "@/lib/utils";
@@ -38,6 +39,7 @@ const NAV = [
   { href: "/log", label: "Study log", icon: CalendarRange },
   { href: "/stats", label: "Stats", icon: BarChart3 },
   { href: "/college", label: "College guide", icon: Compass },
+  { href: "/profile", label: "Profile", icon: UserRound },
   { href: "/settings", label: "Settings", icon: Settings },
 ];
 

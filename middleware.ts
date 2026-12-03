@@ -112,6 +112,7 @@ export const config = {
     "/college/:path*",
     "/schedule/:path*",
     "/settings/:path*",
+    "/profile/:path*",
     "/review/:path*",
     "/admin/:path*",
     "/onboarding",

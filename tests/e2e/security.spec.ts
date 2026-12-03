@@ -78,3 +78,8 @@ test("the progress card is private", async ({ request }) => {
   expect((await request.get("/api/share/card")).status()).toBe(401);
   expect((await request.get("/api/share/card?as=json")).status()).toBe(401);
 });
+
+test("the profile page needs an account", async ({ page }) => {
+  await page.goto("/profile");
+  await expect(page).toHaveURL(/\/login\?redirect=%2Fprofile/);
+});

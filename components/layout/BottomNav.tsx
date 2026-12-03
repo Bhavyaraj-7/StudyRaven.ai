@@ -20,6 +20,7 @@ import {
   Settings,
   FileCheck2,
   Camera,
+  UserRound,
   CalendarRange,
 } from "lucide-react";
 import { cn } from "@/lib/utils";
@@ -42,6 +43,7 @@ const MORE = [
   { href: "/tracker", label: "Paper tracker", icon: FileCheck2 },
   { href: "/college", label: "College guide", icon: Compass },
   { href: "/schedule", label: "Schedule", icon: CalendarDays },
+  { href: "/profile", label: "Profile", icon: UserRound },
   { href: "/settings", label: "Settings", icon: Settings },
 ];
 
