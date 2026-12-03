@@ -22,7 +22,7 @@ export default function MindMap({ data }: { data: MindMapData }) {
         nodesDraggable
         nodesConnectable={false}
       >
-        <Background gap={16} color="#E5E5E5" />
+        <Background gap={16} color="rgb(var(--grayline))" />
       </ReactFlow>
     </div>
   );
@@ -39,8 +39,8 @@ function buildGraph(d: MindMapData) {
     position: { x: cx, y: cy },
     data: { label: d.root },
     style: {
-      background: "#0A0A0A",
-      color: "#fff",
+      background: "rgb(var(--ink))",
+      color: "rgb(var(--paper))",
       border: "none",
       padding: 12,
       borderRadius: 10,
@@ -59,8 +59,8 @@ function buildGraph(d: MindMapData) {
       position: { x: bx, y: by },
       data: { label: b.label },
       style: {
-        background: "#fff",
-        border: "1px solid #0A0A0A",
+        background: "rgb(var(--paper))",
+        border: "1px solid rgb(var(--ink))",
         padding: 8,
         borderRadius: 8,
         fontWeight: 500,
@@ -79,8 +79,8 @@ function buildGraph(d: MindMapData) {
         position: { x: cxp, y: cyp },
         data: { label: c },
         style: {
-          background: "#F4F4F5",
-          border: "1px solid #E5E5E5",
+          background: "rgb(var(--paper-2))",
+          border: "1px solid rgb(var(--grayline))",
           padding: 6,
           borderRadius: 6,
           fontSize: 12,

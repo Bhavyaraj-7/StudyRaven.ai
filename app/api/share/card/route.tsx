@@ -92,8 +92,9 @@ export async function GET(req: Request) {
   const [mark, fontList] = await Promise.all([logo(url.origin), loadFonts(url.origin)]);
   const story = format === "story";
   const facts = [
-    n.streak > 1 ? `${n.streak}-day streak` : null,
-    n.mocksMonth > 0 ? `${n.mocksMonth} ${n.mocksMonth === 1 ? "mock" : "mocks"} this month` : null,
+    // Never repeat the headline as a fact underneath it.
+    n.streak > 1 && !h.label.includes("in a row") ? `${n.streak}-day streak` : null,
+    n.mocksMonth > 0 && !h.label.includes("mock") ? `${n.mocksMonth} ${n.mocksMonth === 1 ? "mock" : "mocks"} this month` : null,
     n.wonBackAll > n.wonBackWeek && h.label.includes("week") ? `${n.wonBackAll} won back in total` : null,
   ].filter(Boolean) as string[];
 

@@ -36,28 +36,28 @@ export default function WeaknessRadar({
           <div className="h-64">
             <ResponsiveContainer width="100%" height="100%">
               <RadarChart data={data} margin={{ top: 8, right: 24, bottom: 8, left: 24 }}>
-                <PolarGrid stroke="#E5E5E5" />
+                <PolarGrid stroke="rgb(var(--grayline))" />
                 <PolarAngleAxis
                   dataKey="name"
-                  tick={{ fill: "#4A4A4A", fontSize: 12 }}
+                  tick={{ fill: "rgb(var(--graytext))", fontSize: 12 }}
                 />
                 <PolarRadiusAxis
                   domain={[0, 100]}
-                  tick={{ fill: "#8A8A8A", fontSize: 10 }}
-                  stroke="#E5E5E5"
+                  tick={{ fill: "rgb(var(--graymute))", fontSize: 10 }}
+                  stroke="rgb(var(--grayline))"
                 />
                 <Radar
                   dataKey="pct"
-                  stroke="#0A0A0A"
+                  stroke="rgb(var(--ink))"
                   strokeWidth={2}
-                  fill="#0A0A0A"
+                  fill="rgb(var(--ink))"
                   fillOpacity={0.06}
                 />
                 <Tooltip
                   formatter={(v: number) => [`${v}%`, "Avg score"]}
                   contentStyle={{
                     borderRadius: 8,
-                    border: "1px solid #E5E5E5",
+                    border: "1px solid rgb(var(--grayline))",
                     fontSize: 12,
                   }}
                 />
