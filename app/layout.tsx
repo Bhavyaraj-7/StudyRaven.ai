@@ -7,6 +7,7 @@ import { SITE } from "@/lib/site";
 import { THEME_SCRIPT } from "@/lib/theme";
 import "./globals.css";
 import Track from "@/components/analytics/Track";
+import MotionPrefs from "@/components/motion/MotionPrefs";
 
 // Two font files on every page (budget: <= 3 preloaded, <= 120 KB on /).
 // Inter is preloaded (body text); Bricolage loads without preload.
@@ -65,7 +66,7 @@ export default function RootLayout({
         <Suspense fallback={null}>
           <NavProgress />
         </Suspense>
-        {children}
+        <MotionPrefs>{children}</MotionPrefs>
         <GridOverlay />
       </body>
     </html>

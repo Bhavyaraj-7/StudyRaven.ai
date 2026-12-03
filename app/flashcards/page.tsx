@@ -2,7 +2,7 @@
 
 import { useCallback, useEffect, useState } from "react";
 import Link from "next/link";
-import { motion, AnimatePresence } from "framer-motion";
+import { motion, AnimatePresence } from "motion/react";
 import { Check, Keyboard, Layers, Loader2, RotateCcw, Shuffle } from "lucide-react";
 import AppLayout from "@/components/layout/AppLayout";
 import Button from "@/components/ui/Button";
