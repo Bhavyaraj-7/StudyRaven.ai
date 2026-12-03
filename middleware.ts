@@ -20,12 +20,26 @@ const CONSENT_FREE = ["/consent", "/settings", "/admin", "/review"];
  * The matcher below keeps this call off the public landing page and
  * static assets so it only runs where it's actually needed.
  */
+// Without these keys every signed-in page would crash to a blank screen.
+// Say what's missing instead (names only; no values are ever shown).
+const SETUP_PAGE = `<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Setup needed - StudyRavenAI</title></head>
+<body style="font-family:system-ui,sans-serif;max-width:560px;margin:80px auto;padding:0 20px;line-height:1.6">
+<h1 style="font-size:24px">StudyRavenAI can't reach its database</h1>
+<p>Add <code>NEXT_PUBLIC_SUPABASE_URL</code> and <code>NEXT_PUBLIC_SUPABASE_ANON_KEY</code> to <code>.env.local</code>. Find both in Supabase: Project Settings, API.</p>
+<p>Then stop the server with Ctrl+C and run <code>npm run dev</code> again. Keys are only read when the server starts.</p>
+<p>On Vercel: add them under Settings, Environment Variables, and redeploy.</p>
+</body></html>`;
+
 export async function middleware(req: NextRequest) {
   let res = NextResponse.next({ request: { headers: req.headers } });
 
+  if (!process.env.NEXT_PUBLIC_SUPABASE_URL || !process.env.NEXT_PUBLIC_SUPABASE_ANON_KEY) {
+    return new NextResponse(SETUP_PAGE, { status: 503, headers: { "content-type": "text/html; charset=utf-8" } });
+  }
+
   const supabase = createServerClient(
-    process.env.NEXT_PUBLIC_SUPABASE_URL!,
-    process.env.NEXT_PUBLIC_SUPABASE_ANON_KEY!,
+    process.env.NEXT_PUBLIC_SUPABASE_URL,
+    process.env.NEXT_PUBLIC_SUPABASE_ANON_KEY,
     {
       cookies: {
         get(name: string) {
