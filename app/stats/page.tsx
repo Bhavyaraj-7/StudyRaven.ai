@@ -6,13 +6,18 @@ import ScoreChart from "@/components/stats/ScoreChart";
 import WeakestTopics from "@/components/stats/WeakestTopics";
 import WeaknessRadar from "@/components/stats/WeaknessRadar";
 import ErrorJournal from "@/components/stats/ErrorJournal";
+import ShareProgress from "@/components/stats/ShareProgress";
+import { activityByDay, currentStreak } from "@/lib/study-log";
 
 export default async function StatsPage() {
   const sb = supabaseServer();
   const { data: { user } } = await sb.auth.getUser();
   if (!user) redirect("/login");
 
-  const [{ data: profile }, { data: mocks }, { data: tasks }, { data: subjects }] = await Promise.all([
+  // Streak: any studying counts (mocks, drills, Focus sessions, time added,
+  // past papers), the same rule as the Study log and the share card.
+  const since = new Date(Date.now() - 62 * 86_400_000).toISOString();
+  const [{ data: profile }, { data: mocks }, { data: tasks }, { data: subjects }, drills, sessions, papers] = await Promise.all([
     sb.from("profiles").select("name").eq("id", user.id).maybeSingle(),
     sb
       .from("mock_tests")
@@ -21,6 +26,9 @@ export default async function StatsPage() {
       .order("taken_at", { ascending: true }),
     sb.from("tasks").select("id, status").eq("user_id", user.id),
     sb.from("subjects").select("id, name, predicted_grade").eq("user_id", user.id),
+    sb.from("drills").select("drill_date").eq("user_id", user.id).gte("drill_date", since.slice(0, 10)),
+    sb.from("study_sessions").select("minutes, subject_name, kind, ended_at").eq("user_id", user.id).gte("ended_at", since),
+    sb.from("past_papers").select("done_on").eq("user_id", user.id).gte("done_on", since.slice(0, 10)),
   ]);
 
   const firstName = (profile?.name || "").split(" ")[0];
@@ -34,7 +42,14 @@ export default async function StatsPage() {
     : 0;
   const predicted = mocks?.length ? mocks[mocks.length - 1].predicted_grade ?? "—" : "—";
   const tasksDone = (tasks ?? []).filter((t) => t.status === "done").length;
-  const streak = computeStreak(mocks ?? []);
+  const streak = currentStreak(
+    activityByDay({
+      sessions: sessions.error ? [] : ((sessions.data ?? []) as { minutes: number; subject_name: string | null; kind: "focus" | "manual"; ended_at: string }[]),
+      mocks: (mocks ?? []).map((m) => m.taken_at as string),
+      drills: drills.error ? [] : (drills.data ?? []).map((d) => d.drill_date as string),
+      papers: papers.error ? [] : (papers.data ?? []).map((p) => p.done_on as string),
+    }),
+  );
 
   const subjectProgress = (subjects ?? []).map((s) => {
     const subjectMocks = (mocks ?? []).filter((m) => m.subject_id === s.id);
@@ -60,6 +75,8 @@ export default async function StatsPage() {
         <Stat icon={<Flame className="w-4 h-4" />} label="Study streak" value={`${streak}d`} />
         <Stat icon={<ListChecks className="w-4 h-4" />} label="Tasks completed" value={String(tasksDone)} />
       </div>
+
+      <ShareProgress />
 
       <div className="grid grid-cols-1 lg:grid-cols-2 gap-4 mt-6">
         <ScoreChart data={pcts} />
@@ -102,18 +119,4 @@ function Stat({ icon, label, value }: { icon: React.ReactNode; label: string; va
       <div className="text-sm text-graymute mt-1">{label}</div>
     </div>
   );
-}
-
-function computeStreak(mocks: { taken_at: string }[]): number {
-  if (!mocks.length) return 0;
-  const days = new Set(
-    mocks.map((m) => new Date(m.taken_at).toISOString().slice(0, 10)),
-  );
-  let streak = 0;
-  const d = new Date();
-  while (days.has(d.toISOString().slice(0, 10))) {
-    streak++;
-    d.setDate(d.getDate() - 1);
-  }
-  return streak;
 }
