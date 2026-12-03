@@ -9,11 +9,10 @@ export default function WeakestTopics() {
 
   useEffect(() => {
     fetch("/api/stats/weakest")
-      .then((r) => r.json())
-      .then((d) => {
-        setItems(d.weakest ?? []);
-        setLoading(false);
-      });
+      .then((r) => (r.ok ? r.json() : null))
+      .then((d) => setItems(d?.weakest ?? []))
+      .catch(() => setItems([]))
+      .finally(() => setLoading(false));
   }, []);
 
   return (

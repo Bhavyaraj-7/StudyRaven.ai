@@ -37,9 +37,11 @@ export default function ConsentGate() {
   const [adultTick, setAdultTick] = useState(false);
 
   const load = useCallback(async () => {
-    const r = await fetch("/api/consent", { cache: "no-store" });
-    if (r.status === 401) return router.push("/login?redirect=/consent");
-    const data = (await r.json()) as State;
+    const r = await fetch("/api/consent", { cache: "no-store" }).catch(() => null);
+    if (r?.status === 401) return router.push("/login?redirect=/consent");
+    const data = r?.ok ? ((await r.json().catch(() => null)) as State | null) : null;
+    if (!data) return setError("We couldn't check right now. This page will try again in a few seconds.");
+    setError(null);
     setState(data);
     if (data.consent?.parent_email) setEmail((e) => e || data.consent!.parent_email!);
   }, [router]);
@@ -105,7 +107,9 @@ export default function ConsentGate() {
 
       <div className="page-in mx-auto w-full max-w-xl flex-1 px-5 py-10 sm:px-8">
         {!state ? (
-          <p className="text-graytext">Checking…</p>
+          <p aria-live="polite" className="text-graytext">
+            {error ?? "Checking…"}
+          </p>
         ) : !state.required && !ok ? (
           <div>
             <h1 className="text-h3 font-semibold">No permission needed right now</h1>

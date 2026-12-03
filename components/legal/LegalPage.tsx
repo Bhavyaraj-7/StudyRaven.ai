@@ -42,7 +42,11 @@ export default function LegalPage({ slug }: { slug: LegalSlug }) {
         </div>
       </header>
       <article className="page-in legal prose max-w-[720px] mx-auto px-5 py-10 text-[16px] leading-relaxed text-graytext">
-        <Markdown remarkPlugins={[remarkGfm]}>{loadLegal(slug)}</Markdown>
+        <Markdown remarkPlugins={[remarkGfm]} components={{ table: ({ children }) => (
+            <div role="region" aria-label="Table" tabIndex={0} className="my-4 overflow-x-auto rounded-input focus-visible:outline-2">
+              <table>{children}</table>
+            </div>
+          ) }}>{loadLegal(slug)}</Markdown>
       </article>
       <footer className="border-t border-grayline">
         <div className="max-w-[720px] mx-auto px-5 py-8 text-[13px] text-graytext space-y-3">

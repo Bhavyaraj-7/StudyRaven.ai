@@ -603,7 +603,7 @@
     @apply underline text-ink;
   }
   .legal table {
-    @apply block w-full overflow-x-auto text-[14px] my-4 border-collapse;
+    @apply w-full text-[14px] border-collapse;
   }
   .legal th,
   .legal td {

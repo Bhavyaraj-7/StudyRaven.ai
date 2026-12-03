@@ -147,7 +147,7 @@ export default function StudyLogPage() {
                     disabled={c.future}
                     onClick={() => setSelected(c.day === selected ? null : c.day)}
                     aria-label={`${fmtDay(c.day)}: ${c.items ? `${hoursAndMinutes(c.minutes)}, ${c.items} thing${c.items > 1 ? "s" : ""} done` : "nothing logged"}`}
-                    aria-pressed={c.day === selected}
+                    aria-selected={c.day === selected}
                     className={cn(
                       "pop-in h-5 w-5 rounded-[2px] sm:h-6 sm:w-6",
                       c.future ? "bg-transparent" : TONE[c.level],
