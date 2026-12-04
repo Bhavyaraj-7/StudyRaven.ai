@@ -636,14 +636,11 @@
     background: rgb(var(--area-compete-bright) / 0.08);
   }
 
-  /* Cards in the app are see-through, frosted on larger screens. */
+  /* Cards in the app are see-through over the soft glow. No backdrop-filter
+     here: it would make every card the frame for fixed-position children
+     (full-screen slides, dialogs), trapping them inside the card. */
   .app-main :where(.bg-paper) {
     background-color: rgb(var(--paper) / 0.78);
-  }
-  @media (min-width: 768px) {
-    .app-main :where(.rounded-object.bg-paper, .rounded-2xl.bg-paper, .rounded-xl.bg-paper) {
-      backdrop-filter: saturate(150%) blur(14px);
-    }
   }
 
   /* One-time pop for badges and stamps. */

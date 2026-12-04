@@ -2,7 +2,7 @@
 
 import { X, Check, Loader2, PartyPopper } from "lucide-react";
 import { useState } from "react";
-import { motion } from "framer-motion";
+import { motion } from "motion/react";
 
 interface RazorpayResponse {
   razorpay_payment_id: string;
