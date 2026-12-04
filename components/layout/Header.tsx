@@ -38,8 +38,8 @@ export default function Header({ title }: { title: string }) {
   }, []);
 
   return (
-    <header className="flex items-center justify-between px-8 py-5 border-b border-grayline bg-paper sticky top-0 z-10 gap-3">
-      <h1 className="text-xl font-semibold truncate">{title}</h1>
+    <header className="flex items-center justify-between px-8 py-5 border-b border-grayline/70 bg-canvas/70 backdrop-blur-xl sticky top-0 z-10 gap-3">
+      <h1 className="truncate font-display text-xl font-semibold">{title}</h1>
       <div className="flex items-center gap-3 shrink-0">
         {nextExam && (
           <span

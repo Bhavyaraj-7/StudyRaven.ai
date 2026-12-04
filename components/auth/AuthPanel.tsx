@@ -24,7 +24,7 @@ export default function AuthPanel({ title, line }: { title: string; line: string
           <MarkedExample example={(examples as Example[])[0]} />
         </div>
       </div>
-      <p className="relative text-sm text-graytext">Free plan · No card needed</p>
+      <p className="relative text-sm text-graytext">Free plan, no card needed</p>
     </section>
   );
 }

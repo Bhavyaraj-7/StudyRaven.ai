@@ -67,7 +67,7 @@ export default function SlideDeck({ slides }: { slides: Slide[] }) {
         {/* Top bar: slide count + fullscreen toggle. */}
         <div className="flex items-center justify-between px-10 pt-6">
           <div
-            className="text-xs font-mono tracking-wider uppercase"
+            className="text-xs font-mono"
             style={{ color: colors.accent }}
           >
             Slide {i + 1} of {slides.length}

@@ -290,7 +290,7 @@ function ReadinessTab({
           <div key={i} className="rounded-xl border border-grayline p-4">
             <div className="flex items-center justify-between">
               <div className="font-semibold">{u.name}</div>
-              <span className="text-[10px] uppercase tracking-wide border border-grayline rounded px-1.5 py-0.5">
+              <span className="text-xs border border-grayline rounded px-1.5 py-0.5">
                 {u.fit}
               </span>
             </div>

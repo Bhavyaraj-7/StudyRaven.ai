@@ -112,7 +112,7 @@ export default function RoadmapTab({
                   {stage}
                 </div>
                 {i === stageIndex && (
-                  <div className="text-[10px] uppercase tracking-wide text-graymute mt-0.5">
+                  <div className="text-xs text-graymute mt-0.5">
                     you are here
                   </div>
                 )}
@@ -305,7 +305,7 @@ function MonthCard({
                   className="rounded-xl border border-grayline bg-graylite/40 p-4"
                 >
                   <div className="flex items-baseline gap-2">
-                    <span className="text-xs font-semibold uppercase tracking-wide">
+                    <span className="text-xs font-semibold">
                       {w.week}
                     </span>
                     <span className="text-xs text-graymute truncate">
@@ -333,7 +333,7 @@ function MonthCard({
                             aria-label={`Mark task done: ${t.task}`}
                           />
                           <span className="min-w-0">
-                            <span className="mr-1.5 rounded bg-paper border border-grayline px-1.5 py-0.5 text-[10px] uppercase tracking-wide text-graymute whitespace-nowrap">
+                            <span className="mr-1.5 rounded bg-paper border border-grayline px-1.5 py-0.5 text-xs text-graymute whitespace-nowrap">
                               {t.days}
                             </span>
                             <span

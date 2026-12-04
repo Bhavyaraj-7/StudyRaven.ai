@@ -323,7 +323,7 @@ export default function StudioPage() {
                   )}
                 </span>
                 {isDone && (
-                  <span className="text-[10px] uppercase tracking-wide text-graymute">
+                  <span className="text-xs text-graymute">
                     Done
                   </span>
                 )}

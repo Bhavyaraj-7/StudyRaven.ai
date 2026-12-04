@@ -48,7 +48,7 @@ export default async function ProfilePage() {
   );
   const minutes = sessionRows.reduce((n, s) => n + s.minutes, 0);
   const board = boardFromGoal(goalRow?.title) ?? (p?.curriculum === "IB" ? "IB Diploma" : p?.curriculum ? "IGCSE" : null);
-  const line = [p?.grade ? `Grade ${p.grade}` : null, board, p?.country].filter(Boolean).join(" · ") || user.email || "";
+  const line = [p?.grade ? `Grade ${p.grade}` : null, board, p?.country].filter(Boolean).join(", ") || user.email || "";
   const goalText = goalRow?.content && !/^Aiming for /.test(goalRow.content) ? goalRow.content.slice(0, 280) : null;
 
   return (

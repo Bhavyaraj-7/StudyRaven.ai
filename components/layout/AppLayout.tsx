@@ -12,7 +12,8 @@ export default function AppLayout({
   children: React.ReactNode;
 }) {
   return (
-    <div className="flex min-h-screen bg-paper text-ink">
+    <div className="relative isolate flex min-h-screen bg-canvas text-ink">
+      <div aria-hidden className="app-aura" />
       <Sidebar />
       <div className="flex-1 flex flex-col min-w-0">
         <Header title={title} />

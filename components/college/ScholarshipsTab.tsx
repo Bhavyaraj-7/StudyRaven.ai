@@ -137,7 +137,7 @@ export default function ScholarshipsTab() {
                     <div className="text-xs text-graymute mt-0.5">{s.provider}</div>
                   </div>
                   {s.actNow !== "plan-ahead" && (
-                    <span className="shrink-0 rounded-full bg-ink text-paper px-2.5 py-0.5 text-[10px] font-semibold uppercase tracking-wide whitespace-nowrap">
+                    <span className="shrink-0 rounded-full bg-ink text-paper px-2.5 py-0.5 text-[10px] font-semibold whitespace-nowrap">
                       Apply now
                     </span>
                   )}

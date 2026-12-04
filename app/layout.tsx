@@ -1,5 +1,5 @@
 import type { Metadata, Viewport } from "next";
-import { Inter, Bricolage_Grotesque } from "next/font/google";
+import { Manrope, Newsreader } from "next/font/google";
 import { Suspense } from "react";
 import NavProgress from "@/components/layout/NavProgress";
 import GridOverlay from "@/components/dev/GridOverlay";
@@ -10,22 +10,22 @@ import Track from "@/components/analytics/Track";
 import MotionPrefs from "@/components/motion/MotionPrefs";
 
 // Two font files on every page (budget: <= 3 preloaded, <= 120 KB on /).
-// Inter is preloaded (body text); Bricolage loads without preload.
-const inter = Inter({ subsets: ["latin"], display: "swap", variable: "--font-inter" });
-const display = Bricolage_Grotesque({
+// Manrope (body and UI) is preloaded; Newsreader (headings, big numbers), a
+// bookish serif that suits exam papers, loads without preload. Founder
+// update, 4 Dec 2026.
+const sans = Manrope({ subsets: ["latin"], display: "swap", variable: "--font-sans" });
+const display = Newsreader({
   subsets: ["latin"],
   display: "swap",
   variable: "--font-display",
-  // Not preloaded: preloading both fonts pushed LCP past 2.0 s on slow 4G.
-  // Headings paint at once in a size-matched fallback, then swap.
+  // Not preloaded: headings paint at once in a fallback serif, then swap.
   preload: false,
-  // No opsz axis: it takes Bricolage from 41 KB to 77 KB (125 KB total, over budget).
 });
 
 export const viewport: Viewport = {
   themeColor: [
-    { media: "(prefers-color-scheme: light)", color: "#FCFCFA" },
-    { media: "(prefers-color-scheme: dark)", color: "#0E0F12" },
+    { media: "(prefers-color-scheme: light)", color: "#F4F7FC" },
+    { media: "(prefers-color-scheme: dark)", color: "#080C16" },
   ],
 };
 
@@ -54,14 +54,14 @@ export default function RootLayout({
   return (
     <html
       lang="en"
-      className={`${inter.variable} ${display.variable}`}
+      className={`${sans.variable} ${display.variable}`}
       suppressHydrationWarning
     >
       <head>
         {/* Sets .dark before first paint (no flash). */}
         <script dangerouslySetInnerHTML={{ __html: THEME_SCRIPT }} />
       </head>
-      <body className="bg-paper text-ink font-sans antialiased">
+      <body className="bg-canvas text-ink font-sans antialiased">
         <Track />
         <Suspense fallback={null}>
           <NavProgress />

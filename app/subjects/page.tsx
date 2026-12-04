@@ -173,7 +173,7 @@ export default function SubjectsPage() {
         <div className="text-graymute">Loading...</div>
       ) : (
         <div className="max-w-3xl">
-          <div className="hidden md:grid grid-cols-12 gap-2 mb-2 text-xs text-graymute uppercase tracking-wide px-1">
+          <div className="hidden md:grid grid-cols-12 gap-2 mb-2 text-xs text-graymute px-1">
             <div className="col-span-5">Subject</div>
             <div className="col-span-2">Code</div>
             <div className="col-span-4">Exam date</div>

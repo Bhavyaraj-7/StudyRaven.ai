@@ -29,7 +29,7 @@ export default function TodayPlan({
             Today
           </h2>
           <p className="mt-0.5 text-sm text-graytext">
-            {all ? "All done for today. Nice work." : `${done} of ${items.length} done · about ${minutesLeft} minutes left`}
+            {all ? "All done for today. Nice work." : `${done} of ${items.length} done, about ${minutesLeft} minutes left`}
           </p>
         </div>
         {streak > 0 && (

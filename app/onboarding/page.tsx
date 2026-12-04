@@ -2,7 +2,7 @@
 
 import { useEffect, useMemo, useRef, useState } from "react";
 import { useRouter } from "next/navigation";
-import { ArrowLeft, ArrowRight, Check, Search, X } from "lucide-react";
+import { ArrowLeft, Check, Search, X } from "lucide-react";
 import LogoMark from "@/components/brand/LogoMark";
 import CrewSays from "@/components/crew/CrewSays";
 import type { Pose } from "@/components/crew/types";
@@ -363,9 +363,7 @@ export default function OnboardingPage() {
             </button>
             <Button type="submit" size="lg" loading={saving}>
               {step < STEPS ? (
-                <>
-                  Continue <ArrowRight className="h-4 w-4" aria-hidden />
-                </>
+                "Continue"
               ) : (
                 "Finish setup"
               )}

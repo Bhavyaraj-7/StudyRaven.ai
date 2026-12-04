@@ -55,7 +55,7 @@ export default function Sidebar() {
   }, [path]);
 
   return (
-    <aside className="hidden md:flex flex-col w-[240px] shrink-0 border-r border-grayline bg-paper h-screen sticky top-0">
+    <aside className="hidden md:flex flex-col w-[240px] shrink-0 border-r border-grayline/70 bg-paper/60 backdrop-blur-xl h-screen sticky top-0">
       <Link href="/dashboard" className="flex items-center gap-2 px-5 py-5 text-[19px] font-semibold tracking-tight">
         <LogoMark size={32} />
         <span>
@@ -73,12 +73,12 @@ export default function Sidebar() {
               prefetch
               onClick={() => setPending(href)}
               className={cn(
-                "flex items-center gap-3 px-3 py-2.5 mb-1 rounded-lg text-sm transition",
+                "flex items-center gap-3 px-3 py-2.5 mb-1 rounded-input text-sm transition",
                 active
-                  ? "bg-ink text-paper"
+                  ? "bg-accent font-semibold text-on-accent shadow-card"
                   : isPending
-                    ? "bg-graylite text-ink"
-                    : "text-graytext hover:bg-graylite hover:text-ink",
+                    ? "bg-accent/15 text-ink"
+                    : "text-graytext hover:bg-accent/10 hover:text-ink",
               )}
             >
               <Icon
@@ -92,8 +92,8 @@ export default function Sidebar() {
           );
         })}
       </nav>
-      <div className="px-3 pb-6 text-xs text-graymute px-6">
-        v0.1 · made for students
+      <div className="px-6 pb-6 text-xs text-graymute">
+        Made for IGCSE and IB students
       </div>
     </aside>
   );

@@ -106,7 +106,7 @@ export default function SignInCard({ mode, redirect, initialError }: { mode: "lo
   return (
     <div className="w-full max-w-sm">
       <h1 className="font-display text-h2 font-semibold">{mode === "signup" ? "Create your account" : "Log in"}</h1>
-      <p className="mt-2 text-graytext">{mode === "signup" ? "Free plan · No card needed" : "Welcome back to StudyRavenAI."}</p>
+      <p className="mt-2 text-graytext">{mode === "signup" ? "Free plan, no card needed" : "Welcome back to StudyRavenAI."}</p>
 
       {step !== "code" && (
         <div className="mt-8">

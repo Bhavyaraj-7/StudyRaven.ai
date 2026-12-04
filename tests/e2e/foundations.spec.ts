@@ -8,7 +8,7 @@ test.describe("theme", () => {
     await page.goto("/");
     await expect(page.locator("html")).not.toHaveClass(/\bdark\b/);
     const bg = await page.evaluate(() => getComputedStyle(document.body).backgroundColor);
-    expect(bg).toBe("rgb(252, 252, 250)");
+    expect(bg).toBe("rgb(244, 247, 252)");
   });
 
   test("follows a dark system setting before hydration", async ({ page }) => {
@@ -17,7 +17,7 @@ test.describe("theme", () => {
     await page.waitForSelector("body");
     await expect(page.locator("html")).toHaveClass(/\bdark\b/);
     const bg = await page.evaluate(() => getComputedStyle(document.body).backgroundColor);
-    expect(bg).toBe("rgb(14, 15, 18)");
+    expect(bg).toBe("rgb(8, 12, 22)");
   });
 
   test("a saved choice beats the system setting", async ({ page }) => {
@@ -32,8 +32,8 @@ test("display and text fonts are loaded", async ({ page }) => {
   await page.goto("/");
   const h1 = await page.locator("h1").evaluate((el) => getComputedStyle(el).fontFamily);
   const body = await page.evaluate(() => getComputedStyle(document.body).fontFamily);
-  expect(h1).toMatch(/Bricolage/i);
-  expect(body).toMatch(/Inter/i);
+  expect(h1).toMatch(/Newsreader/i);
+  expect(body).toMatch(/Manrope/i);
 });
 
 test("area tokens resolve per data-area", async ({ page }) => {
@@ -44,7 +44,7 @@ test("area tokens resolve per data-area", async ({ page }) => {
     document.body.appendChild(el);
     return getComputedStyle(el).getPropertyValue("--area-deep").trim();
   });
-  expect(deep).toBe("30 64 175");
+  expect(deep).toBe("109 40 217");
 });
 
 for (const path of ["/", "/privacy", "/about", "/contact"]) {

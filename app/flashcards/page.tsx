@@ -178,7 +178,7 @@ export default function FlashcardsPage() {
                 transition={{ duration: still ? 0 : 0.2 }}
                 className={`flex h-full w-full flex-col items-center justify-center rounded-object border p-8 text-center shadow-card ${flipped ? "border-accent/40 bg-study-tint" : "border-grayline bg-paper"}`}
               >
-                <span className="text-xs font-semibold uppercase tracking-wide text-graymute">{flipped ? "Answer" : "Question"}</span>
+                <span className="text-xs font-semibold text-graymute">{flipped ? "Answer" : "Question"}</span>
                 <p className="mt-3 text-lg" aria-live="polite">
                   {flipped ? card.back : card.front}
                 </p>

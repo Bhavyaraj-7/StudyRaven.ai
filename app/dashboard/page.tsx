@@ -283,7 +283,7 @@ function Card({
       <div className="mt-4 font-semibold flex items-center gap-2">
         {title}
         {badge && (
-          <span className="text-[10px] uppercase tracking-wide border border-grayline rounded px-1.5 py-0.5 text-graymute font-normal">
+          <span className="text-xs border border-grayline rounded px-1.5 py-0.5 text-graymute font-normal">
             {badge}
           </span>
         )}

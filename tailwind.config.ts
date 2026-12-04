@@ -30,7 +30,9 @@ const config: Config = {
         graytext: rgb("graytext"),
         graymute: rgb("graymute"),
         "control-line": rgb("control-line"),
+        canvas: rgb("canvas"),
         accent: rgb("accent"),
+        "accent-text": rgb("accent-text"),
         "on-accent": rgb("on-accent"),
         examiner: rgb("examiner"),
         "examiner-stroke": rgb("examiner-stroke"),
@@ -44,16 +46,19 @@ const config: Config = {
         // Named palettes for places that show several areas at once.
         ...areaPalettes,
       },
+      // text-accent is the readable deeper blue (links, icons); bg-accent,
+      // border-accent and fills stay the light brand blue.
+      textColor: { accent: rgb("accent-text") },
       fontFamily: {
         sans: [
-          "var(--font-inter)",
+          "var(--font-sans)",
           "-apple-system",
           "BlinkMacSystemFont",
           "Noto Sans Devanagari", // system fallback for Hindi names, never loaded
           "Nirmala UI",
           "sans-serif",
         ],
-        display: ["var(--font-display)", "var(--font-inter)", "sans-serif"],
+        display: ["var(--font-display)", "Georgia", "serif"],
         mono: ["JetBrains Mono", "Courier New", "monospace"],
       },
       // Major-third scale (§5.3): 12 · 13 · 14 · 16 · 18 · 20 · 25 · 31 · 39 · 49 · 61.

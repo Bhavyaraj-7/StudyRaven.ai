@@ -3,7 +3,7 @@
 import { useEffect, useRef, useState } from "react";
 import Link from "next/link";
 import { animate, motion, useInView, useReducedMotion } from "motion/react";
-import { ArrowDownRight, ArrowRight, ArrowUpRight, CheckCircle2, Clock, FileCheck2, History, Target, TimerReset, Trophy } from "lucide-react";
+import { ArrowDownRight, ArrowUpRight, CheckCircle2, Clock, FileCheck2, History, Target, TimerReset, Trophy } from "lucide-react";
 import type { Event, Gap, GapStatus } from "@/lib/progress";
 import { hoursAndMinutes } from "@/lib/study-log";
 import { cn } from "@/lib/utils";
@@ -189,14 +189,14 @@ export default function ProgressStory({
             viewport={{ once: true }}
             transition={{ duration: 0.5, ease: [0.16, 1, 0.3, 1], delay: 0.1 }}
           >
-            <div className="flex items-center gap-2 text-xs font-semibold uppercase tracking-wide text-on-inverse/70">
+            <div className="flex items-center gap-2 text-xs font-semibold text-on-inverse/70">
               <Target className="h-4 w-4" aria-hidden /> Suggested next goal
             </div>
             <h2 className="mt-2 text-title font-semibold">{goal.title}</h2>
             <p className="mt-1 text-sm text-on-inverse/75">{goal.detail}</p>
             <motion.div whileHover={{ x: 2 }} whileTap={{ scale: 0.98 }} className="mt-4 inline-block">
               <Link href={goal.href} className="inline-flex h-11 items-center gap-2 rounded-pill bg-paper px-5 text-[15px] font-semibold text-ink">
-                {goal.cta} <ArrowRight className="h-4 w-4" aria-hidden />
+                {goal.cta}
               </Link>
             </motion.div>
           </motion.div>

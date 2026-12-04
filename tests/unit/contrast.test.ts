@@ -48,9 +48,14 @@ const pairs: [fg: string, bg: string, min: number][] = [
   ["graymute", "paper-2", TEXT],
   ["control-line", "paper", 3.5],
   ["control-line", "paper-2", 3.5],
-  ["accent", "paper", TEXT],
-  ["accent", "paper-2", TEXT],
+  // Light blue is a fill (with navy on-accent text on it); text, links,
+  // icons and focus rings use the deeper accent-text.
+  ["accent-text", "paper", TEXT],
+  ["accent-text", "paper-2", TEXT],
+  ["accent-text", "canvas", TEXT],
   ["on-accent", "accent", TEXT],
+  ["ink", "canvas", TEXT],
+  ["graytext", "canvas", TEXT],
   ["examiner", "paper", TEXT],
   ["examiner", "paper-2", TEXT],
   ["examiner-stroke", "paper", UI],
@@ -106,16 +111,16 @@ describe.each([
   });
 });
 
-// Founder rule (27 Nov 2026): white, black and blue only. Neutrals pass;
-// any token with real colour must be a blue (hue 195-235°).
+// Founder update (4 Dec 2026): the brand blue is a light blue (a fill, with
+// navy text on it); the rest of the palette may use other soft colours.
 describe.each([
   ["light", light],
   ["dark", dark],
-] as const)("white, black and blue only (%s)", (_name, palette) => {
-  it.each(Object.keys(palette))("--%s", (name) => {
-    const { h, s, l } = hsl(palette[name]);
-    const chromatic = s > 0.15 && l > 0.08 && l < 0.97;
-    if (chromatic) expect(h, `--${name} is not blue (hue ${Math.round(h)}°)`).toBeGreaterThanOrEqual(195);
-    if (chromatic) expect(h, `--${name} is not blue (hue ${Math.round(h)}°)`).toBeLessThanOrEqual(235);
+] as const)("the brand blue is light (%s)", (_name, palette) => {
+  it("--accent", () => {
+    const { h, l } = hsl(palette.accent);
+    expect(h).toBeGreaterThanOrEqual(195);
+    expect(h).toBeLessThanOrEqual(235);
+    expect(l).toBeGreaterThanOrEqual(0.65);
   });
 });

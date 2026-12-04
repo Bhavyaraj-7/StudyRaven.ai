@@ -64,7 +64,7 @@ export default function Landing() {
               </Button>
             </div>
             <p className="rise-in mt-4 text-sm text-graymute" style={d(720)}>
-              Free plan · No card needed
+              Free plan, no card needed
             </p>
           </div>
           <div className="min-w-0 lg:col-span-6">

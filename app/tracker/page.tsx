@@ -2,7 +2,7 @@
 
 import { useCallback, useEffect, useMemo, useState } from "react";
 import Link from "next/link";
-import { ArrowRight, FileCheck2, Trash2 } from "lucide-react";
+import { FileCheck2, Trash2 } from "lucide-react";
 import AppLayout from "@/components/layout/AppLayout";
 import Button from "@/components/ui/Button";
 import Segmented from "@/components/ui/Segmented";
@@ -265,7 +265,7 @@ export default function TrackerPage() {
                     variant="secondary"
                     onClick={() => setForm((f) => ({ ...f, subject_name: subject, year: String(next.year), series: next.series }))}
                   >
-                    Log it when done <ArrowRight className="h-4 w-4" aria-hidden />
+                    Log it when done
                   </Button>
                 </div>
               )}
