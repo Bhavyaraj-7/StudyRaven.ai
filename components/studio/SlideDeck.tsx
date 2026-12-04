@@ -3,6 +3,7 @@
 import { useEffect, useState } from "react";
 import { motion, AnimatePresence } from "motion/react";
 import { ChevronLeft, ChevronRight, Maximize2, Minimize2 } from "lucide-react";
+import Bar from "@/components/ui/Bar";
 
 interface Slide {
   title: string;
@@ -125,12 +126,7 @@ export default function SlideDeck({ slides }: { slides: Slide[] }) {
         </div>
 
         {/* Progress bar hugs the bottom edge. */}
-        <div className="h-1 bg-black/5">
-          <div
-            className="h-full transition-all"
-            style={{ width: `${progress}%`, background: colors.stripe }}
-          />
-        </div>
+        <Bar value={progress / 100} className="h-1 rounded-none bg-ink/5" fill="rounded-none" fillStyle={{ background: colors.stripe }} />
       </div>
 
       {/* Controls: prev / dots / next. */}
@@ -149,7 +145,7 @@ export default function SlideDeck({ slides }: { slides: Slide[] }) {
               key={idx}
               onClick={() => setI(idx)}
               aria-label={`Go to slide ${idx + 1}`}
-              className={`h-2 rounded-full transition-all ${
+              className={`h-2 rounded-full transition-[width,background-color] duration-small ${
                 idx === i ? "w-6 bg-ink" : "w-2 bg-grayline hover:bg-graymute"
               }`}
             />

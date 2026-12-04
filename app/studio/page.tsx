@@ -415,7 +415,7 @@ function ProgressRing({
           cy="18"
           r="15.9155"
           fill="none"
-          className="stroke-accent transition-all duration-500"
+          className="stroke-accent transition-[stroke-dasharray] duration-large ease-out"
           strokeWidth="3"
           strokeDasharray={`${pct}, 100`}
           strokeLinecap="round"

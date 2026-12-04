@@ -5,6 +5,7 @@ import { ChevronDown, Circle, CircleDot, CircleCheck, ListChecks } from "lucide-
 import { supabaseBrowser } from "@/lib/supabase";
 import { topicsForCode } from "@/lib/igcse-topics";
 import { cn } from "@/lib/utils";
+import Bar from "@/components/ui/Bar";
 
 type Rating = "unrated" | "red" | "amber" | "green";
 
@@ -178,19 +179,15 @@ function SubjectTopics({
             {rated}/{topics.length} rated · {solid} solid
           </div>
         </div>
-        <div
-          className="w-24 h-1.5 rounded-full bg-graylite overflow-hidden shrink-0"
+        <Bar
+          value={pct / 100}
+          className="w-24 shrink-0"
           role="progressbar"
           aria-valuenow={pct}
           aria-valuemin={0}
           aria-valuemax={100}
           aria-label={`${subject.name}: ${pct}% of topics solid`}
-        >
-          <div
-            className="h-full bg-ink rounded-full transition-all duration-300"
-            style={{ width: `${pct}%` }}
-          />
-        </div>
+        />
         <ChevronDown
           className={cn(
             "w-4 h-4 text-graymute shrink-0 transition-transform",

@@ -10,6 +10,7 @@ import Button from "@/components/ui/Button";
 import { supabaseBrowser } from "@/lib/supabase";
 import { BOARDS, EMPTY_DRAFT, GRADES, MAX_SUBJECTS, STEPS, TARGETS, daysUntil, parseDraft, rowsFor, stepError, subjectsFor, switchBoard, type Draft } from "@/lib/onboarding";
 import { cn } from "@/lib/utils";
+import Bar from "@/components/ui/Bar";
 
 const DRAFT_KEY = "sr-onboarding-draft";
 const INPUT =
@@ -180,9 +181,7 @@ export default function OnboardingPage() {
               <span className="sr-only">
                 {t}: {i + 1 < step ? "done" : i + 1 === step ? "current" : "to do"}
               </span>
-              <span aria-hidden className="block h-1.5 overflow-hidden rounded-pill bg-grayline">
-                <span className={cn("block h-full rounded-pill bg-accent transition-[width] duration-medium", i + 1 <= step ? "w-full" : "w-0")} />
-              </span>
+              <Bar value={i + 1 <= step ? 1 : 0} className="bg-grayline" />
             </li>
           ))}
         </ol>

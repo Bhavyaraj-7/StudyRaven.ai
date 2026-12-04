@@ -52,7 +52,7 @@ export default function StickyNav() {
       <nav
         aria-label="Main"
         className={cn(
-          "fixed top-0 left-0 right-0 z-50 transition-all duration-300",
+          "fixed top-0 left-0 right-0 z-50 transition-[padding,background-color,border-color] duration-small",
           scrolled
             ? "py-2.5 backdrop-blur-md bg-paper/75 border-b border-grayline/60"
             : "py-3.5 bg-transparent",
@@ -60,7 +60,7 @@ export default function StickyNav() {
       >
         <div
           className={cn(
-            "mx-auto px-4 sm:px-6 flex items-center justify-between gap-3 transition-all duration-300",
+            "mx-auto px-4 sm:px-6 flex items-center justify-between gap-3 transition-[max-width] duration-medium ease-out",
             scrolled ? "max-w-5xl" : "max-w-7xl",
           )}
         >

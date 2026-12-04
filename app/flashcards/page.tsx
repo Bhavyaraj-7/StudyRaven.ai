@@ -8,6 +8,7 @@ import AppLayout from "@/components/layout/AppLayout";
 import Button from "@/components/ui/Button";
 import { supabaseBrowser } from "@/lib/supabase";
 import { reduceMotion } from "@/lib/motion";
+import Bar from "@/components/ui/Bar";
 
 interface Card {
   id: string;
@@ -158,9 +159,7 @@ export default function FlashcardsPage() {
                 Mastery {card.mastery_level}/{MASTERED_AT}
               </span>
             </div>
-            <div className="mt-2 h-1.5 rounded-pill bg-paper-2" role="progressbar" aria-valuemin={0} aria-valuemax={cards.length} aria-valuenow={i} aria-label="Cards reviewed">
-              <div className="h-1.5 rounded-pill bg-accent transition-[width] duration-medium" style={{ width: `${(i / cards.length) * 100}%` }} />
-            </div>
+            <Bar value={i / cards.length} className="mt-2" role="progressbar" aria-valuemin={0} aria-valuemax={cards.length} aria-valuenow={i} aria-label="Cards reviewed" />
           </div>
           <button
             type="button"

@@ -2,6 +2,7 @@ import Link from "next/link";
 import { ArrowRight, Check, Flame } from "lucide-react";
 import type { TodayItem } from "@/lib/today";
 import { cn } from "@/lib/utils";
+import Bar from "@/components/ui/Bar";
 
 /**
  * Home's first card: what to do today, in order, ticked by what the
@@ -40,9 +41,7 @@ export default function TodayPlan({
         )}
       </div>
 
-      <div className="mt-4 h-1.5 overflow-hidden rounded-pill bg-paper-2" aria-hidden>
-        <div className="h-full rounded-pill bg-accent transition-[width] duration-large" style={{ width: `${(done / items.length) * 100}%` }} />
-      </div>
+      <Bar value={done / items.length} className="mt-4" />
 
       <ol className="mt-4 divide-y divide-grayline">
         {items.map((item, i) => (
