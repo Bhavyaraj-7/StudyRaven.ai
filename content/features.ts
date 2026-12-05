@@ -3,7 +3,7 @@
  * About page. Keep it true: if a feature changes or is removed, change it
  * here in the same pull request.
  */
-export type Access = "Free" | "Free, 5 AI uses a day" | "Free, 3 retries a day" | "Free, 2 photos a day" | "Pro";
+export type Access = "Free" | "Free, 5 AI uses a day" | "Free, 15 messages a day" | "Free, 3 retries a day" | "Free, 2 photos a day" | "Pro";
 
 export interface Feature {
   name: string;
@@ -100,6 +100,13 @@ export const FEATURE_GROUPS: FeatureGroup[] = [
         href: "/dashboard",
         brief: "Your day at a glance: exam countdowns, this week's plan and your open tasks.",
         access: "Free",
+      },
+      {
+        name: "Rook, your study sidekick",
+        href: "/dashboard",
+        brief:
+          "Tap the raven on any page (or press Ctrl+J) and ask what to study next, to plan your week, to explain a topic or to quiz you. Rook reads your own subjects, mocks and plan, and can add a task, make flashcards, log your time or set up a focus session or mock, only when you tap. Anything it saves can be undone.",
+        access: "Free, 15 messages a day",
       },
       {
         name: "Subjects",
