@@ -14,6 +14,7 @@ import {
 import type { ActionPlanItem, UniversityMatch } from "@/types";
 import { supabaseBrowser } from "@/lib/supabase";
 import { cn } from "@/lib/utils";
+import Bar from "@/components/ui/Bar";
 
 const STAGES = ["Grade 9", "Grade 10", "Grade 11", "Applications"];
 
@@ -112,7 +113,7 @@ export default function RoadmapTab({
                   {stage}
                 </div>
                 {i === stageIndex && (
-                  <div className="text-[10px] uppercase tracking-wide text-graymute mt-0.5">
+                  <div className="text-xs text-graymute mt-0.5">
                     you are here
                   </div>
                 )}
@@ -148,19 +149,15 @@ export default function RoadmapTab({
               </span>
               <span className="font-semibold">{pct}%</span>
             </div>
-            <div
+            <Bar
+              value={pct / 100}
               role="progressbar"
               aria-valuenow={pct}
               aria-valuemin={0}
               aria-valuemax={100}
               aria-label="Overall plan progress"
-              className="mt-1 h-2 rounded-full bg-graylite overflow-hidden"
-            >
-              <div
-                className="h-full bg-ink rounded-full transition-all duration-300"
-                style={{ width: `${pct}%` }}
-              />
-            </div>
+              className="mt-1 h-2"
+            />
           </div>
         )}
       </div>
@@ -271,12 +268,7 @@ function MonthCard({
             </div>
           )}
           {monthProgress.total > 0 && (
-            <div className="mt-2 h-1 rounded-full bg-graylite overflow-hidden max-w-[240px]">
-              <div
-                className="h-full bg-ink rounded-full transition-all duration-300"
-                style={{ width: `${monthPct}%` }}
-              />
-            </div>
+            <Bar value={monthPct / 100} className="mt-2 h-1 max-w-[240px]" />
           )}
         </div>
         <ChevronDown
@@ -305,7 +297,7 @@ function MonthCard({
                   className="rounded-xl border border-grayline bg-graylite/40 p-4"
                 >
                   <div className="flex items-baseline gap-2">
-                    <span className="text-xs font-semibold uppercase tracking-wide">
+                    <span className="text-xs font-semibold">
                       {w.week}
                     </span>
                     <span className="text-xs text-graymute truncate">
@@ -333,7 +325,7 @@ function MonthCard({
                             aria-label={`Mark task done: ${t.task}`}
                           />
                           <span className="min-w-0">
-                            <span className="mr-1.5 rounded bg-paper border border-grayline px-1.5 py-0.5 text-[10px] uppercase tracking-wide text-graymute whitespace-nowrap">
+                            <span className="mr-1.5 rounded bg-paper border border-grayline px-1.5 py-0.5 text-xs text-graymute whitespace-nowrap">
                               {t.days}
                             </span>
                             <span

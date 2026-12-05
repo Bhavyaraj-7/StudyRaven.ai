@@ -18,6 +18,10 @@ import {
   Compass,
   CalendarDays,
   Settings,
+  FileCheck2,
+  Camera,
+  UserRound,
+  CalendarRange,
 } from "lucide-react";
 import { cn } from "@/lib/utils";
 
@@ -29,13 +33,17 @@ const PRIMARY = [
 ];
 
 const MORE = [
+  { href: "/snap", label: "Snap and mark", icon: Camera },
   { href: "/subjects", label: "Subjects", icon: BookOpen },
   { href: "/papers", label: "Past papers", icon: FileText },
   { href: "/marks", label: "Mark schemes", icon: ScrollText },
   { href: "/flashcards", label: "Flashcards", icon: Layers },
   { href: "/focus", label: "Focus", icon: Timer },
+  { href: "/log", label: "Study log", icon: CalendarRange },
+  { href: "/tracker", label: "Paper tracker", icon: FileCheck2 },
   { href: "/college", label: "College guide", icon: Compass },
   { href: "/schedule", label: "Schedule", icon: CalendarDays },
+  { href: "/profile", label: "Profile", icon: UserRound },
   { href: "/settings", label: "Settings", icon: Settings },
 ];
 
@@ -91,7 +99,7 @@ export default function BottomNav() {
       {/* Bottom tab bar — mobile only */}
       <nav
         aria-label="Primary"
-        className="fixed bottom-0 left-0 right-0 z-40 md:hidden border-t border-grayline bg-paper pb-[env(safe-area-inset-bottom)]"
+        className="fixed bottom-0 left-0 right-0 z-40 md:hidden border-t border-grayline/70 bg-paper/75 backdrop-blur-xl pb-[env(safe-area-inset-bottom)]"
       >
         <div className="grid grid-cols-5">
           {PRIMARY.map(({ href, label, icon: Icon }) => (
@@ -101,7 +109,7 @@ export default function BottomNav() {
               aria-current={isActive(href) ? "page" : undefined}
               className={cn(
                 "flex flex-col items-center justify-center gap-1 py-2 min-h-[56px] text-[10px] transition",
-                isActive(href) ? "text-ink font-semibold" : "text-graymute",
+                isActive(href) ? "text-accent font-semibold" : "text-graymute",
               )}
             >
               <Icon className="w-5 h-5" />
@@ -115,7 +123,7 @@ export default function BottomNav() {
             aria-haspopup="dialog"
             className={cn(
               "flex flex-col items-center justify-center gap-1 py-2 min-h-[56px] text-[10px] transition",
-              moreActive || moreOpen ? "text-ink font-semibold" : "text-graymute",
+              moreActive || moreOpen ? "text-accent font-semibold" : "text-graymute",
             )}
           >
             {moreOpen ? <X className="w-5 h-5" /> : <Menu className="w-5 h-5" />}

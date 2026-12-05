@@ -1,4 +1,7 @@
 import { NextResponse } from "next/server";
+import { youtubeEnabled } from "@/lib/youtube";
+import { consumeQuota, quotaResponse } from "@/lib/rate-limit";
+import { aiErrorResponse } from "@/lib/ai/errors";
 import { supabaseServer } from "@/lib/supabase-server";
 import { groqJson } from "@/lib/groq";
 
@@ -12,6 +15,8 @@ export async function GET() {
   const sb = supabaseServer();
   const { data: { user } } = await sb.auth.getUser();
   if (!user) return NextResponse.json({ error: "unauthorized" }, { status: 401 });
+  const quota = await consumeQuota(user.id, "insight");
+  if (!quota.ok) return quotaResponse(quota);
 
   const { data: mocks } = await sb
     .from("mock_tests")
@@ -21,7 +26,7 @@ export async function GET() {
     .limit(20);
 
   if (!mocks || mocks.length === 0) {
-    return NextResponse.json({ weakest: [] });
+    return NextResponse.json({ weakest: [], videos: youtubeEnabled() });
   }
 
   try {
@@ -29,8 +34,8 @@ export async function GET() {
       temperature: 0.3,
       maxTokens: 800,
     });
-    return NextResponse.json(json);
+    return NextResponse.json({ ...(json as object), videos: youtubeEnabled() });
   } catch (e) {
-    return NextResponse.json({ error: (e as Error).message }, { status: 500 });
+    return aiErrorResponse(e);
   }
 }

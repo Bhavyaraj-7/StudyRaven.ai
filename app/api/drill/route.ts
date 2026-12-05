@@ -1,7 +1,10 @@
 import { NextResponse } from "next/server";
+import { consumeQuota, quotaResponse } from "@/lib/rate-limit";
+import { aiErrorResponse } from "@/lib/ai/errors";
 import { supabaseServer } from "@/lib/supabase-server";
 import { groqJson } from "@/lib/groq";
 import { topicsForCode } from "@/lib/igcse-topics";
+import { streakFrom } from "@/lib/streak";
 
 export const maxDuration = 60;
 
@@ -30,23 +33,6 @@ Rules:
 - "correct" = the student hit the key point(s) of the model answer. Minor wording differences are fine; missing the core point is not.
 - Empty or "idk" answers are incorrect.
 - "explanation": one sentence — if correct, reinforce the key point; if wrong, state the right answer plainly.`;
-
-function streakFrom(dates: string[]): number {
-  // dates: drill dates sorted descending, unique. Streak counts back from
-  // today (or yesterday, so an unplayed today doesn't zero it out).
-  const day = 86_400_000;
-  const today = new Date(new Date().toISOString().slice(0, 10)).getTime();
-  const set = new Set(dates);
-  let cursor = set.has(new Date(today).toISOString().slice(0, 10))
-    ? today
-    : today - day;
-  let n = 0;
-  while (set.has(new Date(cursor).toISOString().slice(0, 10))) {
-    n += 1;
-    cursor -= day;
-  }
-  return n;
-}
 
 /** Today's drill state + streak. */
 export async function GET() {
@@ -81,6 +67,8 @@ export async function POST(req: Request) {
     data: { user },
   } = await sb.auth.getUser();
   if (!user) return NextResponse.json({ error: "unauthorized" }, { status: 401 });
+  const quota = await consumeQuota(user.id, "drill");
+  if (!quota.ok) return quotaResponse(quota);
 
   const body = await req.json().catch(() => ({}));
   const today = new Date().toISOString().slice(0, 10);
@@ -201,6 +189,6 @@ export async function POST(req: Request) {
 
     return NextResponse.json({ error: "Unknown action." }, { status: 400 });
   } catch (e) {
-    return NextResponse.json({ error: (e as Error).message }, { status: 500 });
+    return aiErrorResponse(e);
   }
 }

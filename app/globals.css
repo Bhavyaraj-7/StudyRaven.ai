@@ -3,79 +3,244 @@
 @tailwind utilities;
 
 @layer base {
-  /* Design tokens as RGB channels (space-separated) so Tailwind's
-     `/opacity` modifiers work. Light is the default; [data-theme="dark"]
-     swaps the same names. Landing page stays light for logged-out visitors. */
+  /* Design tokens (master prompt §5.2, Appendix A) as RGB channels, so
+     Tailwind opacity modifiers work: bg-ink/40. Light is the default;
+     .dark on <html> (set before paint by the script in app/layout.tsx)
+     swaps the same names. Every pair is checked in tests/unit/contrast. */
   :root {
     --paper: 255 255 255;
-    --ink: 10 10 10;
-    --graylite: 244 244 245;
-    --grayline: 229 229 229;
-    --graytext: 74 74 74;
-    --graymute: 138 138 138;
-    --accent: 37 99 235; /* restrained blue */
-    --gold: 176 137 43; /* restrained gold */
+    --paper-2: 241 245 250;
+    --ink: 15 23 42;
+    --graytext: 71 85 105;
+    --graymute: 91 106 130;
+    --grayline: 226 232 240;
+    --graylite: 241 245 250; /* alias of paper-2 for existing code */
+    --control-line: 110 125 148;
+    --accent: 110 180 255; /* Raven blue: every action */
+    --on-accent: 8 33 66;
+    --examiner: 26 95 190; /* blue pen: graded work only (white/black/blue rule) */
+    --examiner-stroke: 56 139 253; /* strokes >= 2px, text >= 24px */
+    --danger: 190 36 24; /* errors: deep navy, always with icon + words */
+    --gold: 194 100 8; /* Pro badge and medal shapes (blue under the colour rule) */
+    --on-area: 15 23 42; /* text on an area's bright fill, both themes */
+    --inverse: 12 27 51; /* contrast blocks (footer, feature band) */
+    --on-inverse: 241 245 250;
+
+    /* Area colours: deep (text/icons), bright (fills), tint (backgrounds).
+       Founder update (4 Dec 2026): a light-blue brand with a soft palette:
+       blue, violet, teal, amber, green, orange and sky, one per area.
+       Still no pink (founder rule, 23 Nov 2026). */
+    --area-study-deep: 26 95 190;
+    --area-study-bright: 110 180 255;
+    --area-study-tint: 232 243 255;
+    --area-compete-deep: 109 40 217;
+    --area-compete-bright: 167 139 250;
+    --area-compete-tint: 243 240 255;
+    --area-profile-deep: 13 110 100;
+    --area-profile-bright: 45 212 191;
+    --area-profile-tint: 230 250 246;
+    --area-essays-deep: 161 74 8;
+    --area-essays-bright: 251 191 36;
+    --area-essays-tint: 255 247 230;
+    --area-pitch-deep: 21 128 61;
+    --area-pitch-bright: 74 222 128;
+    --area-pitch-tint: 236 253 243;
+    --area-streak-deep: 180 60 10;
+    --area-streak-bright: 251 146 60;
+    --area-streak-tint: 255 243 235;
+    --area-parents-deep: 3 105 161;
+    --area-parents-bright: 56 189 248;
+    --area-parents-tint: 234 247 255;
+
+    /* Default area = study; layouts override with data-area="…" */
+    --area-deep: var(--area-study-deep);
+    --area-bright: var(--area-study-bright);
+    --area-tint: var(--area-study-tint);
+
+    --radius-pill: 999px;
+    --radius-object: 16px;
+    --radius-input: 10px;
+    --radius-paper: 2px;
+    --shadow-card: 0 0 0 1px rgb(11 11 12 / 0.05), 0 1px 2px rgb(11 11 12 / 0.05),
+      0 8px 24px -14px rgb(11 11 12 / 0.18);
+    --shadow-float: 0 8px 20px rgb(11 11 12 / 0.08), 0 32px 64px -24px rgb(11 11 12 / 0.28);
+
+    /* Motion (§6.2) */
+    --dur-micro: 120ms;
+    --dur-small: 200ms;
+    --dur-medium: 320ms;
+    --dur-large: 520ms;
+    --dur-stamp: 280ms;
+    --dur-signature: 2200ms;
+    --ease-out: cubic-bezier(0.16, 1, 0.3, 1);
+    --ease-in: cubic-bezier(0.4, 0, 1, 1);
+    --ease-spring: linear(0, 0.009, 0.035 2.1%, 0.141 4.4%, 0.723 12.9%, 0.938 16.7%, 1.017 20.4%,
+      1.035 24.2%, 1.025 28.7%, 1.004 37.7%, 0.996 47.4%, 1);
+    /* Soft page background behind see-through cards, and the deeper blue
+       used for text, links, icons and focus rings (light blue is for fills). */
+    --canvas: 244 247 252;
+    --accent-text: 26 95 190;
   }
-  [data-theme="dark"] {
-    --paper: 12 12 14;
-    --ink: 245 245 246;
-    --graylite: 26 26 29;
-    --grayline: 42 42 47;
-    --graytext: 197 197 201;
-    --graymute: 138 138 144;
-    --accent: 96 165 250;
-    --gold: 212 167 44;
+
+  /* "Night revision". Dark tints are the bright fill at 12% over night
+     paper, pre-blended so they stay RGB triplets. */
+  .dark {
+    --paper: 15 21 34;
+    --paper-2: 22 30 46;
+    --ink: 226 232 240;
+    --graytext: 160 174 196;
+    --graymute: 132 147 171;
+    --grayline: 36 46 64;
+    --graylite: 22 30 46;
+    --control-line: 100 116 140;
+    --accent: 120 188 255;
+    --on-accent: 8 33 66;
+    --examiner: 147 197 253;
+    --examiner-stroke: 147 197 253;
+    --danger: 248 120 100;
+    --gold: 251 191 36;
+    --inverse: 22 30 46; /* a raised night surface, not a light block */
+    --on-inverse: 226 232 240;
+    --area-study-deep: 140 199 255;
+    --area-study-tint: 20 34 58;
+    --area-compete-deep: 196 181 253;
+    --area-compete-tint: 30 24 56;
+    --area-profile-deep: 94 234 212;
+    --area-profile-tint: 14 40 40;
+    --area-essays-deep: 252 211 77;
+    --area-essays-tint: 44 34 14;
+    --area-pitch-deep: 134 239 172;
+    --area-pitch-tint: 16 40 26;
+    --area-streak-deep: 253 186 116;
+    --area-streak-tint: 46 28 16;
+    --area-parents-deep: 125 211 252;
+    --area-parents-tint: 14 34 48;
+    /* Dark mode uses surface steps, not shadows (§5.4). */
+    --shadow-card: 0 0 0 1px rgb(237 237 232 / 0.08);
+    --shadow-float: 0 0 0 1px rgb(237 237 232 / 0.1), 0 24px 48px -24px rgb(0 0 0 / 0.6);
+    color-scheme: dark;
+    --canvas: 8 12 22;
+    --accent-text: 140 199 255;
+  }
+
+  [data-area="study"] {
+    --area-deep: var(--area-study-deep);
+    --area-bright: var(--area-study-bright);
+    --area-tint: var(--area-study-tint);
+  }
+  [data-area="compete"] {
+    --area-deep: var(--area-compete-deep);
+    --area-bright: var(--area-compete-bright);
+    --area-tint: var(--area-compete-tint);
+  }
+  [data-area="profile"] {
+    --area-deep: var(--area-profile-deep);
+    --area-bright: var(--area-profile-bright);
+    --area-tint: var(--area-profile-tint);
+  }
+  [data-area="essays"] {
+    --area-deep: var(--area-essays-deep);
+    --area-bright: var(--area-essays-bright);
+    --area-tint: var(--area-essays-tint);
+  }
+  [data-area="pitch"] {
+    --area-deep: var(--area-pitch-deep);
+    --area-bright: var(--area-pitch-bright);
+    --area-tint: var(--area-pitch-tint);
+  }
+  [data-area="streak"] {
+    --area-deep: var(--area-streak-deep);
+    --area-bright: var(--area-streak-bright);
+    --area-tint: var(--area-streak-tint);
+  }
+  [data-area="parents"] {
+    --area-deep: var(--area-parents-deep);
+    --area-bright: var(--area-parents-bright);
+    --area-tint: var(--area-parents-tint);
   }
 
   html,
   body {
     background: rgb(var(--paper));
     color: rgb(var(--ink));
-    font-family: Inter, -apple-system, BlinkMacSystemFont, sans-serif;
     -webkit-font-smoothing: antialiased;
   }
   * {
     border-color: rgb(var(--grayline));
   }
+  h1,
+  h2,
+  h3 {
+    font-family: var(--font-display);
+    letter-spacing: -0.02em;
+    text-wrap: balance;
+  }
+  h4,
+  h5,
+  h6 {
+    text-wrap: balance;
+  }
+  p {
+    text-wrap: pretty;
+  }
+  :focus-visible {
+    outline: 2px solid rgb(var(--accent-text));
+    outline-offset: 2px;
+  }
 
+  /* Reduced motion: the device setting, unless the student chose
+     Settings › Motion › On (html[data-motion="full"]); or always, when they
+     chose Reduced (html[data-motion="reduced"]). See lib/motion.ts. */
   @media (prefers-reduced-motion: reduce) {
-    *,
-    *::before,
-    *::after {
+    /* 0.01ms, not 0ms: 0ms transitions never fire transitionend. */
+    :root:not([data-motion="full"]) {
+      --dur-micro: 0.01ms;
+      --dur-small: 0.01ms;
+      --dur-medium: 0.01ms;
+      --dur-large: 0.01ms;
+      --dur-stamp: 0.01ms;
+      --dur-signature: 0.01ms;
+    }
+    html:not([data-motion="full"]) *,
+    html:not([data-motion="full"]) *::before,
+    html:not([data-motion="full"]) *::after {
       animation-duration: 0.01ms !important;
       animation-iteration-count: 1 !important;
       transition-duration: 0.01ms !important;
+      /* Staggers wait for nothing when motion is off. */
+      animation-delay: 0ms !important;
+      transition-delay: 0ms !important;
+    }
+  }
+  :root[data-motion="reduced"] {
+    --dur-micro: 0.01ms;
+    --dur-small: 0.01ms;
+    --dur-medium: 0.01ms;
+    --dur-large: 0.01ms;
+    --dur-stamp: 0.01ms;
+    --dur-signature: 0.01ms;
+  }
+  html[data-motion="reduced"] *,
+  html[data-motion="reduced"] *::before,
+  html[data-motion="reduced"] *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+    animation-delay: 0ms !important;
+    transition-delay: 0ms !important;
+  }
+
+  @media (forced-colors: active) {
+    .stroke-mark {
+      stroke: CanvasText;
+    }
+    :focus-visible {
+      outline-color: Highlight;
     }
   }
 }
 
 @layer utilities {
-  .shimmer-pro {
-    background-image: linear-gradient(
-      90deg,
-      #0a0a0a 0%,
-      #0a0a0a 40%,
-      #2a2a2a 50%,
-      #0a0a0a 60%,
-      #0a0a0a 100%
-    );
-    background-size: 200% 100%;
-  }
-
-  /* Hero video drift — slow cinematic motion */
-  @keyframes hero-drift {
-    0%,
-    100% {
-      transform: scale(1.08) translate(0, 0);
-    }
-    50% {
-      transform: scale(1.12) translate(-1.2%, -0.8%);
-    }
-  }
-  .hero-video {
-    animation: hero-drift 36s ease-in-out infinite;
-    will-change: transform;
-  }
 
   /* Reveal-on-load utility */
   @keyframes reveal-up {
@@ -93,57 +258,432 @@
     animation: reveal-up 0.7s cubic-bezier(0.16, 1, 0.3, 1) forwards;
   }
 
-  /* About team cards — gentle continuous float so the section reads as alive
-     the moment it scrolls into view. Disabled under reduced-motion. */
-  @keyframes about-float {
-    0%,
-    100% {
-      transform: translateY(0);
-    }
-    50% {
-      transform: translateY(-7px);
-    }
+  /* ---- Motion system (§6.3) ---- */
+  /* M1: every press answers. */
+  .press {
+    transition-property: transform, background-color, color, box-shadow;
+    transition-duration: var(--dur-micro);
+    transition-timing-function: var(--ease-out);
   }
-  .about-float {
-    animation: about-float 4.5s ease-in-out infinite;
-  }
-  @media (prefers-reduced-motion: reduce) {
-    .about-float {
-      animation: none;
-    }
+  .press:active {
+    transform: scale(0.97);
   }
 
-  /* Ticker number */
-  @keyframes count-pulse {
-    0%,
-    100% {
-      opacity: 1;
-    }
-    50% {
-      opacity: 0.6;
-    }
+  /* M17: set by <Reveal>. Content is never hidden without JS. */
+  [data-reveal="pending"] {
+    opacity: 0;
+    transform: translateY(12px);
   }
-  .ticker-dot {
-    animation: count-pulse 1.6s ease-in-out infinite;
+  [data-reveal="shown"] {
+    opacity: 1;
+    transform: none;
+    transition:
+      opacity var(--dur-large) var(--ease-out),
+      transform var(--dur-large) var(--ease-spring);
   }
 
-  /* Marquee for reviews */
-  @keyframes marquee {
+  /* Ticks, circles and underlines draw themselves (<Stroke play>). */
+  @keyframes stroke-draw {
     from {
-      transform: translateX(0);
+      stroke-dashoffset: 100;
     }
     to {
-      transform: translateX(-50%);
+      stroke-dashoffset: 0;
     }
   }
-  .marquee {
-    animation: marquee 40s linear infinite;
+  .stroke-draw {
+    stroke-dasharray: 100;
+    animation: stroke-draw var(--dur-stamp) var(--ease-out) both;
+    animation-delay: var(--delay, 0ms);
+  }
+
+  /* Underlines that draw when their <Reveal> section scrolls in. Static
+     (fully drawn) without JS or when the section was already on screen. */
+  .draw-on-reveal {
+    stroke-dasharray: 100;
+  }
+  [data-reveal="pending"] .draw-on-reveal {
+    stroke-dashoffset: 100;
+  }
+  [data-reveal="shown"] .draw-on-reveal {
+    animation: stroke-draw var(--dur-large) var(--ease-out) 250ms both;
+  }
+
+  /* M27: each page settles in (fade + 8px rise). */
+  @keyframes page-in {
+    from {
+      opacity: 0;
+      transform: translateY(8px);
+    }
+    to {
+      opacity: 1;
+      transform: none;
+    }
+  }
+  .page-in {
+    animation: page-in var(--dur-medium) var(--ease-out) both;
+  }
+
+  /* M3: overlays and lists rise in; items stagger via --delay. */
+  .rise-in {
+    animation: page-in var(--dur-small) var(--ease-out) both;
+    animation-delay: var(--delay, 0ms);
+  }
+  @keyframes fade-in {
+    from {
+      opacity: 0;
+    }
+    to {
+      opacity: 1;
+    }
+  }
+  .fade-in {
+    animation: fade-in var(--dur-small) var(--ease-out) both;
+  }
+
+  /* M24: an error message shakes gently once when it appears (the message
+     only, never the page). */
+  @keyframes shake {
+    0%,
+    100% {
+      transform: translateX(0);
+    }
+    20% {
+      transform: translateX(-4px);
+    }
+    40% {
+      transform: translateX(4px);
+    }
+    60% {
+      transform: translateX(-3px);
+    }
+    80% {
+      transform: translateX(2px);
+    }
+  }
+  [role="alert"]:not(#__next-route-announcer__) {
+    animation: shake var(--dur-medium) var(--ease-out) 1;
+  }
+
+  /* M23: the pen scribbles while the AI works (a real loading state). */
+  @keyframes pen-scribble {
+    0% {
+      stroke-dashoffset: 100;
+    }
+    55% {
+      stroke-dashoffset: 0;
+    }
+    100% {
+      stroke-dashoffset: -100;
+    }
+  }
+  .pen-scribble {
+    stroke-dasharray: 100;
+    animation: pen-scribble 1.4s var(--ease-out) infinite;
+  }
+  @media (prefers-reduced-motion: reduce) {
+    html:not([data-motion="full"]) .pen-scribble {
+      animation: none;
+      stroke-dashoffset: 0;
+    }
+  }
+  html[data-motion="reduced"] .pen-scribble {
+    animation: none;
+    stroke-dashoffset: 0;
+  }
+
+  /* Ink Crew (§5.6): a slow breath and a blink every few seconds, only
+     while on screen (data-visible), never under reduced motion. */
+  @keyframes crew-breathe {
+    0%,
+    100% {
+      transform: scale(1);
+    }
+    50% {
+      transform: scale(1.025);
+    }
+  }
+  @keyframes crew-blink {
+    0%,
+    93%,
+    100% {
+      transform: scaleY(1);
+    }
+    96% {
+      transform: scaleY(0.12);
+    }
+  }
+  .crew [data-part="body"] {
+    transform-box: fill-box;
+    transform-origin: 50% 100%;
+    animation: crew-breathe 3.8s ease-in-out infinite paused;
+  }
+  .crew [data-part="eyes"] {
+    transform-box: fill-box;
+    transform-origin: center;
+    animation: crew-blink var(--blink, 5s) linear infinite paused;
+  }
+  .crew[data-visible] [data-part="body"],
+  .crew[data-visible] [data-part="eyes"] {
+    animation-play-state: running;
+  }
+  @media (prefers-reduced-motion: reduce) {
+    html:not([data-motion="full"]) .crew [data-part] {
+      animation: none !important;
+    }
+  }
+  html[data-motion="reduced"] .crew [data-part] {
+    animation: none !important;
+  }
+  /* Settings › Show the Ink Crew (off) */
+  .crew-off [data-crew],
+  .crew-off [data-crew-says] {
+    display: none !important;
+  }
+
+  /* Admin charts: lines draw in, bars and columns grow from their baseline, once. */
+  @keyframes draw-unit {
+    to {
+      stroke-dashoffset: 0;
+    }
+  }
+  .draw-line {
+    stroke-dasharray: 1;
+    stroke-dashoffset: 1;
+    animation: draw-unit var(--dur-signature) var(--ease-out) forwards;
+  }
+  @keyframes grow-x {
+    from {
+      transform: scaleX(0);
+    }
+  }
+  .grow-bar {
+    transform-origin: left;
+    animation: grow-x var(--dur-large) var(--ease-out) both;
+  }
+  @keyframes grow-y {
+    from {
+      transform: scaleY(0);
+    }
+  }
+  .grow-col {
+    transform-box: fill-box;
+    transform-origin: bottom;
+    animation: grow-y var(--dur-large) var(--ease-out) both;
+  }
+
+  /* M19: cards lift on pointer devices only; no hover effects on touch. */
+  @media (hover: hover) {
+    .lift {
+      transition:
+        transform var(--dur-small) var(--ease-out),
+        box-shadow var(--dur-small) var(--ease-out);
+    }
+    .lift:hover {
+      transform: translateY(-2px);
+      box-shadow:
+        var(--shadow-float),
+        0 0 0 2px rgb(var(--area-bright) / 0.35);
+    }
+  }
+
+  /* Hero headline: each word rises into place, one after another. */
+  @keyframes word-rise {
+    from {
+      opacity: 0;
+      transform: translateY(0.4em);
+    }
+    to {
+      opacity: 1;
+      transform: none;
+    }
+  }
+  .word-rise {
+    display: inline-block;
+    animation: word-rise var(--dur-large) var(--ease-spring) both;
+    animation-delay: var(--delay, 0ms);
+  }
+
+  /* A 2px blue bar at the top of long pages shows how far you've read.
+     Pure CSS (scroll-driven animation); browsers without it show nothing,
+     and it's hidden when motion is reduced. */
+  .scroll-progress {
+    display: none;
+  }
+  @supports (animation-timeline: scroll()) {
+    .scroll-progress {
+      display: block;
+      position: fixed;
+      inset: 0 0 auto 0;
+      z-index: 60;
+      height: 2px;
+      background: rgb(var(--accent));
+      transform-origin: left;
+      animation: grow-x linear both;
+      animation-timeline: scroll(root);
+      pointer-events: none;
+    }
+    @media (prefers-reduced-motion: reduce) {
+      html:not([data-motion="full"]) .scroll-progress {
+        display: none;
+      }
+    }
+    html[data-motion="reduced"] .scroll-progress {
+      display: none;
+    }
+  }
+
+  /* A short blue rule above a section heading grows in when the section
+     scrolls into view. Fully drawn without JavaScript. */
+  .rule-grow {
+    display: block;
+    height: 2px;
+    width: 40px;
+    background: rgb(var(--accent));
+    transform-origin: left;
+  }
+  [data-reveal="pending"] .rule-grow {
+    transform: scaleX(0);
+  }
+  [data-reveal="shown"] .rule-grow {
+    animation: grow-x var(--dur-large) var(--ease-out) 150ms both;
+  }
+
+  /* Children of a revealed block rise in one by one (set --i on each). */
+  [data-reveal="pending"] .stagger > * {
+    opacity: 0;
+  }
+  [data-reveal="shown"] .stagger > * {
+    animation: page-in var(--dur-medium) var(--ease-out) both;
+    animation-delay: calc(var(--i, 0) * 60ms + 120ms);
+  }
+
+  /* A badge or icon pops when its <Reveal> section scrolls in. */
+  [data-reveal="pending"] .pop-on-reveal {
+    opacity: 0;
+  }
+  [data-reveal="shown"] .pop-on-reveal {
+    animation: pop-in var(--dur-medium) var(--ease-spring) both;
+    animation-delay: var(--delay, 0ms);
+  }
+
+  /* Icons nudge on hover of their card (pointer devices only). */
+  @media (hover: hover) {
+    .group:hover .nudge {
+      transform: translateY(-2px) rotate(-4deg);
+    }
+  }
+  .nudge {
+    transition: transform var(--dur-small) var(--ease-spring);
+  }
+
+  /* Everywhere in the app (AppLayout's <main class="app-main">): each
+     section, and each card in a grid, rises in one after another. Only the
+     individual translate property and opacity animate, and only before the
+     animation starts (fill-mode backwards), so no element's own transform or
+     final look is ever changed. :where() keeps specificity at zero, so any
+     element with its own animation (rise-in, pop-in…) keeps it. */
+  @keyframes app-in {
+    from {
+      opacity: 0;
+      translate: 0 6px;
+    }
+  }
+  :where(.app-main > *, .app-main .grid > *) {
+    animation: app-in var(--dur-medium) var(--ease-out) backwards;
+  }
+  :where(.app-main > *:nth-child(2), .app-main .grid > *:nth-child(2)) { animation-delay: 50ms; }
+  :where(.app-main > *:nth-child(3), .app-main .grid > *:nth-child(3)) { animation-delay: 100ms; }
+  :where(.app-main > *:nth-child(4), .app-main .grid > *:nth-child(4)) { animation-delay: 150ms; }
+  :where(.app-main > *:nth-child(5), .app-main .grid > *:nth-child(5)) { animation-delay: 200ms; }
+  :where(.app-main > *:nth-child(6), .app-main .grid > *:nth-child(6)) { animation-delay: 250ms; }
+  :where(.app-main > *:nth-child(n + 7), .app-main .grid > *:nth-child(n + 7)) { animation-delay: 300ms; }
+
+  /* Soft colour behind the app: two blurred solid shapes (no gradients),
+     fixed, behind everything, never moving. */
+  .app-aura {
+    position: fixed;
+    inset: 0;
+    z-index: -1;
+    overflow: hidden;
+    pointer-events: none;
+  }
+  .app-aura::before,
+  .app-aura::after {
+    content: "";
+    position: absolute;
+    border-radius: 9999px;
+    filter: blur(90px);
+  }
+  .app-aura::before {
+    width: 46vw;
+    height: 46vw;
+    top: -14vw;
+    right: -10vw;
+    background: rgb(var(--accent) / 0.32);
+  }
+  .app-aura::after {
+    width: 36vw;
+    height: 36vw;
+    bottom: -12vw;
+    left: 12vw;
+    background: rgb(var(--area-compete-bright) / 0.18);
+  }
+  .dark .app-aura::before {
+    background: rgb(var(--accent) / 0.12);
+  }
+  .dark .app-aura::after {
+    background: rgb(var(--area-compete-bright) / 0.08);
+  }
+
+  /* Cards in the app are see-through over the soft glow. No backdrop-filter
+     here: it would make every card the frame for fixed-position children
+     (full-screen slides, dialogs), trapping them inside the card. */
+  .app-main :where(.bg-paper) {
+    background-color: rgb(var(--paper) / 0.78);
+  }
+
+  /* One-time pop for badges and stamps. */
+  @keyframes pop-in {
+    from {
+      opacity: 0;
+      transform: scale(0.6);
+    }
+    to {
+      opacity: 1;
+      transform: scale(1);
+    }
+  }
+  .pop-in {
+    animation: pop-in var(--dur-medium) var(--ease-spring) both;
+    animation-delay: var(--delay, 0ms);
   }
 
   /* Magnetic CTA helper */
   .magnet {
     transition: transform 0.2s cubic-bezier(0.16, 1, 0.3, 1),
       box-shadow 0.2s ease;
+  }
+
+  /* Legal pages (content/legal/*.md) */
+  .legal h1 {
+    @apply text-3xl font-semibold text-ink mb-2 tracking-tight;
+  }
+  .legal h2 {
+    @apply text-ink mt-8;
+  }
+  .legal a {
+    @apply underline text-ink;
+  }
+  .legal table {
+    @apply w-full text-[14px] border-collapse;
+  }
+  .legal th,
+  .legal td {
+    @apply border border-grayline px-3 py-2 text-left align-top;
+  }
+  .legal th {
+    @apply bg-graylite text-ink font-semibold;
   }
 
   /* Prose tweaks for studio outputs */

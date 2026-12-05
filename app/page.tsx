@@ -1,524 +1,332 @@
 import Link from "next/link";
 import {
-  Calendar,
-  GraduationCap,
-  Sparkles,
-  Timer,
-  Wand2,
-  FileText,
-  ArrowRight,
+  CalendarClock,
   Check,
+  ClipboardCheck,
+  GraduationCap,
+  Layers,
+  ListChecks,
+  Lock,
+  ShieldCheck,
+  Target,
+  Timer,
+  Users,
+  XCircle,
+  type LucideIcon,
 } from "lucide-react";
 import StickyNav from "@/components/landing/StickyNav";
-import CursorHalo from "@/components/landing/CursorHalo";
-import MagneticButton from "@/components/landing/MagneticButton";
+import HeroPaper from "@/components/landing/HeroPaper";
+import Button from "@/components/ui/Button";
+import Reveal from "@/components/ui/Reveal";
+import SiteFooter from "@/components/site/SiteFooter";
+import AccountDeletedNotice from "@/components/site/AccountDeletedNotice";
+
+const HEADLINE = "Study plans and marked mock tests for IGCSE and IB.";
+const d = (ms: number) => ({ "--delay": `${ms}ms` }) as React.CSSProperties;
+
+// Premium, minimal, trustworthy: mostly white and black, blue only for
+// actions, the examiner's pen and small accents. Hairlines, not tinted boxes.
 
 export default function Landing() {
   return (
-    <main className="bg-paper text-ink overflow-x-hidden">
-      <CursorHalo />
+    <main className="overflow-x-hidden bg-paper text-ink">
+      <div aria-hidden className="scroll-progress" />
       <StickyNav />
+      <AccountDeletedNotice />
 
-      {/* ============== HERO ============== */}
-      <header className="relative min-h-[820px] flex items-center justify-center text-center overflow-hidden">
-        {/* Video bg — plays as-is, full frame, no masking on the right corner. */}
-        <video
-          autoPlay
-          loop
-          muted
-          playsInline
-          className="hero-video absolute inset-0 w-full h-full object-cover z-0"
-        >
-          <source src="/landing-bg.mp4" type="video/mp4" />
-        </video>
-
-        {/* Light wash for text legibility — top only, leaves the rest of the animation visible. */}
-        <div
-          className="absolute inset-0 z-[2] pointer-events-none"
-          style={{
-            background:
-              "linear-gradient(180deg, rgba(255,255,255,0.55) 0%, rgba(255,255,255,0.25) 40%, rgba(255,255,255,0.4) 100%)",
-          }}
-        />
-
-        <div className="relative z-[5] max-w-[900px] px-7 pt-32 pb-24">
-          <h1
-            className="reveal"
-            style={{
-              fontSize: "clamp(42px, 7.2vw, 80px)",
-              lineHeight: 1.02,
-              fontWeight: 600,
-              letterSpacing: "-0.035em",
-              margin: "0 0 22px",
-              animationDelay: "100ms",
-            }}
-          >
-            Built for students.
-            <br />
-            Engineered for results.
-          </h1>
-          <p
-            className="reveal max-w-[600px] mx-auto"
-            style={{
-              fontSize: "clamp(16px, 2vw, 19px)",
-              lineHeight: 1.6,
-              color: "#4A4A4A",
-              margin: "0 auto 38px",
-              animationDelay: "200ms",
-            }}
-          >
-            Your AI study partner. Personalized plans, smart reminders, mock
-            grading, and college guidance — all in one place.
-          </p>
-          <div
-            className="reveal flex items-center justify-center gap-3 flex-wrap"
-            style={{ animationDelay: "300ms" }}
-          >
-            <MagneticButton href="/signup" variant="primary">
-              Start your journey <ArrowRight className="w-4 h-4" />
-            </MagneticButton>
-            <MagneticButton href="/login" variant="ghost">
-              I have an account
-            </MagneticButton>
+      {/* ---------- Hero ---------- */}
+      <header className="border-b border-grayline">
+        <div className="mx-auto grid max-w-[1200px] grid-cols-1 items-center gap-12 px-5 pb-14 pt-28 md:pb-28 md:pt-40 lg:grid-cols-12 lg:gap-16">
+          <div className="min-w-0 lg:col-span-6">
+            <p className="rise-in inline-flex items-center gap-2 rounded-pill border border-grayline px-3 py-1 text-sm text-graytext">
+              <span aria-hidden className="h-1.5 w-1.5 rounded-pill bg-accent" />
+              For IGCSE and IB, Grades 8–12
+            </p>
+            <h1 className="mt-6 text-[40px] font-semibold leading-[1.04] sm:text-h1 lg:text-hero">
+              {HEADLINE.split(" ").map((word, i) => (
+                <span key={i}>
+                  <span className="word-rise" style={d(80 + i * 45)}>
+                    {word}
+                  </span>{" "}
+                </span>
+              ))}
+            </h1>
+            <p className="rise-in mt-6 max-w-[50ch] text-lg leading-relaxed text-graytext" style={d(520)}>
+              Get a 7-day plan built around your exam dates, take AI-marked mocks, and see exactly where you dropped
+              marks and which topics to fix.
+            </p>
+            <div className="rise-in mt-10 flex flex-wrap gap-3" style={d(620)}>
+              <Button href="/signup" size="lg">
+                Start free
+              </Button>
+              <Button href="/login" size="lg" variant="secondary">
+                Log in
+              </Button>
+            </div>
+            <p className="rise-in mt-4 text-sm text-graymute" style={d(720)}>
+              Free plan, no card needed
+            </p>
+          </div>
+          <div className="min-w-0 lg:col-span-6">
+            <div className="rise-in rounded-object bg-study-tint p-4 sm:p-8" style={d(300)}>
+              <HeroPaper />
+            </div>
           </div>
         </div>
       </header>
 
-      {/* ============== FEATURES ============== */}
-      <section id="features" className="bg-paper py-[104px] px-7">
-        <div className="max-w-[1180px] mx-auto">
-          <div className="font-mono text-[12.5px] text-graymute tracking-wider mb-3.5">
-            WHAT STUDYRAVEN.AI DOES
-          </div>
-          <h2
-            style={{
-              fontSize: "clamp(30px, 4.4vw, 46px)",
-              fontWeight: 600,
-              letterSpacing: "-0.03em",
-              lineHeight: 1.08,
-              maxWidth: 680,
-              margin: "0 0 56px",
-            }}
-          >
-            Everything you need to study smart. Nothing you don&apos;t.
-          </h2>
-          <div className="grid grid-cols-1 md:grid-cols-2 gap-[18px]">
-            {FEATURES.map((f) => (
-              <FeatureCard key={f.title} {...f} />
-            ))}
-          </div>
-        </div>
-      </section>
-
-      {/* ============== HOW IT WORKS (DARK) ============== */}
-      <section id="how" className="bg-ink text-paper py-[104px] px-7">
-        <div className="max-w-[1180px] mx-auto">
-          <div className="font-mono text-[12.5px] text-graymute tracking-wider mb-3.5">
-            HOW IT WORKS
-          </div>
-          <h2
-            style={{
-              fontSize: "clamp(30px, 4.4vw, 46px)",
-              fontWeight: 600,
-              letterSpacing: "-0.03em",
-              lineHeight: 1.08,
-              maxWidth: 640,
-              margin: "0 0 56px",
-            }}
-          >
-            From scattered notes to a clear plan in three steps.
-          </h2>
-          <div className="grid grid-cols-1 md:grid-cols-3 gap-5">
-            {STEPS.map((s, i) => (
-              <div
-                key={s.title}
-                className="p-8 rounded-[18px] border border-[#1f1f1f] bg-[#0e0e0e]"
-              >
-                <div className="font-mono text-[14px] text-graymute mb-6">
-                  0{i + 1}
-                </div>
-                <div className="font-semibold text-[21px] tracking-tight mb-2.5">
-                  {s.title}
-                </div>
-                <p className="text-graymute text-[15px] leading-relaxed">
-                  {s.body}
-                </p>
+      {/* ---------- Trust: only things that are true today ---------- */}
+      <section aria-label="Why you can trust StudyRavenAI" className="border-b border-grayline">
+        <ul className="mx-auto grid max-w-[1200px] grid-cols-1 gap-x-8 gap-y-4 px-5 py-6 sm:grid-cols-2 md:py-8 lg:grid-cols-4">
+          {TRUST.map((t, i) => (
+            <li key={t.title} className="rise-in flex items-start gap-3" style={d(800 + i * 70)}>
+              <t.icon className="mt-0.5 h-5 w-5 shrink-0 text-accent" strokeWidth={1.75} aria-hidden />
+              <div>
+                <div className="text-sm font-semibold">{t.title}</div>
+                <div className="text-sm text-graytext">{t.body}</div>
               </div>
-            ))}
-          </div>
-        </div>
+            </li>
+          ))}
+        </ul>
       </section>
 
-      {/* ============== STATS (DARK) ============== */}
-      <section className="bg-ink text-paper py-[104px] px-7 border-t border-[#1f1f1f]">
-        <div className="max-w-[1180px] mx-auto grid grid-cols-2 md:grid-cols-4 gap-5">
-          {STATS.map((s) => (
-            <div
-              key={s.label}
-              className="border-l border-[#1f1f1f] pl-6"
+      {/* ---------- What it does ---------- */}
+      <section id="features" className="mx-auto max-w-[1200px] px-5 py-16 md:py-32">
+        <Reveal className="max-w-[640px]">
+          <span aria-hidden className="rule-grow mb-5" />
+          <h2 className="text-h3 font-semibold md:text-h2">What StudyRavenAI does</h2>
+          <p className="mt-4 text-lg text-graytext">Four tools that work together, from your first plan to the day of the exam.</p>
+        </Reveal>
+        <div className="mt-10 grid grid-cols-1 border-t border-grayline sm:grid-cols-2 md:mt-14">
+          {FEATURES.map((f, i) => (
+            <Reveal
+              key={f.title}
+              delayMs={i * 80}
+              className={`group border-b border-grayline py-8 sm:py-10 ${i % 2 === 0 ? "sm:border-r sm:pr-10" : "sm:pl-10"}`}
             >
-              <div
-                className="font-mono font-semibold"
-                style={{
-                  fontSize: "clamp(34px, 5vw, 54px)",
-                  letterSpacing: "-0.03em",
-                  lineHeight: 1,
-                }}
-              >
-                {s.display}
+              <div className="flex items-center justify-between">
+                <f.icon className="nudge h-6 w-6 text-accent" strokeWidth={1.5} aria-hidden />
+                {f.pro && (
+                  <span className="rounded-pill border border-control-line px-2 py-0.5 text-xs font-medium text-graytext">
+                    Pro
+                  </span>
+                )}
               </div>
-              <div className="text-graymute text-[14px] mt-3 leading-snug">
-                {s.label}
-              </div>
-            </div>
+              <h3 className="mt-6 text-title font-semibold">{f.title}</h3>
+              <p className="mt-2 max-w-[46ch] text-graytext">{f.desc}</p>
+            </Reveal>
           ))}
         </div>
       </section>
 
-      {/* ============== COLLEGE GUIDANCE ============== */}
-      <section id="college" className="bg-paper py-[104px] px-7">
-        <div className="max-w-[1180px] mx-auto grid grid-cols-1 md:grid-cols-2 gap-14 items-center">
-          <div>
-            <span className="font-mono text-[10px] tracking-wider px-2.5 py-1 rounded-md bg-ink text-paper">
-              PRO
-            </span>
-            <h2
-              style={{
-                fontSize: "clamp(28px, 3.6vw, 42px)",
-                fontWeight: 600,
-                letterSpacing: "-0.03em",
-                lineHeight: 1.1,
-                margin: "20px 0 18px",
-              }}
-            >
-              Your grades open doors. We help you choose which one.
-            </h2>
-            <p className="text-graytext text-[17px] leading-relaxed mb-8">
-              A weekly newsletter on competitions, summer programs, books,
-              podcasts, and country-specific portfolio guidance — written by
-              students who got in.
-            </p>
-            <Link
-              href="/signup"
-              className="inline-flex items-center gap-2 bg-ink text-paper rounded-[12px] px-6 py-3.5 text-[15px] font-medium hover:-translate-y-px hover:shadow-[0_8px_24px_rgba(0,0,0,0.2)] transition"
-            >
-              Experience college guidance <ArrowRight className="w-4 h-4" />
-            </Link>
-          </div>
-          <div className="border border-grayline rounded-[18px] p-6 bg-paper shadow-[0_20px_60px_rgba(10,10,10,0.07)]">
-            <div className="flex items-center justify-between mb-5 pb-4 border-b border-grayline">
-              <span className="font-semibold text-[15px]">
-                The StudyRaven.ai Edge
-              </span>
-              <span className="font-mono text-[11px] text-graymute">
-                issue #18
-              </span>
-            </div>
-            <div className="flex flex-col gap-2.5">
-              {NEWSLETTER_ITEMS.map((n) => (
-                <div
-                  key={n.kicker}
-                  className="p-4 rounded-[12px] bg-graylite"
-                >
-                  <div className="font-mono text-[10px] text-graymute tracking-wider mb-1.5">
-                    {n.kicker}
-                  </div>
-                  <div className="text-[14.5px] font-medium leading-snug">
-                    {n.title}
-                  </div>
-                </div>
-              ))}
-            </div>
-          </div>
-        </div>
-      </section>
-
-      {/* ============== PRICING ============== */}
-      <section id="pricing" className="bg-graylite/40 py-[104px] px-7">
-        <div className="max-w-[920px] mx-auto">
-          <h2
-            className="text-center"
-            style={{
-              fontSize: "clamp(30px, 4.4vw, 46px)",
-              fontWeight: 600,
-              letterSpacing: "-0.03em",
-              lineHeight: 1.08,
-              margin: "0 0 12px",
-            }}
-          >
-            Start free. Upgrade when you&apos;re ready to win.
-          </h2>
-          <p className="text-center text-graytext text-[17px] mb-12">
-            No credit card to start. Cancel Pro anytime.
-          </p>
-          <div className="grid grid-cols-1 md:grid-cols-2 gap-5">
-            <PriceCard
-              name="Free"
-              price="₹0"
-              sub="forever, for students"
-              features={[
-                "AI study planner",
-                "Past papers + mark schemes",
-                "Basic mock tests",
-                "Deadline reminders",
-                "Gmail + Classroom sync",
-              ]}
-              cta="Start free"
-              href="/signup"
-              dark={false}
-            />
-            <PriceCard
-              name="Pro"
-              price="₹299"
-              sub="per month · cancel anytime"
-              features={[
-                "Everything in Free",
-                "Score predictor on mocks",
-                "Audio overview (podcast)",
-                "College guidance + weekly newsletter",
-                "AI-generated practice papers",
-                "Unlimited generations",
-              ]}
-              cta="Go Pro"
-              href="/signup"
-              dark={true}
-              badge="Save 30% yearly"
-            />
-          </div>
-        </div>
-      </section>
-
-      {/* ============== FINAL CTA ============== */}
-      <section className="bg-paper py-[120px] px-7 text-center">
-        <h2
-          style={{
-            fontSize: "clamp(34px, 5vw, 56px)",
-            fontWeight: 600,
-            letterSpacing: "-0.03em",
-            lineHeight: 1.05,
-          }}
-        >
-          Stop hoping. Start scoring.
-        </h2>
-        <p className="text-graytext text-[18px] mt-5 max-w-[520px] mx-auto leading-relaxed">
-          Join thousands of students using StudyRaven.ai to study smarter,
-          not harder.
-        </p>
-        <div className="mt-8">
-          <MagneticButton href="/signup" variant="primary">
-            Start your journey <ArrowRight className="w-4 h-4" />
-          </MagneticButton>
-        </div>
-      </section>
-
-      {/* ============== ABOUT ============== */}
-      <section
-        id="about"
-        className="bg-paper py-[104px] px-7 border-t border-grayline"
-      >
-        <div className="max-w-[1080px] mx-auto">
-          <div className="text-center max-w-[660px] mx-auto">
-            <div className="font-mono text-[12px] tracking-[0.18em] text-graymute mb-4 reveal">
-              WHO WE ARE
-            </div>
-            <h2
-              className="reveal"
-              style={{
-                fontSize: "clamp(30px, 4.4vw, 46px)",
-                fontWeight: 600,
-                letterSpacing: "-0.03em",
-                lineHeight: 1.1,
-                margin: "0 0 18px",
-              }}
-            >
-              Built by four 14-year-olds who lived the pain.
-            </h2>
-            <p
-              className="text-graytext text-[17px] leading-relaxed reveal"
-              style={{ animationDelay: "120ms" }}
-            >
-              We&apos;re IGCSE students ourselves — buried in past papers, missed
-              deadlines, and mark schemes that never actually explained anything.
-              Nothing out there was built for students like us, so we built it:
-              StudyRaven.ai, the study partner we wished we&apos;d had.
-            </p>
-          </div>
-
-          <div className="grid grid-cols-2 md:grid-cols-4 gap-4 mt-14">
-            {TEAM.map((m, i) => (
-              <div
-                key={m.name}
-                className="about-float rounded-[18px] border border-grayline bg-paper p-6 text-center shadow-[0_10px_40px_rgba(10,10,10,0.05)] hover:border-ink hover:shadow-[0_20px_50px_rgba(10,10,10,0.12)] transition-colors"
-                style={{ animationDelay: `${i * 0.5}s` }}
+      {/* ---------- How it works ---------- */}
+      <section id="how" className="bg-inverse px-5 py-24 text-on-inverse md:py-32">
+        <div className="mx-auto max-w-[1200px]">
+          <Reveal>
+            <span aria-hidden className="rule-grow mb-5" />
+            <h2 className="text-h3 font-semibold md:text-h2">How it works</h2>
+          </Reveal>
+          <ol className="mt-10 grid grid-cols-1 border-t border-on-inverse/15 md:mt-14 md:grid-cols-3">
+            {STEPS.map((s, i) => (
+              <li
+                key={s.title}
+                className={`border-b border-on-inverse/15 py-8 md:border-b-0 md:py-10 ${i > 0 ? "md:border-l md:pl-10" : ""} ${i < 2 ? "md:pr-10" : ""}`}
               >
-                <div className="w-14 h-14 mx-auto rounded-full bg-ink text-paper inline-flex items-center justify-center font-mono text-[17px] font-semibold">
-                  {m.initials}
-                </div>
-                <div className="font-semibold text-[16px] mt-4">{m.name}</div>
-                <div className="text-graymute text-[13px] mt-1">{m.role}</div>
-              </div>
+                <Reveal delayMs={i * 100}>
+                  <span className="pop-on-reveal grid h-11 w-11 place-items-center rounded-pill border border-on-inverse/25" style={d(150)}>
+                    <s.icon className="h-5 w-5" strokeWidth={1.75} aria-hidden />
+                  </span>
+                  <h3 className="mt-6 text-lg font-semibold">{s.title}</h3>
+                  <p className="mt-2 text-on-inverse/70">{s.body}</p>
+                </Reveal>
+              </li>
             ))}
+          </ol>
+        </div>
+      </section>
+
+      {/* ---------- College guide ---------- */}
+      <section id="college" className="mx-auto grid max-w-[1200px] grid-cols-1 items-start gap-10 px-5 lg:gap-16 py-16 md:py-32 lg:grid-cols-2">
+        <Reveal>
+          <span className="rounded-pill border border-control-line px-2 py-0.5 text-xs font-medium text-graytext">Pro</span>
+          <h2 className="mt-5 text-h3 font-semibold md:text-h2">A college guide that starts in Grade 9</h2>
+          <p className="mt-5 max-w-[50ch] text-lg text-graytext">
+            Pro includes a college guide built around your profile: a readiness score, a step-by-step roadmap,
+            scholarships, an application tracker and feedback on your essay drafts.
+          </p>
+          <div className="mt-10">
+            <Button href="/signup" variant="secondary">
+              See the college guide
+            </Button>
+          </div>
+        </Reveal>
+        <Reveal delayMs={120}>
+          <ul className="stagger border-t border-grayline">
+            {COLLEGE_TABS.map((t, i) => (
+              <li key={t.label} className="flex gap-4 border-b border-grayline py-5" style={{ "--i": i } as React.CSSProperties}>
+                <span aria-hidden className="mt-2 h-1.5 w-1.5 shrink-0 rounded-pill bg-accent" />
+                <div>
+                  <div className="font-semibold">{t.label}</div>
+                  <div className="mt-1 text-graytext">{t.title}</div>
+                </div>
+              </li>
+            ))}
+          </ul>
+        </Reveal>
+      </section>
+
+      {/* ---------- Pricing ---------- */}
+      <section id="pricing" className="border-t border-grayline px-5 py-16 md:py-32">
+        <div className="mx-auto max-w-[960px]">
+          <Reveal className="text-center">
+            <span aria-hidden className="rule-grow mx-auto mb-5" />
+            <h2 className="text-h3 font-semibold md:text-h2">Start free. Upgrade when you need more.</h2>
+            <p className="mt-4 text-lg text-graytext">No credit card to start. Cancel Pro anytime.</p>
+          </Reveal>
+          <div className="mt-14 grid grid-cols-1 gap-4 md:grid-cols-2">
+            <Reveal className="h-full">
+              <PriceCard
+                name="Free"
+                price="₹0"
+                sub="forever, for students"
+                features={["AI study planner", "AI-marked mock tests", "Mark scheme guides for your subjects", "5 AI generations a day", "Deadline and exam tracker"]}
+                cta="Start free"
+              />
+            </Reveal>
+            <Reveal delayMs={100} className="h-full">
+              <PriceCard
+                name="Pro"
+                price="₹299"
+                sub="per month · or ₹2,499 a year (save 30%)"
+                features={["Everything in Free", "Unlimited AI generations", "AI tutor", "College guide"]}
+                cta="Go Pro"
+                featured
+              />
+            </Reveal>
           </div>
         </div>
       </section>
 
-      {/* ============== FOOTER ============== */}
-      <footer className="bg-ink text-paper py-14 px-7">
-        <div className="max-w-[1180px] mx-auto grid grid-cols-2 md:grid-cols-4 gap-10">
-          <div className="col-span-2 md:col-span-1">
-            <Link
-              href="/"
-              className="flex items-center gap-2 font-semibold text-[19px]"
-            >
-              <span className="w-[26px] h-[26px] rounded-[7px] bg-paper text-ink inline-flex items-center justify-center font-mono text-[14px]">
-                S
+      {/* ---------- Final call ---------- */}
+      <section className="border-t border-grayline px-5 py-16 md:py-32">
+        <Reveal className="mx-auto max-w-[760px] text-center">
+          <h2 className="text-h3 font-semibold md:text-h1">
+            See exactly where your{" "}
+            <span className="relative inline-block">
+              marks
+              <span aria-hidden className="absolute -bottom-2 left-0 right-0 text-accent">
+                <svg viewBox="0 0 100 12" className="h-3 w-full" preserveAspectRatio="none" fill="none">
+                  <path
+                    d="M2 8 C30 3 70 3 98 6"
+                    pathLength={100}
+                    stroke="currentColor"
+                    strokeWidth={3}
+                    strokeLinecap="round"
+                    vectorEffect="non-scaling-stroke"
+                    className="draw-on-reveal"
+                  />
+                </svg>
               </span>
-              StudyRaven<span className="text-graymute">.ai</span>
-            </Link>
-            <div className="mt-4 inline-flex items-center gap-2 text-[12px] text-graymute">
-              <span className="w-1.5 h-1.5 rounded-full bg-green-500 ticker-dot" />
-              All systems normal
-            </div>
+            </span>{" "}
+            go.
+          </h2>
+          <p className="mt-6 text-lg text-graytext">Free to start. Add your subjects and take your first mock today.</p>
+          <div className="mt-10 flex justify-center">
+            <Button href="/signup" size="lg">
+              Start free
+            </Button>
           </div>
-          <FooterCol
-            title="Product"
-            items={[
-              { label: "Features", href: "#features" },
-              { label: "Pricing", href: "#pricing" },
-              { label: "College guide", href: "#college" },
-            ]}
-          />
-          <FooterCol
-            title="Resources"
-            items={[
-              { label: "Past papers", href: "/papers" },
-              { label: "Mark schemes", href: "/marks" },
-              { label: "Mock tests", href: "/mocks" },
-            ]}
-          />
-          <FooterCol
-            title="Legal"
-            items={[
-              { label: "Privacy", href: "#" },
-              { label: "Terms", href: "#" },
-              { label: "Contact", href: "mailto:bsingh10@jpischool.com" },
-            ]}
-          />
+        </Reveal>
+      </section>
+
+      {/* ---------- Built by students ---------- */}
+      <section id="about" className="border-t border-grayline px-5 py-16 md:py-32">
+        <div className="mx-auto grid max-w-[1200px] grid-cols-1 gap-10 lg:grid-cols-12 lg:gap-16">
+          <Reveal className="lg:col-span-5">
+            <span aria-hidden className="rule-grow mb-5" />
+            <h2 className="text-h3 font-semibold md:text-h2">Built by four 14-year-olds who lived the pain.</h2>
+            <p className="mt-5 text-lg text-graytext">
+              We&apos;re IGCSE students ourselves, buried in past papers, missed deadlines, and mark schemes that never
+              actually explained anything. Nothing out there was built for students like us, so we built it.
+            </p>
+          </Reveal>
+          <ul className="grid grid-cols-1 gap-x-10 border-t border-grayline sm:grid-cols-2 lg:col-span-7">
+            {TEAM.map((m, i) => (
+              <li key={m.name} className="border-b border-grayline py-4 md:py-6">
+                <Reveal delayMs={i * 80} className="flex items-center gap-4">
+                  <span className="grid h-12 w-12 shrink-0 place-items-center rounded-pill bg-ink font-semibold text-paper">
+                    {m.initials}
+                  </span>
+                  <div>
+                    <div className="font-semibold">{m.name}</div>
+                    <div className="text-sm text-graytext">{m.role}</div>
+                  </div>
+                </Reveal>
+              </li>
+            ))}
+          </ul>
         </div>
-        <div className="max-w-[1180px] mx-auto mt-10 pt-6 border-t border-[#1f1f1f] flex items-center justify-between text-[12.5px] text-graymute font-mono">
-          <span>Built by students, for students. © 2026 StudyRaven.ai</span>
-          <span>Made for students</span>
-        </div>
-      </footer>
+      </section>
+
+      <SiteFooter />
     </main>
   );
 }
 
 // ---- Data ----
 
-const FEATURES = [
+const TRUST: { icon: LucideIcon; title: string; body: string }[] = [
+  { icon: Lock, title: "Your work stays private", body: "Other students can never see your answers." },
+  { icon: XCircle, title: "No ads, no trackers", body: "We never sell your data." },
+  { icon: ShieldCheck, title: "Cancel Pro anytime", body: "It stays on until the period you paid for." },
+  { icon: Users, title: "Made by IGCSE students", body: "Built for the exams we sit too." },
+];
+
+const FEATURES: { icon: LucideIcon; title: string; desc: string; pro?: boolean }[] = [
   {
-    icon: <Wand2 className="w-5 h-5" />,
-    title: "StudyRaven Studio",
-    desc: "Turn any topic or PDF into a slide deck, summary, study guide, flashcards, or mind map in seconds.",
-    pro: false,
+    icon: Timer,
+    title: "Mock tests, AI-marked",
+    desc: "Take timed mocks on AI-written practice papers. Each paper comes with its own mark scheme, and you get a score and topic-by-topic feedback.",
   },
   {
-    icon: <Timer className="w-5 h-5" />,
-    title: "Mock tests, AI-graded",
-    desc: "Take timed mocks. Get a score, predicted grade, and topic-by-topic feedback graded against real mark schemes.",
-    pro: false,
+    icon: Layers,
+    title: "StudyRavenAI Studio",
+    desc: "Turn any topic, PDF or web page into a summary, study guide, slide deck, flashcards, mind map or quiz.",
   },
   {
-    icon: <Calendar className="w-5 h-5" />,
-    title: "Smart deadline tracker",
-    desc: "Auto reminders by email. Connect Gmail and Classroom to sync every due date so nothing slips.",
-    pro: false,
+    icon: CalendarClock,
+    title: "Deadline tracker",
+    desc: "Keep every deadline and exam date in one place, with a countdown to your next exam.",
   },
   {
-    icon: <GraduationCap className="w-5 h-5" />,
-    title: "College guidance",
-    desc: "Competitions, summer programs, university matches, and a weekly newsletter — starting from Grade 9.",
+    icon: GraduationCap,
+    title: "College guide",
+    desc: "A readiness score, roadmap, scholarships, application tracker and essay feedback, from Grade 9.",
     pro: true,
   },
 ];
 
-const TEAM = [
+const STEPS: { icon: LucideIcon; title: string; body: string }[] = [
+  { icon: ListChecks, title: "Tell StudyRavenAI about you", body: "Add your curriculum, subjects, exam dates and target grades." },
+  { icon: Target, title: "Get your study plan", body: "A 7-day plan with three tasks a day, weighted towards your nearest exams." },
+  { icon: ClipboardCheck, title: "Practise and track", body: "Take mocks, see where you dropped marks, and keep every deadline in one place." },
+];
+
+const COLLEGE_TABS: { label: string; title: string }[] = [
+  { label: "Readiness", title: "Where your profile stands today, and the gaps to close" },
+  { label: "Roadmap", title: "A step-by-step plan from your grade to applications" },
+  { label: "Scholarships", title: "A curated list, plus live search matched to your interests" },
+  { label: "Essays", title: "Feedback on your drafts. Every word stays yours." },
+];
+
+const TEAM: { name: string; role: string; initials: string }[] = [
   { name: "Bhavyaraj Singh", role: "CEO", initials: "BS" },
   { name: "Viraj Gupta", role: "Marketing", initials: "VG" },
   { name: "Avyaan Dhoka", role: "Technology", initials: "AD" },
   { name: "Prabhat Khatri", role: "Finance", initials: "PK" },
 ];
 
-const STEPS = [
-  {
-    title: "Tell StudyRaven.ai about you",
-    body: "Add your subjects, exam dates, and current grades. It takes about two minutes.",
-  },
-  {
-    title: "Get your study plan",
-    body: "A personalized roadmap with daily tasks, study guides, and the right past papers.",
-  },
-  {
-    title: "Never miss a deadline",
-    body: "Auto reminders by email. Connect Gmail and Classroom to sync every due date.",
-  },
-];
-
-const STATS = [
-  { display: "12k+", label: "Past papers and mark schemes indexed" },
-  { display: "5", label: "AI outputs from a single topic" },
-  { display: "<60s", label: "From prompt to graded mock" },
-  { display: "₹0", label: "To start — free forever" },
-];
-
-const NEWSLETTER_ITEMS = [
-  {
-    kicker: "COMPETITIONS",
-    title: "3 competitions closing this month for Grade 9 students",
-  },
-  {
-    kicker: "PORTFOLIO",
-    title: "What Stanford wants in a Grade 10 portfolio",
-  },
-  {
-    kicker: "FREE COURSE",
-    title: "The free MIT course that will set you apart",
-  },
-];
-
-// ---- Components ----
-
-function FeatureCard({
-  icon,
-  title,
-  desc,
-  pro,
-}: {
-  icon: React.ReactNode;
-  title: string;
-  desc: string;
-  pro?: boolean;
-}) {
-  return (
-    <div className="relative p-8 rounded-[18px] border border-grayline bg-paper transition-all duration-300 hover:-translate-y-1.5 hover:shadow-[0_20px_50px_rgba(10,10,10,0.08)] hover:border-ink">
-      <div className="flex items-start justify-between mb-6">
-        <div className="w-[46px] h-[46px] rounded-[12px] border border-grayline flex items-center justify-center text-ink">
-          {icon}
-        </div>
-        {pro && (
-          <span className="font-mono text-[10px] tracking-wider px-2 py-0.5 rounded-md bg-ink text-paper">
-            PRO
-          </span>
-        )}
-      </div>
-      <div className="font-semibold text-[20px] tracking-tight mb-2.5">
-        {title}
-      </div>
-      <p className="text-graytext text-[15px] leading-relaxed">{desc}</p>
-    </div>
-  );
-}
+// ---- Pieces ----
 
 function PriceCard({
   name,
@@ -526,89 +334,36 @@ function PriceCard({
   sub,
   features,
   cta,
-  href,
-  dark,
-  badge,
+  featured = false,
 }: {
   name: string;
   price: string;
   sub: string;
   features: string[];
   cta: string;
-  href: string;
-  dark: boolean;
-  badge?: string;
+  featured?: boolean;
 }) {
   return (
     <div
-      className={`relative p-9 rounded-[20px] border ${
-        dark ? "bg-ink text-paper border-ink" : "bg-paper border-grayline"
+      className={`lift relative h-full rounded-object p-8 md:p-10 ${
+        featured ? "bg-inverse text-on-inverse" : "bg-paper ring-1 ring-grayline"
       }`}
     >
-      {badge && (
-        <span className="absolute -top-3 right-6 font-mono text-[10px] tracking-wider px-2.5 py-1 rounded-md bg-paper text-ink border border-grayline shadow-sm">
-          {badge}
-        </span>
-      )}
-      <div className="font-semibold text-[19px] mb-1.5">{name}</div>
-      <div className="font-mono text-[40px] font-semibold tracking-tight mb-1">
-        {price}
-      </div>
-      <div
-        className={`text-[14px] mb-7 ${
-          dark ? "text-graymute" : "text-graymute"
-        }`}
-      >
-        {sub}
-      </div>
-      <div className="flex flex-col gap-3 mb-8">
+      <div className="text-lg font-semibold">{name}</div>
+      <div className="mt-3 font-display text-h2 font-semibold tabular-nums">{price}</div>
+      <div className={`mt-1 text-sm ${featured ? "text-on-inverse/70" : "text-graymute"}`}>{sub}</div>
+      <ul className="my-8 space-y-3">
         {features.map((f) => (
-          <div
-            key={f}
-            className={`flex gap-3 text-[14.5px] ${
-              dark ? "text-paper/80" : "text-graytext"
-            }`}
-          >
-            <Check className="w-4 h-4 mt-0.5 shrink-0" />
+          <li key={f} className={`flex gap-3 text-[15px] ${featured ? "text-on-inverse/85" : "text-graytext"}`}>
+            <Check className={`mt-0.5 h-4 w-4 shrink-0 ${featured ? "text-on-inverse" : "text-accent"}`} aria-hidden />
             {f}
-          </div>
+          </li>
         ))}
-      </div>
-      <Link
-        href={href}
-        className={`inline-flex w-full justify-center items-center gap-2 rounded-[12px] px-5 py-3 text-[15px] font-medium transition ${
-          dark
-            ? "bg-paper text-ink hover:-translate-y-px"
-            : "bg-ink text-paper hover:-translate-y-px"
-        }`}
-      >
-        {cta} <ArrowRight className="w-4 h-4" />
-      </Link>
+      </ul>
+      <Button href="/signup" variant={featured ? "primary" : "secondary"} className="w-full">
+        {cta}
+      </Button>
     </div>
   );
 }
 
-function FooterCol({
-  title,
-  items,
-}: {
-  title: string;
-  items: { label: string; href: string }[];
-}) {
-  return (
-    <div>
-      <div className="font-mono text-[11.5px] text-graymute tracking-wider mb-4">
-        {title.toUpperCase()}
-      </div>
-      <ul className="space-y-2.5 text-[14px]">
-        {items.map((it) => (
-          <li key={it.label}>
-            <a href={it.href} className="text-paper/80 hover:text-paper transition">
-              {it.label}
-            </a>
-          </li>
-        ))}
-      </ul>
-    </div>
-  );
-}

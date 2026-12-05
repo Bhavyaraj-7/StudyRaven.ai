@@ -1,0 +1,8 @@
+{
+  "style": {
+    "app/mocks/page.tsx::off-scale-spacing": 1,
+    "components/shared/PricingModal.tsx::hex-colour": 1,
+    "components/studio/SlideDeck.tsx::hex-colour": 18
+  },
+  "copy": {}
+}

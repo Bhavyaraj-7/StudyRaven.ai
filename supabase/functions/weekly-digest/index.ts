@@ -101,7 +101,7 @@ ${
 
       await sendResend(
         u.email,
-        `Your week at StudyRaven`,
+        `Your week at StudyRavenAI`,
         emailShell(`Your week, ${u.name?.split(" ")[0] || "there"}`, body, APP_URL),
       );
       sent++;

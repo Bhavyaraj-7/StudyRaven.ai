@@ -105,7 +105,7 @@ export default function ChatTab() {
         {messages.length === 0 && (
           <div className="rounded-2xl border border-grayline bg-graylite/40 p-8 text-center">
             <Sparkles className="w-5 h-5 mx-auto text-graymute" />
-            <div className="font-semibold mt-3">Ask StudyRaven anything about college</div>
+            <div className="font-semibold mt-3">Ask StudyRavenAI anything about college</div>
             <p className="text-sm text-graytext mt-1">
               It knows your profile, subjects, and readiness score — answers are
               tailored to you.
@@ -155,7 +155,7 @@ export default function ChatTab() {
       </div>
 
       {error && (
-        <div className="mt-3 text-sm text-red-600 border border-red-200 bg-red-50 rounded-lg p-3">
+        <div className="mt-3 text-sm text-danger border border-danger/30 bg-danger/5 rounded-lg p-3">
           {error}
         </div>
       )}

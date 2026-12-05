@@ -27,6 +27,7 @@ import ChatTab from "@/components/college/ChatTab";
 import ApplicationsTab from "@/components/college/ApplicationsTab";
 import EssayCoachTab from "@/components/college/EssayCoachTab";
 import ScholarshipsTab from "@/components/college/ScholarshipsTab";
+import Bar from "@/components/ui/Bar";
 
 interface CollegeData {
   readiness_score: number;
@@ -63,7 +64,7 @@ const TABS: { id: TabId; label: string; icon: typeof Gauge }[] = [
   { id: "essay", label: "Essay coach", icon: PenLine },
   { id: "scholarships", label: "Scholarships", icon: Award },
   { id: "gpa", label: "GPA calculator", icon: Calculator },
-  { id: "chat", label: "Ask StudyRaven", icon: MessageCircle },
+  { id: "chat", label: "Ask StudyRavenAI", icon: MessageCircle },
   { id: "applications", label: "Applications", icon: ClipboardList },
   { id: "opportunities", label: "Opportunities", icon: Telescope },
 ];
@@ -290,7 +291,7 @@ function ReadinessTab({
           <div key={i} className="rounded-xl border border-grayline p-4">
             <div className="flex items-center justify-between">
               <div className="font-semibold">{u.name}</div>
-              <span className="text-[10px] uppercase tracking-wide border border-grayline rounded px-1.5 py-0.5">
+              <span className="text-xs border border-grayline rounded px-1.5 py-0.5">
                 {u.fit}
               </span>
             </div>
@@ -421,12 +422,7 @@ function CollegeProfileForm({
       </p>
 
       {/* progress */}
-      <div className="mt-4 h-1 rounded-full bg-graylite overflow-hidden max-w-xs">
-        <div
-          className="h-full bg-ink rounded-full transition-all duration-300"
-          style={{ width: step === 1 ? "50%" : "100%" }}
-        />
-      </div>
+      <Bar value={step === 1 ? 0.5 : 1} className="mt-4 h-1 max-w-xs" />
 
       {step === 1 && (
         <div className="mt-8 space-y-5">

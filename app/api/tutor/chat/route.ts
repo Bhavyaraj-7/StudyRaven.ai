@@ -1,4 +1,6 @@
 import { NextResponse } from "next/server";
+import { consumeQuota, quotaResponse } from "@/lib/rate-limit";
+import { aiErrorResponse } from "@/lib/ai/errors";
 import { supabaseServer } from "@/lib/supabase-server";
 import { groqChat } from "@/lib/groq";
 import { isProUser } from "@/lib/subscription";
@@ -38,6 +40,8 @@ export async function POST(req: Request) {
       { status: 403 },
     );
   }
+  const quota = await consumeQuota(user.id, "tutor", true);
+  if (!quota.ok) return quotaResponse(quota);
 
   const {
     question,
@@ -79,6 +83,6 @@ export async function POST(req: Request) {
     });
     return NextResponse.json({ answer });
   } catch (e) {
-    return NextResponse.json({ error: (e as Error).message }, { status: 500 });
+    return aiErrorResponse(e);
   }
 }

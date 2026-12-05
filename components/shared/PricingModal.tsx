@@ -2,7 +2,7 @@
 
 import { X, Check, Loader2, PartyPopper } from "lucide-react";
 import { useState } from "react";
-import { motion } from "framer-motion";
+import { motion } from "motion/react";
 
 interface RazorpayResponse {
   razorpay_payment_id: string;
@@ -169,11 +169,9 @@ export default function PricingModal({
 
             <ul className="mt-6 space-y-2">
               {[
-                "Score predictor on mocks",
-                "College guidance + live opportunity search",
-                "Weekly college newsletter",
-                "AI-generated practice papers + mark schemes",
-                "Unlimited generations",
+                "Unlimited AI generations",
+                "AI tutor",
+                "College guide with live opportunity search",
               ].map((f) => (
                 <li key={f} className="flex items-center gap-2 text-sm">
                   <Check className="w-4 h-4" /> {f}
@@ -182,7 +180,7 @@ export default function PricingModal({
             </ul>
 
             {error && (
-              <div className="mt-4 text-sm text-red-600 border border-red-200 bg-red-50 rounded-lg p-3">
+              <div className="mt-4 text-sm text-danger border border-danger/30 bg-danger/5 rounded-lg p-3">
                 {error}
               </div>
             )}

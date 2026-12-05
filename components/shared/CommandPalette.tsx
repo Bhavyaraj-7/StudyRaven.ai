@@ -11,12 +11,19 @@ import {
   BarChart3,
   Compass,
   Settings,
+  Info,
+  Mail,
+  Target,
   Layers,
   Timer,
   BookOpen,
   CalendarDays,
   Search,
   CornerDownLeft,
+  FileCheck2,
+  Camera,
+  UserRound,
+  CalendarRange,
 } from "lucide-react";
 import { cn } from "@/lib/utils";
 
@@ -27,12 +34,20 @@ const ITEMS = [
   { href: "/papers", label: "Past papers", hint: "browse practice papers", icon: FileText },
   { href: "/marks", label: "Mark schemes", hint: "grading answers", icon: ScrollText },
   { href: "/mocks", label: "Mock tests", hint: "timed exam practice grade", icon: TimerReset },
+  { href: "/snap", label: "Snap and mark", hint: "photo handwritten answer mark camera", icon: Camera },
+  { href: "/fix", label: "Win back marks", hint: "mistakes retry review dropped marks spaced", icon: Target },
   { href: "/flashcards", label: "Flashcards", hint: "review cards spaced repetition", icon: Layers },
   { href: "/focus", label: "Focus", hint: "pomodoro study timer", icon: Timer },
+  { href: "/log", label: "Study log", hint: "heatmap streak minutes studied time", icon: CalendarRange },
+  { href: "/tracker", label: "Paper tracker", hint: "past papers logged coverage years series score", icon: FileCheck2 },
+  { href: "/welcome", label: "Welcome film", hint: "watch video intro", icon: Info },
   { href: "/stats", label: "Stats", hint: "progress scores analytics streak", icon: BarChart3 },
   { href: "/college", label: "College guide", hint: "pro readiness roadmap essay scholarships", icon: Compass },
   { href: "/schedule", label: "Schedule", hint: "study plan reminders email", icon: CalendarDays },
+  { href: "/profile", label: "Profile", hint: "me account milestones goal subjects", icon: UserRound },
   { href: "/settings", label: "Settings", hint: "profile subscription account", icon: Settings },
+  { href: "/about", label: "About StudyRavenAI", hint: "what every feature does help", icon: Info },
+  { href: "/contact", label: "Contact support", hint: "help email support bug billing refund data", icon: Mail },
 ];
 
 export default function CommandPalette() {
@@ -105,7 +120,7 @@ export default function CommandPalette() {
 
   return (
     <div
-      className="fixed inset-0 z-50 bg-ink/40 flex items-start justify-center pt-[15vh] px-4"
+      className="fade-in fixed inset-0 z-50 bg-ink/40 flex items-start justify-center pt-[15vh] px-4"
       onClick={close}
       role="presentation"
     >
@@ -113,7 +128,7 @@ export default function CommandPalette() {
         role="dialog"
         aria-modal="true"
         aria-label="Command palette"
-        className="w-full max-w-lg rounded-2xl border border-grayline bg-paper shadow-xl overflow-hidden"
+        className="rise-in w-full max-w-lg rounded-object border border-grayline bg-paper shadow-xl overflow-hidden"
         onClick={(e) => e.stopPropagation()}
       >
         <div className="flex items-center gap-3 px-4 border-b border-grayline">
@@ -151,7 +166,12 @@ export default function CommandPalette() {
             </li>
           )}
           {filtered.map(({ href, label, icon: Icon }, i) => (
-            <li key={href} role="presentation">
+            <li
+              key={href}
+              role="presentation"
+              className="rise-in"
+              style={{ "--delay": `${Math.min(i, 8) * 25}ms` } as React.CSSProperties}
+            >
               <button
                 id={`cp-item-${i}`}
                 data-index={i}
@@ -161,11 +181,11 @@ export default function CommandPalette() {
                 onClick={() => go(href)}
                 onMouseEnter={() => setActive(i)}
                 className={cn(
-                  "w-full flex items-center gap-3 rounded-lg px-3 py-2.5 text-sm text-left transition",
-                  i === active ? "bg-ink text-paper" : "text-graytext",
+                  "w-full flex items-center gap-3 rounded-lg px-3 py-2.5 text-sm text-left transition-colors duration-micro",
+                  i === active ? "bg-paper-2 text-ink" : "text-graytext",
                 )}
               >
-                <Icon className="w-4 h-4 shrink-0" />
+                <Icon className={cn("w-4 h-4 shrink-0", i === active && "text-accent")} />
                 <span className="flex-1">{label}</span>
                 {i === active && (
                   <CornerDownLeft className="w-3.5 h-3.5 opacity-60" />

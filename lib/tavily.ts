@@ -13,9 +13,10 @@ export async function tavilySearch(
 ): Promise<TavilyResult[]> {
   const res = await fetch(TAVILY_URL, {
     method: "POST",
-    headers: { "Content-Type": "application/json" },
+    // The key goes in the Authorization header (Tavily's documented method),
+    // not the JSON body, so it never lands in request-body logs.
+    headers: { "Content-Type": "application/json", Authorization: `Bearer ${process.env.TAVILY_API_KEY}` },
     body: JSON.stringify({
-      api_key: process.env.TAVILY_API_KEY,
       query,
       max_results: opts.maxResults ?? 8,
       search_depth: "advanced",

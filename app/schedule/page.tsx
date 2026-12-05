@@ -4,6 +4,7 @@ import { useState } from "react";
 import { Calendar, Mail, Sparkles, Loader2 } from "lucide-react";
 import AppLayout from "@/components/layout/AppLayout";
 import ReactMarkdown from "react-markdown";
+import CalendarExport from "@/components/schedule/CalendarExport";
 
 export default function SchedulePage() {
   const [schedule, setSchedule] = useState<string | null>(null);
@@ -87,6 +88,15 @@ export default function SchedulePage() {
         </button>
       </div>
       {msg && <div className="mt-4 text-sm text-graytext">{msg}</div>}
+      <section className="mt-8 rounded-object border border-grayline bg-paper p-5" aria-labelledby="cal-title">
+        <h2 id="cal-title" className="text-title font-semibold">
+          Exams and deadlines in your calendar
+        </h2>
+        <p className="mb-4 mt-1 text-sm text-graytext">
+          One file with every exam date and open deadline, for Google Calendar, Apple Calendar or Outlook.
+        </p>
+        <CalendarExport />
+      </section>
       {schedule && (
         <article className="prose max-w-none mt-8 rounded-xl border border-grayline p-6">
           <ReactMarkdown>{schedule}</ReactMarkdown>

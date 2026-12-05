@@ -12,9 +12,11 @@ export default function GoogleButton({ next = "/dashboard" }: { next?: string })
     setError(null);
     const sb = supabaseBrowser();
     const redirectTo = `${window.location.origin}/auth/callback?next=${encodeURIComponent(next)}`;
+    // Sign-in asks Google only for openid, email and profile (Supabase's
+    // default). Gmail/Classroom scopes are restricted and never asked here.
     const { error: err } = await sb.auth.signInWithOAuth({
       provider: "google",
-      options: { redirectTo },
+      options: { redirectTo, queryParams: { prompt: "select_account" } },
     });
     if (err) {
       setError(err.message);
@@ -34,7 +36,7 @@ export default function GoogleButton({ next = "/dashboard" }: { next?: string })
         {loading ? "Redirecting..." : "Continue with Google"}
       </button>
       {error && (
-        <div className="mt-2 text-xs text-red-600">{error}</div>
+        <div className="mt-2 text-xs text-danger">{error}</div>
       )}
     </div>
   );

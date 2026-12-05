@@ -5,6 +5,7 @@ import { Plus, Trash2, CalendarClock, CheckCircle2, Circle } from "lucide-react"
 import { supabaseBrowser } from "@/lib/supabase";
 import { cn } from "@/lib/utils";
 import type { ApplicationStatus, CollegeApplication } from "@/types";
+import Bar from "@/components/ui/Bar";
 
 const STATUS_LABELS: Record<ApplicationStatus, string> = {
   not_started: "Not started",
@@ -87,7 +88,7 @@ export default function ApplicationsTab({
   return (
     <div>
       {error && (
-        <div className="mb-4 text-sm text-red-600 border border-red-200 bg-red-50 rounded-lg p-3">
+        <div className="mb-4 text-sm text-danger border border-danger/30 bg-danger/5 rounded-lg p-3">
           {error}
         </div>
       )}
@@ -254,12 +255,7 @@ function ApplicationCard({
           );
         })}
       </div>
-      <div className="mt-2 h-1.5 bg-graylite rounded">
-        <div
-          className="h-full bg-ink rounded transition-all"
-          style={{ width: `${(doneCount / CHECKLIST.length) * 100}%` }}
-        />
-      </div>
+      <Bar value={doneCount / CHECKLIST.length} className="mt-2" />
 
       {/* Notes */}
       <textarea

@@ -1,18 +1,49 @@
-import type { Metadata } from "next";
+import type { Metadata, Viewport } from "next";
+import { Manrope, Newsreader } from "next/font/google";
 import { Suspense } from "react";
 import NavProgress from "@/components/layout/NavProgress";
+import GridOverlay from "@/components/dev/GridOverlay";
+import { SITE } from "@/lib/site";
+import { THEME_SCRIPT } from "@/lib/theme";
 import "./globals.css";
+import Track from "@/components/analytics/Track";
+import MotionPrefs from "@/components/motion/MotionPrefs";
+
+// Two font files on every page (budget: <= 3 preloaded, <= 120 KB on /).
+// Manrope (body and UI) is preloaded; Newsreader (headings, big numbers), a
+// bookish serif that suits exam papers, loads without preload. Founder
+// update, 4 Dec 2026.
+const sans = Manrope({ subsets: ["latin"], display: "swap", variable: "--font-sans" });
+const display = Newsreader({
+  subsets: ["latin"],
+  display: "swap",
+  variable: "--font-display",
+  // Not preloaded: headings paint at once in a fallback serif, then swap.
+  preload: false,
+});
+
+export const viewport: Viewport = {
+  themeColor: [
+    { media: "(prefers-color-scheme: light)", color: "#F4F7FC" },
+    { media: "(prefers-color-scheme: dark)", color: "#080C16" },
+  ],
+};
+
+const DESCRIPTION =
+  "Study plans and AI-marked mock tests for IGCSE and IB students in Grades 8–12, plus a college guide.";
 
 export const metadata: Metadata = {
-  title: "StudyRaven.ai — Built for students. Engineered for results.",
-  description:
-    "Your AI study partner for IGCSE and IB, Grades 8–12. Personalized plans, smart reminders, mock grading, and college guidance — all in one place.",
-  metadataBase: new URL("https://studyraven.ai"),
+  title: "StudyRavenAI: study plans and marked mocks for IGCSE and IB",
+  description: DESCRIPTION,
+  metadataBase: new URL(SITE.url),
   openGraph: {
-    title: "StudyRaven.ai",
-    description: "Built for students. Engineered for results.",
+    title: "StudyRavenAI",
+    description: DESCRIPTION,
     type: "website",
+    siteName: "StudyRavenAI",
+    locale: "en_IN",
   },
+  twitter: { card: "summary_large_image" },
 };
 
 export default function RootLayout({
@@ -21,12 +52,22 @@ export default function RootLayout({
   children: React.ReactNode;
 }) {
   return (
-    <html lang="en">
-      <body className="bg-paper text-ink antialiased">
+    <html
+      lang="en"
+      className={`${sans.variable} ${display.variable}`}
+      suppressHydrationWarning
+    >
+      <head>
+        {/* Sets .dark before first paint (no flash). */}
+        <script dangerouslySetInnerHTML={{ __html: THEME_SCRIPT }} />
+      </head>
+      <body className="bg-canvas text-ink font-sans antialiased">
+        <Track />
         <Suspense fallback={null}>
           <NavProgress />
         </Suspense>
-        {children}
+        <MotionPrefs>{children}</MotionPrefs>
+        <GridOverlay />
       </body>
     </html>
   );

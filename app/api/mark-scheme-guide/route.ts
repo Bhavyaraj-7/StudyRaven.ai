@@ -1,4 +1,6 @@
 import { NextResponse } from "next/server";
+import { consumeQuota, quotaResponse } from "@/lib/rate-limit";
+import { aiErrorResponse } from "@/lib/ai/errors";
 import { supabaseServer } from "@/lib/supabase-server";
 import { groqChat } from "@/lib/groq";
 
@@ -10,6 +12,8 @@ export async function POST(req: Request) {
     data: { user },
   } = await sb.auth.getUser();
   if (!user) return NextResponse.json({ error: "unauthorized" }, { status: 401 });
+  const quota = await consumeQuota(user.id, "planner");
+  if (!quota.ok) return quotaResponse(quota);
 
   const { subject, code } = await req.json();
   if (!subject) {
@@ -36,6 +40,6 @@ Be concrete and specific to ${subject}. Keep under 700 words.`;
     );
     return NextResponse.json({ markdown });
   } catch (e) {
-    return NextResponse.json({ error: (e as Error).message }, { status: 500 });
+    return aiErrorResponse(e);
   }
 }

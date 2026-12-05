@@ -15,8 +15,14 @@ import {
   Layers,
   Timer,
   BookOpen,
+  Target,
+  FileCheck2,
+  Camera,
+  UserRound,
+  CalendarRange,
 } from "lucide-react";
 import { cn } from "@/lib/utils";
+import LogoMark from "@/components/brand/LogoMark";
 
 const NAV = [
   { href: "/dashboard", label: "Home", icon: LayoutDashboard },
@@ -25,10 +31,15 @@ const NAV = [
   { href: "/papers", label: "AI tutor", icon: GraduationCap },
   { href: "/marks", label: "Mark schemes", icon: ScrollText },
   { href: "/mocks", label: "Mock tests", icon: TimerReset },
+  { href: "/snap", label: "Snap and mark", icon: Camera },
+  { href: "/fix", label: "Win back marks", icon: Target },
+  { href: "/tracker", label: "Paper tracker", icon: FileCheck2 },
   { href: "/flashcards", label: "Flashcards", icon: Layers },
   { href: "/focus", label: "Focus", icon: Timer },
+  { href: "/log", label: "Study log", icon: CalendarRange },
   { href: "/stats", label: "Stats", icon: BarChart3 },
   { href: "/college", label: "College guide", icon: Compass },
+  { href: "/profile", label: "Profile", icon: UserRound },
   { href: "/settings", label: "Settings", icon: Settings },
 ];
 
@@ -44,12 +55,12 @@ export default function Sidebar() {
   }, [path]);
 
   return (
-    <aside className="hidden md:flex flex-col w-[240px] shrink-0 border-r border-grayline bg-paper h-screen sticky top-0">
-      <Link
-        href="/dashboard"
-        className="px-6 py-6 font-mono font-bold text-xl tracking-tight"
-      >
-        StudyRaven<span className="text-graymute">.ai</span>
+    <aside className="hidden md:flex flex-col w-[240px] shrink-0 border-r border-grayline/70 bg-paper/60 backdrop-blur-xl h-screen sticky top-0">
+      <Link href="/dashboard" className="flex items-center gap-2 px-5 py-5 text-[19px] font-semibold tracking-tight">
+        <LogoMark size={32} />
+        <span>
+          StudyRaven<span className="text-graymute">AI</span>
+        </span>
       </Link>
       <nav className="flex-1 px-3">
         {NAV.map(({ href, label, icon: Icon }) => {
@@ -62,12 +73,12 @@ export default function Sidebar() {
               prefetch
               onClick={() => setPending(href)}
               className={cn(
-                "flex items-center gap-3 px-3 py-2.5 mb-1 rounded-lg text-sm transition",
+                "flex items-center gap-3 px-3 py-2.5 mb-1 rounded-input text-sm transition",
                 active
-                  ? "bg-ink text-paper"
+                  ? "bg-accent font-semibold text-on-accent shadow-card"
                   : isPending
-                    ? "bg-graylite text-ink"
-                    : "text-graytext hover:bg-graylite hover:text-ink",
+                    ? "bg-accent/15 text-ink"
+                    : "text-graytext hover:bg-accent/10 hover:text-ink",
               )}
             >
               <Icon
@@ -81,8 +92,8 @@ export default function Sidebar() {
           );
         })}
       </nav>
-      <div className="px-3 pb-6 text-xs text-graymute px-6">
-        v0.1 · made for students
+      <div className="px-6 pb-6 text-xs text-graymute">
+        Made for IGCSE and IB students
       </div>
     </aside>
   );

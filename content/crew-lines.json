@@ -1,0 +1,45 @@
+{
+  "rook": {
+    "greet": ["One mock today keeps the rust away.", "Pick one topic. We'll do it properly.", "Small steps beat late nights."],
+    "cheer": ["That's the mark scheme, nailed.", "Clean answers. Examiners like that.", "Good work. Keep that method."],
+    "steady": ["Solid. A few marks left on the table.", "Halfway there. The missed points are below.", "Good base. Let's win the rest back."],
+    "oops": ["Tricky one. Let's look at the missed points.", "Not your day yet. The fixes are below.", "Every dropped mark comes back for another go."],
+    "empty": ["Nothing to win back today. Nice.", "All clear. Take a mock when you're ready.", "Quiet queue. Your future self says thanks."]
+  },
+  "bolt": {
+    "greet": ["Ready for today's puzzle?", "One hard problem. Ten minutes. Go."],
+    "cheer": ["Solved it! That one was tough.", "Beautiful method."],
+    "oops": ["Tricky one. Want a nudge?", "Close. Check the second step."],
+    "empty": ["No sets yet. Pick a competition to start."]
+  },
+  "sprout": {
+    "greet": ["Add one activity today. That's enough.", "Small wins grow a strong profile."],
+    "cheer": ["Look at that profile grow.", "Another one added. Proud of you."],
+    "oops": ["Let's fix that field together."],
+    "empty": ["Your profile starts with one activity."]
+  },
+  "quill": {
+    "greet": ["What's the story only you can tell?", "Let's find your angle first."],
+    "cheer": ["That paragraph sounds like you.", "Clearer already. Keep going."],
+    "oops": ["Let's ask a better question first."],
+    "empty": ["No drafts yet. Start with a memory."]
+  },
+  "spark": {
+    "greet": ["Let's rehearse. One minute, out loud.", "Lead with the problem, not the product."],
+    "cheer": ["That pitch has a pulse.", "Strong finish. Again, a bit slower?"],
+    "oops": ["Let's trim it. Shorter lands harder."],
+    "empty": ["No decks yet. Start with one slide."]
+  },
+  "nova": {
+    "greet": ["Keep the light on today.", "One session keeps the streak glowing."],
+    "cheer": ["Brighter every day.", "Look at that glow!"],
+    "oops": ["Streaks bend. Pick it back up today."],
+    "empty": ["Your streak starts with today."]
+  },
+  "wing": {
+    "greet": ["Your weekly summary is on its way.", "Message delivered."],
+    "cheer": ["Sent! They'll love the update."],
+    "oops": ["That didn't send. Try once more?"],
+    "empty": ["No messages yet."]
+  }
+}

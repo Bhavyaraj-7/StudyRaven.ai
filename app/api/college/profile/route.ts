@@ -1,5 +1,8 @@
 import { NextResponse } from "next/server";
+import { consumeQuota, quotaResponse } from "@/lib/rate-limit";
+import { aiErrorResponse } from "@/lib/ai/errors";
 import { supabaseServer } from "@/lib/supabase-server";
+import { isProUser } from "@/lib/subscription";
 import { groqJson } from "@/lib/groq";
 import { tavilySearch, type TavilyResult } from "@/lib/tavily";
 import type { ActionPlanItem, UniversityMatch } from "@/types";
@@ -101,6 +104,14 @@ export async function POST(req: Request) {
   const sb = supabaseServer();
   const { data: { user } } = await sb.auth.getUser();
   if (!user) return NextResponse.json({ error: "unauthorized" }, { status: 401 });
+  if (!(await isProUser(user.id))) {
+    return NextResponse.json(
+      { error: "The college guide is a Pro feature.", pro_required: true },
+      { status: 403 },
+    );
+  }
+  const quota = await consumeQuota(user.id, "college", true);
+  if (!quota.ok) return quotaResponse(quota);
 
   const body = await req.json();
   const {
@@ -244,6 +255,6 @@ Generate ONLY ${label} of the 6-month plan now (still following every rule, exac
 
     return NextResponse.json({ ...readiness, action_plan });
   } catch (e) {
-    return NextResponse.json({ error: (e as Error).message }, { status: 500 });
+    return aiErrorResponse(e);
   }
 }

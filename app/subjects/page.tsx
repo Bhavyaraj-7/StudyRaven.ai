@@ -173,7 +173,7 @@ export default function SubjectsPage() {
         <div className="text-graymute">Loading...</div>
       ) : (
         <div className="max-w-3xl">
-          <div className="hidden md:grid grid-cols-12 gap-2 mb-2 text-xs text-graymute uppercase tracking-wide px-1">
+          <div className="hidden md:grid grid-cols-12 gap-2 mb-2 text-xs text-graymute px-1">
             <div className="col-span-5">Subject</div>
             <div className="col-span-2">Code</div>
             <div className="col-span-4">Exam date</div>
@@ -191,6 +191,7 @@ export default function SubjectsPage() {
                 className="grid grid-cols-12 gap-2 items-center rounded-lg border border-grayline bg-paper p-2"
               >
                 <select
+                  aria-label={`Subject ${i + 1}`}
                   value={s.name}
                   onChange={(e) =>
                     updateSubject(i, {
@@ -208,6 +209,7 @@ export default function SubjectsPage() {
                   ))}
                 </select>
                 <input
+                  aria-label={`Syllabus code for ${s.name || `subject ${i + 1}`}`}
                   placeholder="0580"
                   value={s.code ?? ""}
                   onChange={(e) => updateSubject(i, { code: e.target.value })}
@@ -215,6 +217,7 @@ export default function SubjectsPage() {
                 />
                 <input
                   type="date"
+                  aria-label={`Exam date for ${s.name || `subject ${i + 1}`}`}
                   value={s.exam_date ?? ""}
                   onChange={(e) => updateSubject(i, { exam_date: e.target.value })}
                   className="col-span-4 rounded-md px-3 py-2 outline-none focus:bg-graylite text-sm"
@@ -222,7 +225,7 @@ export default function SubjectsPage() {
                 <button
                   onClick={() => removeSubject(i)}
                   className="col-span-1 text-graymute hover:text-ink"
-                  aria-label="Remove subject"
+                  aria-label={`Remove ${s.name || `subject ${i + 1}`}`}
                 >
                   <X className="w-4 h-4 mx-auto" />
                 </button>

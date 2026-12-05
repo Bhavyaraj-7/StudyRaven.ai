@@ -1,4 +1,6 @@
 import { NextResponse } from "next/server";
+import { consumeQuota, quotaResponse } from "@/lib/rate-limit";
+import { aiErrorResponse } from "@/lib/ai/errors";
 import { supabaseServer } from "@/lib/supabase-server";
 import { groqChat } from "@/lib/groq";
 import { sendEmail } from "@/lib/resend";
@@ -11,6 +13,8 @@ export async function POST(req: Request) {
   const sb = supabaseServer();
   const { data: { user } } = await sb.auth.getUser();
   if (!user) return NextResponse.json({ error: "unauthorized" }, { status: 401 });
+  const quota = await consumeQuota(user.id, "planner");
+  if (!quota.ok) return quotaResponse(quota);
 
   const { kind, content } = await req.json();
 
@@ -56,13 +60,13 @@ Subjects: ${(subjects ?? []).map((s) => `${s.name}${s.exam_date ? ` exam ${s.exa
     try {
       await sendEmail({
         to: user.email,
-        subject: "Your StudyRaven study schedule",
+        subject: "Your StudyRavenAI study schedule",
         title: "Your study schedule",
         body: `<pre style="white-space:pre-wrap;font-family:inherit">${(content || "").replace(/</g, "&lt;")}</pre>`,
       });
       return NextResponse.json({ sent: true });
     } catch (e) {
-      return NextResponse.json({ error: (e as Error).message }, { status: 500 });
+      return aiErrorResponse(e);
     }
   }
 
