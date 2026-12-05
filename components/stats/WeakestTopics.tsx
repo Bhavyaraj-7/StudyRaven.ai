@@ -3,6 +3,7 @@
 import { useEffect, useState } from "react";
 import { Loader2, TrendingDown } from "lucide-react";
 import ExplainerVideos from "@/components/shared/ExplainerVideos";
+import AskRook from "@/components/sidekick/AskRook";
 
 export default function WeakestTopics() {
   const [items, setItems] = useState<{ topic: string; reason: string; fix: string }[]>([]);
@@ -37,7 +38,10 @@ export default function WeakestTopics() {
               <div className="font-medium">{t.topic}</div>
               <div className="text-sm text-graytext">{t.reason}</div>
               <div className="text-sm text-ink mt-1">{t.fix}</div>
-              {videos && <ExplainerVideos topic={t.topic} className="mt-2" />}
+              <div className="mt-2 flex flex-wrap items-center gap-x-5 gap-y-2">
+                <AskRook message={`Help me with ${t.topic}: explain the key ideas simply, then quiz me.`} label="Ask Rook to help" />
+                {videos && <ExplainerVideos topic={t.topic} />}
+              </div>
             </li>
           ))}
         </ul>

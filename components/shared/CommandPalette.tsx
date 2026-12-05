@@ -24,10 +24,12 @@ import {
   Camera,
   UserRound,
   CalendarRange,
+  MessageCircle,
 } from "lucide-react";
 import { cn } from "@/lib/utils";
 
 const ITEMS = [
+  { href: "#rook", label: "Ask Rook", hint: "ai sidekick chat help assistant question plan explain", icon: MessageCircle },
   { href: "/dashboard", label: "Home", hint: "dashboard overview", icon: LayoutDashboard },
   { href: "/subjects", label: "Subjects", hint: "manage subjects exams", icon: BookOpen },
   { href: "/studio", label: "Studio", hint: "generate summary flashcards slides mind map", icon: Wand2 },
@@ -100,6 +102,10 @@ export default function CommandPalette() {
 
   function go(href: string) {
     close();
+    if (href === "#rook") {
+      window.dispatchEvent(new CustomEvent("sr:rook"));
+      return;
+    }
     router.push(href);
   }
 

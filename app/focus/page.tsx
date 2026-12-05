@@ -56,7 +56,9 @@ export default function FocusPage() {
   useEffect(() => {
     loadToday();
     try {
-      setSubject(window.localStorage.getItem("sr-focus-subject") ?? "");
+      // ?subject= comes from Rook ("Start a Physics focus session").
+      const fromLink = new URLSearchParams(window.location.search).get("subject");
+      setSubject(fromLink?.slice(0, 60) || (window.localStorage.getItem("sr-focus-subject") ?? ""));
     } catch {
       // storage blocked
     }

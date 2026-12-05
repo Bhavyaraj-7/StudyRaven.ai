@@ -2,7 +2,7 @@
 
 # Privacy policy
 
-Draft · last updated 23 November 2026
+Draft · last updated 5 December 2026
 
 StudyRavenAI ({{SITE_URL}}) is run by {{OPERATOR}}, {{OPERATOR_CITY}}, India ("we"). This page explains what we collect, why, who helps us process it, and what you can ask us to do with it. Questions: {{CONTACT_EMAIL}}.
 
@@ -26,6 +26,7 @@ Most StudyRavenAI users are under 18. Under India's Digital Personal Data Protec
 | What you create: tasks, notes, flashcards, study kits, PDFs you upload, mock answers and results, mistakes, drills, topic ratings | To show your work back to you and track progress |
 | College guide (Pro): target countries and universities, interests, activities, application tracker, chat messages | To build your college plan and keep your chat history |
 | Essay drafts and AI tutor messages | Sent to the AI to give feedback or an answer; not saved by us afterwards |
+| Messages to Rook, the study sidekick, with a short summary of your study data (subjects, exam dates, open tasks, mock scores, weakest topics, study minutes; never your name, email or school) | Sent to the AI to answer you. The chat stays in your browser tab and is not saved by us; only what you tap to save (a task, flashcards or study time) is stored |
 | Gmail / Classroom (optional beta, only if you connect them): email subject lines, coursework titles and due dates, and a Google access token | To import deadlines. You can disconnect at any time |
 | Pro payments: Razorpay subscription ID, plan, billing cycle, renewal date | To run your subscription. Razorpay handles card and UPI details; we never see them |
 | Usage: daily AI generation count, when a mock was started, email preferences | To apply free-plan limits and send the reminders you asked for |

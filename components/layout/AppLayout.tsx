@@ -2,6 +2,7 @@ import Sidebar from "./Sidebar";
 import Header from "./Header";
 import BottomNav from "./BottomNav";
 import CommandPalette from "@/components/shared/CommandPalette";
+import Sidekick from "@/components/sidekick/Sidekick";
 import WelcomeGate from "@/components/welcome/WelcomeGate";
 
 export default function AppLayout({
@@ -24,6 +25,7 @@ export default function AppLayout({
       </div>
       <BottomNav />
       <CommandPalette />
+      <Sidekick />
       <WelcomeGate />
     </div>
   );

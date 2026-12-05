@@ -440,6 +440,25 @@
   .crew-off [data-crew-says] {
     display: none !important;
   }
+  /* Rook's button keeps a plain icon when the crew is hidden. */
+  .sidekick-fallback {
+    display: none;
+  }
+  .crew-off .sidekick-fallback {
+    display: block;
+  }
+  /* Rook's replies sit in a narrow panel: tighter prose. */
+  .rook-md > :first-child {
+    margin-top: 0;
+  }
+  .rook-md > :last-child {
+    margin-bottom: 0;
+  }
+  .rook-md p,
+  .rook-md ul,
+  .rook-md ol {
+    @apply my-2;
+  }
 
   /* Admin charts: lines draw in, bars and columns grow from their baseline, once. */
   @keyframes draw-unit {

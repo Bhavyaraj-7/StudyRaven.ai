@@ -14,6 +14,7 @@ import Reveal from "@/components/ui/Reveal";
 import { supabaseBrowser } from "@/lib/supabase";
 import { extractPdfText } from "@/lib/pdf";
 import CrewSays from "@/components/crew/CrewSays";
+import AskRook from "@/components/sidekick/AskRook";
 import { crewLine } from "@/lib/crew";
 
 type Phase = "setup" | "running" | "results";
@@ -67,6 +68,9 @@ export default function MocksPage() {
   useEffect(() => {
     const params = new URLSearchParams(window.location.search);
     const urlSubject = params.get("subject");
+    // ?topic= comes from Rook ("Set up a mock on Electricity").
+    const urlTopic = params.get("topic");
+    if (urlTopic) setTopic(urlTopic.slice(0, 80));
 
     supabaseBrowser()
       .from("subjects")
@@ -419,6 +423,13 @@ export default function MocksPage() {
                             {t.correct}/{t.total}
                           </span>
                         </div>
+                        {pct < 70 && (
+                          <AskRook
+                            className="mt-3"
+                            message={`I got ${t.correct}/${t.total} on ${t.topic} in my ${subjectName} mock. What am I missing? Explain it simply, then quiz me.`}
+                            label={`Ask Rook about ${t.topic}`}
+                          />
+                        )}
                       </div>
                     </Reveal>
                   );
