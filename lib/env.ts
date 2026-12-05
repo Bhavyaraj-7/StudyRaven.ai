@@ -19,8 +19,10 @@ export type ServerEnvName =
   | "RAZORPAY_WEBHOOK_SECRET"
   | "GOOGLE_CLIENT_ID"
   | "GOOGLE_CLIENT_SECRET"
-  // Reserved for the Mesh API. Not used by any code yet: wiring it in
-  // needs the founder's yes (new processor of student data, §0 rule 5).
+  // Optional: raises Jina Reader's rate limit for Studio "from a link".
+  | "JINA_API_KEY"
+  // The Mesh API: when MESH_API_KEY is set every text AI feature uses it
+  // (lib/ai/provider.ts). Approved by the founder.
   | "MESH_API_KEY"
   | "MESH_BASE_URL"
   | "MESH_MODEL"

@@ -8,6 +8,7 @@ import AppLayout from "@/components/layout/AppLayout";
 import Button from "@/components/ui/Button";
 import { supabaseBrowser } from "@/lib/supabase";
 import { reduceMotion } from "@/lib/motion";
+import SpeakButton from "@/components/ui/SpeakButton";
 import Bar from "@/components/ui/Bar";
 
 interface Card {
@@ -95,6 +96,9 @@ export default function FlashcardsPage() {
       } else if (flipped && (e.key === "2" || e.key === "ArrowRight")) {
         e.preventDefault();
         grade(true);
+      } else if (e.key === "r" || e.key === "R") {
+        e.preventDefault();
+        document.getElementById("speak-card")?.click();
       }
     }
     window.addEventListener("keydown", onKey);
@@ -186,13 +190,15 @@ export default function FlashcardsPage() {
           </button>
 
           {!flipped ? (
-            <div className="mt-6">
+            <div className="mt-6 flex flex-wrap items-center justify-center gap-3">
+              <SpeakButton id="speak-card" text={card.front} label="Read question" />
               <Button variant="secondary" onClick={() => setFlipped(true)}>
                 Show answer
               </Button>
             </div>
           ) : (
-            <div className="mt-6 flex items-center gap-3">
+            <div className="mt-6 flex flex-wrap items-center justify-center gap-3">
+              <SpeakButton id="speak-card" text={card.back} label="Read answer" />
               <Button variant="secondary" onClick={() => grade(false)}>
                 <RotateCcw className="h-4 w-4" aria-hidden /> Again
               </Button>
@@ -202,7 +208,7 @@ export default function FlashcardsPage() {
             </div>
           )}
           <p className="mt-5 hidden items-center gap-2 text-xs text-graymute md:flex">
-            <Keyboard className="h-3.5 w-3.5" aria-hidden /> Space to flip · 1 or ← Again · 2 or → Knew it
+            <Keyboard className="h-3.5 w-3.5" aria-hidden /> Space to flip · 1 or ← Again · 2 or → Knew it · R reads aloud
           </p>
         </div>
       )}

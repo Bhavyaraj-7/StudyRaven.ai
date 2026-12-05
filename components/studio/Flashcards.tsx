@@ -1,6 +1,7 @@
 "use client";
 
 import { useState } from "react";
+import SpeakButton from "@/components/ui/SpeakButton";
 import { motion, AnimatePresence } from "motion/react";
 import { ChevronLeft, ChevronRight } from "lucide-react";
 
@@ -53,6 +54,7 @@ export default function Flashcards({
         >
           Tap to flip
         </button>
+        <SpeakButton text={flipped ? card.back : card.front} label={flipped ? "Read answer" : "Read question"} />
         <button
           onClick={() => {
             setFlipped(false);

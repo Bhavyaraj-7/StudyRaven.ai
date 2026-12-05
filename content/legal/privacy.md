@@ -42,6 +42,7 @@ Most StudyRavenAI users are under 18. Under India's Digital Personal Data Protec
 | Vercel | Hosts the website and runs our server code | United States |
 | OpenRouter and the AI model providers it routes to (for example Groq) | Generate study material, marking and feedback from the text each request needs: your topic, uploaded text, answers or essay draft, and sometimes your first name to personalise an email | United States and other countries |
 | Tavily | Web search for the college guide, using queries built from your interests and target country | United States |
+| Jina AI (Jina Reader, owned by Elastic) | Reads a public web page you choose in Studio. Only the link is sent, never your name or account | Germany |
 | Resend | Sends our emails | United States |
 | Razorpay | Processes payments | India |
 | Google | Sign-in with Google, and Gmail/Classroom only if you connect them | United States |

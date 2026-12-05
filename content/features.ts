@@ -74,7 +74,7 @@ export const FEATURE_GROUPS: FeatureGroup[] = [
         name: "Studio",
         href: "/studio",
         brief:
-          "Give a topic or upload your notes and get a study guide, summary, slides, flashcards, a mind map and a quiz from the same material.",
+          "Give a topic, upload your notes or paste a link to a web page, and get a study guide, summary, slides, flashcards, a mind map and a quiz from the same material. Summaries and flashcards can be read aloud.",
         access: "Free, 5 AI uses a day",
       },
       {

@@ -291,7 +291,7 @@ const FEATURES: { icon: LucideIcon; title: string; desc: string; pro?: boolean }
   {
     icon: Layers,
     title: "StudyRavenAI Studio",
-    desc: "Turn any topic or PDF into a summary, study guide, slide deck, flashcards, mind map or quiz.",
+    desc: "Turn any topic, PDF or web page into a summary, study guide, slide deck, flashcards, mind map or quiz.",
   },
   {
     icon: CalendarClock,

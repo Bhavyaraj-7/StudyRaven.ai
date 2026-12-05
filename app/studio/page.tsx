@@ -21,6 +21,8 @@ import MindMap from "@/components/studio/MindMap";
 import SlideDeck from "@/components/studio/SlideDeck";
 import Quiz from "@/components/studio/Quiz";
 import { extractPdfText } from "@/lib/pdf";
+import { speakable } from "@/lib/speech";
+import SpeakButton from "@/components/ui/SpeakButton";
 import { cn } from "@/lib/utils";
 
 type Kind =
@@ -87,6 +89,8 @@ export default function StudioPage() {
   const [topic, setTopic] = useState("");
   const [source, setSource] = useState("");
   const [fileName, setFileName] = useState<string | null>(null);
+  const [link, setLink] = useState("");
+  const [linkBusy, setLinkBusy] = useState(false);
   const [loading, setLoading] = useState<Kind | null>(null);
   const [output, setOutput] = useState<OutputState | null>(null);
   const [error, setError] = useState<string | null>(null);
@@ -114,6 +118,34 @@ export default function StudioPage() {
   useEffect(() => {
     setDone(loadProgress(topic));
   }, [topic]);
+
+  async function readLink(e: React.FormEvent) {
+    e.preventDefault();
+    if (!link.trim() || linkBusy) return;
+    setLinkBusy(true);
+    setError(null);
+    try {
+      const res = await fetch("/api/studio/link", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ url: link }),
+      });
+      const data = (await res.json().catch(() => ({}))) as { title?: string; text?: string; url?: string; error?: string };
+      if (!res.ok || !data.text) {
+        setError(data.error ?? "We couldn't read that page. Try another link.");
+        return;
+      }
+      setSource(data.text);
+      const name = data.title || new URL(data.url ?? link).hostname;
+      setFileName(`${name} (web page)`);
+      if (!topic.trim() && data.title) setTopic(data.title.slice(0, 120));
+      setLink("");
+    } catch {
+      setError("We couldn't reach the page reader. Check your connection and try again.");
+    } finally {
+      setLinkBusy(false);
+    }
+  }
 
   async function onFile(e: React.ChangeEvent<HTMLInputElement>) {
     const f = e.target.files?.[0];
@@ -232,7 +264,7 @@ export default function StudioPage() {
         <div>
           <h1 className="text-2xl font-semibold">Build your study kit</h1>
           <p className="text-graytext mt-1 max-w-xl">
-            Give a topic or upload your notes, then generate every way to learn
+            Give a topic, upload your notes or paste a link, then generate every way to learn
             it — guide, slides, flashcards, mind map, and a quiz to test yourself.
           </p>
         </div>
@@ -276,6 +308,26 @@ export default function StudioPage() {
             <input type="file" onChange={onFile} className="hidden" accept=".pdf,.txt,.md" />
           </label>
         </label>
+        <form onSubmit={readLink} className="flex flex-col gap-2 sm:flex-row">
+          <label className="min-w-0 flex-1">
+            <span className="sr-only">Or learn from a web page: paste its link</span>
+            <input
+              value={link}
+              onChange={(e) => setLink(e.target.value)}
+              inputMode="url"
+              autoComplete="off"
+              placeholder="Or paste a link to a web page"
+              className="w-full rounded-input border border-grayline bg-paper px-4 py-3 outline-none focus:border-accent"
+            />
+          </label>
+          <button
+            type="submit"
+            disabled={!link.trim() || linkBusy}
+            className="press inline-flex h-12 shrink-0 items-center justify-center gap-2 rounded-pill border border-control-line px-6 text-sm font-semibold hover:bg-paper-2 disabled:opacity-60"
+          >
+            {linkBusy ? "Reading the page..." : "Use this page"}
+          </button>
+        </form>
         {usage && (
           <div className="text-xs text-graymute">
             Free plan: {Math.max(0, usage.limit - usage.used)}/{usage.limit} generations left today
@@ -349,7 +401,10 @@ export default function StudioPage() {
             <h2 className="text-xl font-semibold capitalize">
               {output.kind.replace("_", " ")}
             </h2>
-            <div className="flex items-center gap-2">
+            <div className="flex flex-wrap items-center gap-2">
+              {(output.kind === "summary" || output.kind === "study_guide") && (
+                <SpeakButton text={speakable(output.data.markdown ?? "")} label="Listen" />
+              )}
               {output.kind === "flashcards" && (
                 <button
                   onClick={saveDeck}
