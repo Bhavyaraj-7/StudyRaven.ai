@@ -136,7 +136,16 @@ export function timeSplit(sessions: { minutes: number; kind: "focus" | "manual";
 }
 
 /** One honest next step: the weakest open gap, else a first or next mock. */
-export function nextGoal(g: Gap[], hasMocks: boolean): { title: string; detail: string; href: string; cta: string } {
+export interface NextGoal {
+  title: string;
+  detail: string;
+  href: string;
+  cta: string;
+  /** The gap this goal is about, when there is one. */
+  topic?: { name: string; subject: string };
+}
+
+export function nextGoal(g: Gap[], hasMocks: boolean): NextGoal {
   const target = g.find((x) => x.status === "slipped" || x.status === "open");
   if (target) {
     return {
@@ -144,6 +153,7 @@ export function nextGoal(g: Gap[], hasMocks: boolean): { title: string; detail: 
       detail: `${target.subject}: ${Math.round(target.latest * 100)}% on your latest mock. A short mock on this topic shows if it's sticking.`,
       href: "/mocks",
       cta: "Start a mock",
+      topic: { name: target.topic, subject: target.subject },
     };
   }
   if (!hasMocks) return { title: "Take your first mock", detail: "One hour, marked against the mark scheme. Your progress starts from here.", href: "/mocks", cta: "Start a mock" };

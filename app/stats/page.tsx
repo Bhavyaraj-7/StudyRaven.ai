@@ -8,6 +8,7 @@ import ErrorJournal from "@/components/stats/ErrorJournal";
 import ShareProgress from "@/components/stats/ShareProgress";
 import { activityByDay, currentStreak, istDay } from "@/lib/study-log";
 import ProgressStory, { type Kpi } from "@/components/progress/ProgressStory";
+import { youtubeEnabled } from "@/lib/youtube";
 import { beforeAfter, delta, gaps, nextGoal, timeSplit, timeline, type MockRow } from "@/lib/progress";
 import type { PastPaper } from "@/lib/papers";
 
@@ -106,6 +107,7 @@ export default async function StatsPage() {
         time={{ focus: split.focus, manual: split.manual, mocks: mockRows.filter((m) => m.taken_at >= `${monthStart}T00:00:00`).length }}
         events={timeline({ mocks: mockRows, wonBack: wonRows, papers: paperRows }, nameOf)}
         goal={nextGoal(topicGaps, mockRows.length > 0)}
+        videos={youtubeEnabled()}
       />
 
       <ShareProgress />

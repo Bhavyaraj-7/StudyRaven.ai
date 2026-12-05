@@ -45,7 +45,7 @@ Most StudyRavenAI users are under 18. Under India's Digital Personal Data Protec
 | Jina AI (Jina Reader, owned by Elastic) | Reads a public web page you choose in Studio. Only the link is sent, never your name or account | Germany |
 | Resend | Sends our emails | United States |
 | Razorpay | Processes payments | India |
-| Google | Sign-in with Google, and Gmail/Classroom only if you connect them | United States |
+| Google | Sign-in with Google, and Gmail/Classroom only if you connect them. YouTube search for explainer videos, sending only the topic name | United States |
 
 ## Emails
 

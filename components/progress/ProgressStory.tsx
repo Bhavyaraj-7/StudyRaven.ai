@@ -4,7 +4,8 @@ import { useEffect, useRef, useState } from "react";
 import Link from "next/link";
 import { animate, motion, useInView, useReducedMotion } from "motion/react";
 import { ArrowDownRight, ArrowUpRight, CheckCircle2, Clock, FileCheck2, History, Target, TimerReset, Trophy } from "lucide-react";
-import type { Event, Gap, GapStatus } from "@/lib/progress";
+import type { Event, Gap, GapStatus, NextGoal } from "@/lib/progress";
+import ExplainerVideos from "@/components/shared/ExplainerVideos";
 import { hoursAndMinutes } from "@/lib/study-log";
 import { cn } from "@/lib/utils";
 
@@ -93,6 +94,7 @@ export default function ProgressStory({
   time,
   events,
   goal,
+  videos = false,
 }: {
   kpis: Kpi[];
   ba: { first: { pct: number; date: string }; latest: { pct: number; date: string }; change: number } | null;
@@ -100,7 +102,9 @@ export default function ProgressStory({
   gaps: Gap[];
   time: { focus: number; manual: number; mocks: number };
   events: Event[];
-  goal: { title: string; detail: string; href: string; cta: string };
+  goal: NextGoal;
+  /** YouTube explainers are switched on (YOUTUBE_API_KEY is set). */
+  videos?: boolean;
 }) {
   const timeMax = Math.max(1, time.focus, time.manual);
   return (
@@ -199,6 +203,9 @@ export default function ProgressStory({
                 {goal.cta}
               </Link>
             </motion.div>
+            {videos && goal.topic && (
+              <ExplainerVideos topic={goal.topic.name} subject={goal.topic.subject} tone="inverse" className="mt-4 block" />
+            )}
           </motion.div>
 
           {/* Time this month */}

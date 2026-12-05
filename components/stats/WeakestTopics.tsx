@@ -2,15 +2,20 @@
 
 import { useEffect, useState } from "react";
 import { Loader2, TrendingDown } from "lucide-react";
+import ExplainerVideos from "@/components/shared/ExplainerVideos";
 
 export default function WeakestTopics() {
   const [items, setItems] = useState<{ topic: string; reason: string; fix: string }[]>([]);
   const [loading, setLoading] = useState(true);
+  const [videos, setVideos] = useState(false);
 
   useEffect(() => {
     fetch("/api/stats/weakest")
       .then((r) => (r.ok ? r.json() : null))
-      .then((d) => setItems(d?.weakest ?? []))
+      .then((d) => {
+        setItems(d?.weakest ?? []);
+        setVideos(Boolean(d?.videos));
+      })
       .catch(() => setItems([]))
       .finally(() => setLoading(false));
   }, []);
@@ -31,7 +36,8 @@ export default function WeakestTopics() {
             <li key={i}>
               <div className="font-medium">{t.topic}</div>
               <div className="text-sm text-graytext">{t.reason}</div>
-              <div className="text-sm text-ink mt-1">→ {t.fix}</div>
+              <div className="text-sm text-ink mt-1">{t.fix}</div>
+              {videos && <ExplainerVideos topic={t.topic} className="mt-2" />}
             </li>
           ))}
         </ul>

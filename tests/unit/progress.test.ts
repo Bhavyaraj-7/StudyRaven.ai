@@ -49,6 +49,8 @@ describe("progress", () => {
   });
   it("the next goal is the weakest open gap", () => {
     expect(nextGoal(gaps(mocks, name), true).title).toBe("Close the gap in Energy");
+    expect(nextGoal(gaps(mocks, name), true).topic?.name).toBe("Energy");
+    expect(nextGoal([], false).topic).toBeUndefined();
     expect(nextGoal([], false).title).toBe("Take your first mock");
   });
 });

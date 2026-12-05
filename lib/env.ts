@@ -19,6 +19,9 @@ export type ServerEnvName =
   | "RAZORPAY_WEBHOOK_SECRET"
   | "GOOGLE_CLIENT_ID"
   | "GOOGLE_CLIENT_SECRET"
+  // Optional: YouTube Data API v3 key for "Watch a short explainer" (lib/youtube.ts).
+  | "YOUTUBE_API_KEY"
+  | "YOUTUBE_BASE_URL"
   // Optional: raises Jina Reader's rate limit for Studio "from a link".
   | "JINA_API_KEY"
   // The Mesh API: when MESH_API_KEY is set every text AI feature uses it

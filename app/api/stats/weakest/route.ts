@@ -1,4 +1,5 @@
 import { NextResponse } from "next/server";
+import { youtubeEnabled } from "@/lib/youtube";
 import { consumeQuota, quotaResponse } from "@/lib/rate-limit";
 import { aiErrorResponse } from "@/lib/ai/errors";
 import { supabaseServer } from "@/lib/supabase-server";
@@ -25,7 +26,7 @@ export async function GET() {
     .limit(20);
 
   if (!mocks || mocks.length === 0) {
-    return NextResponse.json({ weakest: [] });
+    return NextResponse.json({ weakest: [], videos: youtubeEnabled() });
   }
 
   try {
@@ -33,7 +34,7 @@ export async function GET() {
       temperature: 0.3,
       maxTokens: 800,
     });
-    return NextResponse.json(json);
+    return NextResponse.json({ ...(json as object), videos: youtubeEnabled() });
   } catch (e) {
     return aiErrorResponse(e);
   }

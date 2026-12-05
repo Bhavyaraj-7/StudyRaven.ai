@@ -8,7 +8,7 @@
  * cached for a week per topic and shared by every student.
  */
 
-const API = "https://youtube.googleapis.com/youtube/v3";
+const API_DEFAULT = "https://youtube.googleapis.com/youtube/v3";
 const WEEK = 60 * 60 * 24 * 7;
 
 export interface Explainer {
@@ -33,16 +33,17 @@ export function explainerQuery(topic: string, subject?: string | null): string {
   return `${both} IGCSE explained`;
 }
 
-/** ISO 8601 durations like PT7M31S or PT1H2M -> whole minutes (rounded up). */
-export function isoMinutes(iso: string): number {
+/** ISO 8601 durations like PT7M31S or PT1H2M -> seconds. */
+export function isoSeconds(iso: string): number {
   const m = iso.match(/^P(?:(\d+)D)?T?(?:(\d+)H)?(?:(\d+)M)?(?:(\d+)S)?$/);
   if (!m) return 0;
   const [, d, h, min, s] = m.map((x) => Number(x) || 0);
-  return Math.ceil((d * 86400 + h * 3600 + min * 60 + s) / 60);
+  return d * 86400 + h * 3600 + min * 60 + s;
 }
 
 async function get(path: string, params: Record<string, string>): Promise<unknown> {
-  const res = await fetch(`${API}/${path}?${new URLSearchParams(params)}`, {
+  const base = process.env.YOUTUBE_BASE_URL || API_DEFAULT; // override for tests
+  const res = await fetch(`${base}/${path}?${new URLSearchParams(params)}`, {
     // Header, not ?key=, so the key never appears in URLs or logs.
     headers: { "X-Goog-Api-Key": process.env.YOUTUBE_API_KEY ?? "", Accept: "application/json" },
     next: { revalidate: WEEK },
@@ -80,20 +81,20 @@ export async function findExplainers(topic: string, subject?: string | null, max
     part: "contentDetails",
     id: hits.map((h) => h.id!.videoId!).join(","),
   })) as { items?: VideoItem[] };
-  const minutes = new Map((details.items ?? []).map((v) => [v.id, isoMinutes(v.contentDetails?.duration ?? "")]));
+  const seconds = new Map((details.items ?? []).map((v) => [v.id, isoSeconds(v.contentDetails?.duration ?? "")]));
 
   const out: Explainer[] = [];
   for (const h of hits) {
     const id = h.id!.videoId!;
-    const mins = minutes.get(id) ?? 0;
-    if (mins < 2 || mins > 15) continue;
+    const secs = seconds.get(id) ?? 0;
+    if (secs < 120 || secs > 900) continue; // 2 to 15 minutes
     const thumbs = h.snippet!.thumbnails ?? {};
     out.push({
       id,
       title: decodeEntities(h.snippet!.title!),
       channel: decodeEntities(h.snippet!.channelTitle ?? ""),
       thumbnail: thumbs.medium?.url ?? thumbs.high?.url ?? thumbs.default?.url ?? `https://i.ytimg.com/vi/${id}/mqdefault.jpg`,
-      minutes: mins,
+      minutes: Math.max(1, Math.round(secs / 60)),
       url: `https://www.youtube.com/watch?v=${id}`,
     });
     if (out.length >= max) break;
