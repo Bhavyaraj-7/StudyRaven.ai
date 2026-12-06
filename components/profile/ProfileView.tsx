@@ -73,9 +73,9 @@ export default function ProfileView({ d }: { d: ProfileData }) {
             {d.initials}
           </motion.div>
           <div className="min-w-0 flex-1">
-            <h1 id="profile-name" className="break-words text-h3 font-semibold md:text-h2">
+            <h2 id="profile-name" className="break-words text-h3 font-semibold md:text-h2">
               {d.name || "Your profile"}
-            </h1>
+            </h2>
             <p className="mt-1 text-graytext">{d.line}</p>
             {d.since && (
               <p className="mt-1 flex items-center gap-1.5 text-sm text-graymute">

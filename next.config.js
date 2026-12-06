@@ -24,6 +24,14 @@ const nextConfig = {
   async redirects() {
     return [{ source: "/college-guide", destination: "/#college", permanent: true }];
   },
+  // While FLAG_ACCURACY_PAGE is off, /accuracy is a plain 404. The page
+  // can't do this itself: a notFound() from a statically built page is
+  // served without the site's styles (a white page in dark mode). Flags
+  // are read at build time anyway, so this matches the page.
+  async rewrites() {
+    const on = ["1", "true"].includes((process.env.FLAG_ACCURACY_PAGE || "").trim().toLowerCase());
+    return { beforeFiles: on ? [] : [{ source: "/accuracy", destination: "/_not-found-accuracy" }] };
+  },
 };
 module.exports = nextConfig;
 

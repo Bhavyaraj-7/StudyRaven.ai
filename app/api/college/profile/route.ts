@@ -1,5 +1,5 @@
 import { NextResponse } from "next/server";
-import { consumeQuota, quotaResponse } from "@/lib/rate-limit";
+import { consumeQuota, quotaResponse, refundQuota } from "@/lib/rate-limit";
 import { aiErrorResponse } from "@/lib/ai/errors";
 import { supabaseServer } from "@/lib/supabase-server";
 import { isProUser } from "@/lib/subscription";
@@ -255,6 +255,7 @@ Generate ONLY ${label} of the 6-month plan now (still following every rule, exac
 
     return NextResponse.json({ ...readiness, action_plan });
   } catch (e) {
+    await refundQuota(quota, e);
     return aiErrorResponse(e);
   }
 }

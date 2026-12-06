@@ -22,7 +22,7 @@ export async function GET() {
   const [due, won, mastered, pro] = await Promise.all([
     sb
       .from("mistakes")
-      .select("id, subject_name, question, why, marks_lost, max_marks, review_step, attempts, created_at")
+      .select("id, subject_name, question, why, marks_lost, max_marks, review_step, attempts, created_at, won_back_at")
       .eq("user_id", user.id)
       .eq("fixed", false)
       .lte("next_review_at", now)
@@ -44,6 +44,7 @@ export async function GET() {
       target: targetMarks(m),
       review_step: m.review_step,
       attempts: m.attempts,
+      won: Boolean(m.won_back_at),
     })),
     won_back_marks: (won.data ?? []).reduce((sum, m) => sum + (m.marks_lost ?? 0), 0),
     won_back_questions: won.data?.length ?? 0,

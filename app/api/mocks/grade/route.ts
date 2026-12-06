@@ -1,5 +1,5 @@
 import { NextResponse } from "next/server";
-import { consumeQuota, quotaResponse, recordTokens } from "@/lib/rate-limit";
+import { consumeQuota, quotaResponse, recordTokens, refundQuota } from "@/lib/rate-limit";
 import { supabaseServer } from "@/lib/supabase-server";
 import { z } from "zod";
 import { chatJson, type Usage } from "@/lib/ai/client";
@@ -172,6 +172,7 @@ export async function POST(req: Request) {
       questions: receipts,
     });
   } catch (e) {
+    await refundQuota(quota, e);
     return aiErrorResponse(e, {
       busy: "We couldn't mark this: the AI is busy. Your answers are still on this page. Try again in a minute.",
       timeout: "Marking took too long. Your answers are still on this page. Try again in a minute.",

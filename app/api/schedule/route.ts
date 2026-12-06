@@ -1,5 +1,5 @@
 import { NextResponse } from "next/server";
-import { consumeQuota, quotaResponse } from "@/lib/rate-limit";
+import { consumeQuota, quotaResponse, refundQuota } from "@/lib/rate-limit";
 import { aiErrorResponse } from "@/lib/ai/errors";
 import { supabaseServer } from "@/lib/supabase-server";
 import { groqChat } from "@/lib/groq";
@@ -66,6 +66,7 @@ Subjects: ${(subjects ?? []).map((s) => `${s.name}${s.exam_date ? ` exam ${s.exa
       });
       return NextResponse.json({ sent: true });
     } catch (e) {
+      await refundQuota(quota, e);
       return aiErrorResponse(e);
     }
   }

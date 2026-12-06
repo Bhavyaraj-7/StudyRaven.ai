@@ -1,5 +1,5 @@
 import { NextResponse } from "next/server";
-import { consumeQuota, quotaResponse } from "@/lib/rate-limit";
+import { consumeQuota, quotaResponse, refundQuota } from "@/lib/rate-limit";
 import { supabaseServer } from "@/lib/supabase-server";
 import { isProUser } from "@/lib/subscription";
 import { tavilySearch } from "@/lib/tavily";
@@ -105,6 +105,7 @@ Give specific, honest, actionable advice tailored to this student. Never invent 
   try {
     upstream = (await chatStream(messages, { task: "chat", temperature: 0.5, maxTokens: 1200 })).body;
   } catch (e) {
+    await refundQuota(quota, e);
     return aiErrorResponse(e);
   }
 

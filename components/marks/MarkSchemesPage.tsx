@@ -29,7 +29,7 @@ export default function MarkSchemesPage() {
 
   return (
     <div>
-      <h1 className="text-2xl font-semibold">Mark schemes</h1>
+      <h2 className="text-2xl font-semibold">Mark schemes</h2>
       <p className="text-graytext mt-1 max-w-xl">
         For each of your subjects, an examiner&apos;s breakdown of exactly how
         marks are awarded — the mark types, the command words, and where students

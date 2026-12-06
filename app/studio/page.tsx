@@ -262,7 +262,7 @@ export default function StudioPage() {
       {/* Header row: intro + progress ring */}
       <div className="flex flex-col sm:flex-row sm:items-center gap-4 justify-between">
         <div>
-          <h1 className="text-2xl font-semibold">Build your study kit</h1>
+          <h2 className="text-2xl font-semibold">Build your study kit</h2>
           <p className="text-graytext mt-1 max-w-xl">
             Give a topic, upload your notes or paste a link, then generate every way to learn
             it — guide, slides, flashcards, mind map, and a quiz to test yourself.

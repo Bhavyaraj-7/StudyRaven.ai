@@ -2,17 +2,15 @@
 
 import { useState } from "react";
 import Link from "next/link";
-import { useRouter } from "next/navigation";
 import Button from "@/components/ui/Button";
-import { supabaseBrowser } from "@/lib/supabase";
 import { DELETE_CONFIRMATION, exportFilename } from "@/lib/account-data";
 import { SITE } from "@/lib/site";
+import { signOutAndClear } from "@/lib/sign-out";
 
 const ROW = "flex min-h-[56px] flex-wrap items-center justify-between gap-4 px-5 py-3";
 
 /** Settings › Privacy: download everything, correct something, or delete the account (§1.2). */
 export default function DataControls() {
-  const router = useRouter();
   const [downloading, setDownloading] = useState(false);
   const [open, setOpen] = useState(false);
   const [typed, setTyped] = useState("");
@@ -51,8 +49,7 @@ export default function DataControls() {
       });
       const data = await res.json().catch(() => ({}));
       if (!res.ok) throw new Error(data.error ?? "Couldn't delete your account. Try again.");
-      await supabaseBrowser().auth.signOut();
-      router.push("/?account=deleted");
+      await signOutAndClear("/?account=deleted");
     } catch (e) {
       setError((e as Error).message);
       setDeleting(false);

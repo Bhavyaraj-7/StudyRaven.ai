@@ -1,12 +1,23 @@
 import { NextResponse } from "next/server";
-import { consumeQuota, quotaResponse } from "@/lib/rate-limit";
+import { z } from "zod";
+import { consumeQuota, quotaResponse, recordTokens, refundQuota } from "@/lib/rate-limit";
 import { aiErrorResponse } from "@/lib/ai/errors";
 import { supabaseServer } from "@/lib/supabase-server";
-import { groqJson } from "@/lib/groq";
+import { chatJson } from "@/lib/ai/client";
 import { topicsForCode } from "@/lib/igcse-topics";
-import type { DayPlan } from "@/types";
+import { cleanPlan, SCHEDULE_MAX } from "@/lib/week-plan";
 
 export const maxDuration = 60;
+
+// Checked (with one repair round in chatJson) so Home never gets a broken plan.
+const Reply = z.object({ plan: z.unknown() }).transform((o, ctx) => {
+  const plan = cleanPlan(o.plan);
+  if (!plan) {
+    ctx.addIssue({ code: "custom", message: 'plan must be 7 days like {"day":"Mon","tasks":[{"title","subject","minutes"}]}' });
+    return z.NEVER;
+  }
+  return plan;
+});
 
 const SYSTEM = `You are an IGCSE study coach. Generate a balanced 7-day study plan as JSON.
 Output JSON shape: { "plan": [ { "day": "Mon", "tasks": [ { "title": string, "subject": string, "minutes": number } ] } ] }
@@ -31,7 +42,7 @@ export async function POST(req: Request) {
   if (!quota.ok) return quotaResponse(quota);
 
   const body = await req.json().catch(() => ({}));
-  const testSchedule = (body?.test_schedule as string) || "";
+  const testSchedule = typeof body?.test_schedule === "string" ? body.test_schedule.trim().slice(0, SCHEDULE_MAX) : "";
 
   const [{ data: profile }, { data: subjects }, { data: ratedTopics }] =
     await Promise.all([
@@ -74,17 +85,16 @@ export async function POST(req: Request) {
 - Subjects: ${(subjects ?? []).map((s) => `${s.name}${s.code ? ` (${s.code})` : ""}${s.exam_date ? ` exam ${s.exam_date}` : ""}`).join(", ") || "Mathematics, Physics, Chemistry"}
 ${topicBlock ? `\nReal syllabus topics per subject (use these EXACT topic names in tasks):\n${topicBlock}` : ""}
 ${weakBlock ? `\nTopics the student SELF-RATED as weak — at least half of all tasks must target these:\n${weakBlock}` : ""}
-${testSchedule ? `- Test schedule provided by student:\n${testSchedule.slice(0, 4000)}` : "- No test schedule provided — balance the plan across the subjects above."}
+${testSchedule ? `- Test schedule provided by student:\n${testSchedule}` : "- No test schedule provided — balance the plan across the subjects above."}
 
 Build a 7-day plan starting today.`;
 
   try {
-    const json = await groqJson<{ plan: DayPlan[] }>(SYSTEM, userMsg, {
-      temperature: 0.5,
-      maxTokens: 2200,
-    });
-    return NextResponse.json(json);
+    const { data: plan, usage } = await chatJson(Reply, SYSTEM, userMsg, { json: true, temperature: 0.5, maxTokens: 2200 });
+    recordTokens(user.id, "planner", usage);
+    return NextResponse.json({ plan });
   } catch (e) {
+    await refundQuota(quota, e);
     return aiErrorResponse(e);
   }
 }

@@ -2,12 +2,7 @@ import { NextResponse } from "next/server";
 import { aiErrorResponse } from "@/lib/ai/errors";
 import { supabaseServer } from "@/lib/supabase-server";
 import { groqChat, groqJson } from "@/lib/groq";
-import {
-  checkAndCountGeneration,
-  getUsageToday,
-  isProUser,
-  FREE_DAILY_LIMIT,
-} from "@/lib/subscription";
+import { checkAndCountGeneration, getUsageToday, isProUser, FREE_DAILY_LIMIT, refundGeneration } from "@/lib/subscription";
 
 export const maxDuration = 60;
 
@@ -90,6 +85,7 @@ Generate now.`;
     const text = await groqChat(cfg.sys, user_prompt, { maxTokens: 2500 });
     return NextResponse.json({ kind, data: { markdown: text }, remaining: quota.remaining });
   } catch (e) {
+    await refundGeneration(user.id, quota, e);
     return aiErrorResponse(e);
   }
 }

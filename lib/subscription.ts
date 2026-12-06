@@ -1,5 +1,6 @@
 import { supabaseAdmin } from "@/lib/supabase-server";
 import { sendLifecycleEmail } from "@/lib/resend";
+import { refundable } from "@/lib/ai/errors";
 
 /** Server-side pro check — never trust the client for gated features. */
 export async function isProUser(userId: string): Promise<boolean> {
@@ -65,6 +66,23 @@ export async function checkAndCountGeneration(
   if (error) return { ok: true, used, remaining: FREE_DAILY_LIMIT - used - 1, isPro: false };
 
   return { ok: true, used: used + 1, remaining: FREE_DAILY_LIMIT - used - 1, isPro: false };
+}
+
+/**
+ * Gives back a free generation when the AI failed (see refundQuota in
+ * lib/rate-limit.ts). Pro users aren't counted, so there's nothing to undo.
+ */
+export async function refundGeneration(userId: string, quota: { isPro: boolean; ok: boolean }, e: unknown): Promise<void> {
+  if (quota.isPro || !quota.ok || !refundable(e)) return;
+  try {
+    const admin = supabaseAdmin();
+    const today = new Date().toISOString().slice(0, 10);
+    const used = await getUsageToday(userId);
+    if (used < 1) return;
+    await admin.from("generation_usage").update({ count: used - 1 }).eq("user_id", userId).eq("day", today).eq("count", used);
+  } catch (err) {
+    console.error("[usage] refund failed:", err instanceof Error ? err.message : err);
+  }
 }
 
 async function fireLimitEmailOnce(userId: string): Promise<void> {

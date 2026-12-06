@@ -7,9 +7,9 @@ import { CheckCircle2, MailCheck, RefreshCw, Send } from "lucide-react";
 import LogoMark from "@/components/brand/LogoMark";
 import CrewSays from "@/components/crew/CrewSays";
 import Button from "@/components/ui/Button";
-import { supabaseBrowser } from "@/lib/supabase";
 import { COLLECTS, NEVER, consentOk, type ConsentStatus } from "@/lib/consent-copy";
 import type { Pose } from "@/components/crew/types";
+import { signOutAndClear } from "@/lib/sign-out";
 
 type Consent = { parent_email: string | null; parent_name: string | null; status: ConsentStatus; requested_at: string; responded_at: string | null } | null;
 type State = { required: boolean; consent: Consent; mayDeclareAdult: boolean; onboarded: boolean; hasName: boolean };
@@ -77,8 +77,7 @@ export default function ConsentGate() {
   }
 
   async function logOut() {
-    await supabaseBrowser().auth.signOut();
-    router.push("/");
+    await signOutAndClear("/");
   }
 
   const c = state?.consent ?? null;
