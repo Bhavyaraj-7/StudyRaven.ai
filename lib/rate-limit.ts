@@ -2,6 +2,7 @@ import { NextResponse } from "next/server";
 import { supabaseAdmin } from "@/lib/supabase-server";
 import { isProUser } from "@/lib/subscription";
 import type { Usage } from "@/lib/ai/client";
+import { refundable } from "@/lib/ai/errors";
 
 // Daily AI limits per student (master prompt §10.7.6), counted in IST days
 // by public.consume_api_quota (migration 20261124_api_usage.sql).
@@ -23,6 +24,7 @@ export const DAILY_LIMITS: Record<Bucket, { free: number; pro: number; label: st
 };
 
 export interface Quota {
+  userId: string;
   ok: boolean;
   used: number;
   limit: number;
@@ -49,11 +51,36 @@ export async function consumeQuota(userId: string, bucket: Bucket, knownPro?: bo
       console.error("[rate-limit] not enforced, run 20261124_api_usage.sql:", error.message);
       warned = true;
     }
-    return { ok: true, used: 0, limit, isPro, bucket, enforced: false };
+    return { userId, ok: true, used: 0, limit, isPro, bucket, enforced: false };
   }
 
   const row = (Array.isArray(data) ? data[0] : data) as { allowed?: boolean; used?: number } | null;
-  return { ok: Boolean(row?.allowed), used: row?.used ?? 0, limit, isPro, bucket, enforced: true };
+  return { userId, ok: Boolean(row?.allowed), used: row?.used ?? 0, limit, isPro, bucket, enforced: true };
+}
+
+/** Today's date in India, the day consume_api_quota counts in. */
+export function istDay(now = Date.now()): string {
+  return new Date(now + 5.5 * 3_600_000).toISOString().slice(0, 10);
+}
+
+/**
+ * Gives back the request counted by consumeQuota when the AI failed, so a
+ * broken service doesn't use up a student's day. Only lowers the count if
+ * nothing else changed it meanwhile; if it did, the student keeps one
+ * fewer try, never one more. Never throws.
+ */
+export async function refundQuota(q: Quota, e: unknown): Promise<void> {
+  if (!q.enforced || !q.ok || !refundable(e)) return;
+  try {
+    const db = supabaseAdmin();
+    const day = istDay();
+    const { data } = await db.from("api_usage").select("count").eq("user_id", q.userId).eq("day", day).eq("bucket", q.bucket).maybeSingle();
+    const count = (data as { count?: number } | null)?.count ?? 0;
+    if (count < 1) return;
+    await db.from("api_usage").update({ count: count - 1 }).eq("user_id", q.userId).eq("day", day).eq("bucket", q.bucket).eq("count", count);
+  } catch (err) {
+    console.error("[rate-limit] refund failed:", err instanceof Error ? err.message : err);
+  }
 }
 
 export function quotaResponse(q: Quota) {

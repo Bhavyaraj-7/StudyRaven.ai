@@ -6,6 +6,7 @@ import { seriesLabel, type Series } from "./papers";
  * done today). Three items at most, each ticked by real activity.
  */
 export interface TodayInput {
+  /** Every question due in Win back; marks counts only those not yet won back. */
   due: { count: number; marks: number };
   attemptsToday: number;
   drillToday: boolean;
@@ -32,7 +33,9 @@ export function buildToday(i: TodayInput): { items: TodayItem[]; done: number; m
   if (i.due.count > 0) {
     items.push({
       key: "winback",
-      title: `Win back ${plural(i.due.marks, "mark", "marks")}`,
+      // Questions already won back come round again for review; their marks
+      // aren't "to win back", so a queue of only those reads as a review.
+      title: i.due.marks > 0 ? `Win back ${plural(i.due.marks, "mark", "marks")}` : `Review ${plural(i.due.count, "question", "questions")} you won back`,
       detail: `${plural(i.due.count, "question is", "questions are")} due. Retry each once.`,
       href: "/fix",
       minutes: Math.min(15, 3 * i.due.count),

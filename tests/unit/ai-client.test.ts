@@ -99,6 +99,36 @@ describe("chat()", () => {
   });
 });
 
+describe("backup service", () => {
+  afterEach(() => delete process.env.MESH_API_KEY);
+
+  it("sends a text request to OpenRouter when Mesh refuses it on every model", async () => {
+    process.env.MESH_API_KEY = "mesh-key";
+    const urls: string[] = [];
+    const replies = [{ status: 402 }, ok("from backup")];
+    vi.stubGlobal(
+      "fetch",
+      vi.fn(async (url: string) => {
+        urls.push(url);
+        const r = replies.shift()!;
+        return new Response(JSON.stringify(r.body ?? {}), { status: r.status });
+      }),
+    );
+    const err = vi.spyOn(console, "error").mockImplementation(() => {});
+    const r = await chat(msgs);
+    expect(r.text).toBe("from backup");
+    expect(urls[0]).toContain("meshapi.ai");
+    expect(urls[1]).toContain("openrouter.ai");
+    expect(err.mock.calls[0][0]).toContain("[ai:fallback]");
+    err.mockRestore();
+  });
+
+  it("has no backup without a Mesh key: OpenRouter's own error stands", async () => {
+    scriptFetch([{ status: 400 }, { status: 400 }]);
+    await expect(chat(msgs)).rejects.toMatchObject({ kind: "rejected" });
+  });
+});
+
 describe("chatJson()", () => {
   const Schema = z.object({ score: z.number().min(0), max: z.number() });
 

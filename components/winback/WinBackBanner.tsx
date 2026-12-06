@@ -14,7 +14,8 @@ export default function WinBackBanner() {
       .then((d) => {
         if (!d) return;
         setDue(d.due?.length ?? 0);
-        setMarks((d.due ?? []).reduce((sum: number, m: { marks_lost: number }) => sum + (m.marks_lost ?? 0), 0));
+        // Questions already won back are only up for review: no marks to win.
+        setMarks((d.due ?? []).reduce((sum: number, m: { marks_lost: number; won?: boolean }) => sum + (m.won ? 0 : (m.marks_lost ?? 0)), 0));
       })
       .catch(() => {});
   }, []);
@@ -27,7 +28,7 @@ export default function WinBackBanner() {
     >
       <div>
         <p className="font-semibold">
-          {marks} {marks === 1 ? "mark" : "marks"} to win back today
+          {marks > 0 ? `${marks} ${marks === 1 ? "mark" : "marks"} to win back today` : `${due} ${due === 1 ? "question" : "questions"} to review today`}
         </p>
         <p className="mt-0.5 text-sm text-graytext">
           {due} {due === 1 ? "question" : "questions"} from your mocks, back for another go.

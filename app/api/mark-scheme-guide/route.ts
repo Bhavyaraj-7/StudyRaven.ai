@@ -1,5 +1,5 @@
 import { NextResponse } from "next/server";
-import { consumeQuota, quotaResponse } from "@/lib/rate-limit";
+import { consumeQuota, quotaResponse, refundQuota } from "@/lib/rate-limit";
 import { aiErrorResponse } from "@/lib/ai/errors";
 import { supabaseServer } from "@/lib/supabase-server";
 import { groqChat } from "@/lib/groq";
@@ -40,6 +40,7 @@ Be concrete and specific to ${subject}. Keep under 700 words.`;
     );
     return NextResponse.json({ markdown });
   } catch (e) {
+    await refundQuota(quota, e);
     return aiErrorResponse(e);
   }
 }

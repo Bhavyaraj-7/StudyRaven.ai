@@ -1,7 +1,7 @@
 import { NextResponse } from "next/server";
 import { supabaseServer } from "@/lib/supabase-server";
 import { flag } from "@/lib/flags";
-import { consumeQuota, quotaResponse, recordTokens } from "@/lib/rate-limit";
+import { consumeQuota, quotaResponse, recordTokens, refundQuota } from "@/lib/rate-limit";
 import { chatJson } from "@/lib/ai/client";
 import { aiErrorResponse } from "@/lib/ai/errors";
 import { markAgainstScheme, supabaseMarkCache } from "@/lib/marking/scheme-marker";
@@ -62,6 +62,7 @@ export async function POST(req: Request) {
       addedToWinBack: added,
     });
   } catch (e) {
+    await refundQuota(quota, e);
     return aiErrorResponse(e);
   }
 }

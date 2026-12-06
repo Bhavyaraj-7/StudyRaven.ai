@@ -36,7 +36,7 @@ export default function AiTutorPage() {
   if (!isPro) {
     return (
       <div>
-        <h1 className="text-2xl font-semibold">AI tutor</h1>
+        <h2 className="text-2xl font-semibold">AI tutor</h2>
         <p className="text-graytext mt-1 max-w-xl">
           Your own AI tutor — ask doubts, upload your papers, and practise
           against real mark schemes.
@@ -65,7 +65,7 @@ export default function AiTutorPage() {
 
   return (
     <div>
-      <h1 className="text-2xl font-semibold">AI tutor</h1>
+      <h2 className="text-2xl font-semibold">AI tutor</h2>
       <p className="text-graytext mt-1 max-w-xl">
         Ask any doubt, keep your papers in one place, and practise against real
         mark schemes.

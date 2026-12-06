@@ -1,5 +1,5 @@
 import { NextResponse } from "next/server";
-import { consumeQuota, quotaResponse } from "@/lib/rate-limit";
+import { consumeQuota, quotaResponse, refundQuota } from "@/lib/rate-limit";
 import { aiErrorResponse } from "@/lib/ai/errors";
 import { supabaseServer } from "@/lib/supabase-server";
 import { isProUser } from "@/lib/subscription";
@@ -80,6 +80,7 @@ export async function POST() {
 
     return NextResponse.json({ items: rows });
   } catch (e) {
+    await refundQuota(quota, e);
     return aiErrorResponse(e);
   }
 }

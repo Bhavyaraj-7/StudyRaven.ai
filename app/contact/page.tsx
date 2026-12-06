@@ -4,6 +4,7 @@ import { CreditCard, GraduationCap, LifeBuoy, PenLine, ShieldCheck, Users, type 
 import StickyNav from "@/components/landing/StickyNav";
 import SiteFooter from "@/components/site/SiteFooter";
 import CopyEmail from "@/components/site/CopyEmail";
+import EmailText from "@/components/site/EmailText";
 import Button from "@/components/ui/Button";
 import Reveal from "@/components/ui/Reveal";
 import { SITE } from "@/lib/site";
@@ -86,9 +87,9 @@ export default function ContactPage() {
           <p className="text-sm font-medium text-graytext">Support email</p>
           <a
             href={`mailto:${SITE.contactEmail}`}
-            className="mt-2 block break-all font-display text-h3 font-semibold text-ink underline-offset-4 hover:underline"
+            className="mt-2 block break-words font-display text-h3 font-semibold text-ink underline-offset-4 hover:underline"
           >
-            {SITE.contactEmail}
+            <EmailText email={SITE.contactEmail} />
           </a>
           <div className="mt-6 flex flex-wrap gap-3">
             <Button href={`mailto:${SITE.contactEmail}`}>Write an email</Button>

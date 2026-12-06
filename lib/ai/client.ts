@@ -1,6 +1,6 @@
 import type { z } from "zod";
 import { TASKS, type AiTask } from "./models";
-import { pickProvider, type Provider } from "./provider";
+import { backupProvider, pickProvider, type Provider } from "./provider";
 
 // Requests go to MeshAPI when MESH_API_KEY is set, else OpenRouter (both
 // speak the OpenAI chat-completions format): see lib/ai/provider.ts.
@@ -58,21 +58,33 @@ function backoffMs(attempt: number, retryAfter: string | null): number {
   return exp * (0.75 + Math.random() * 0.5); // jitter so retries don't stampede
 }
 
+type Build = (model: string, provider: Provider) => Record<string, unknown>;
+
 /**
  * Sends one request, retrying 429/5xx/network errors/timeouts with
- * exponential backoff, then moving to the fallback model. Returns the first
- * OK response with its body unread (so streaming callers can use it too).
+ * exponential backoff, then moving to the fallback model. If the whole
+ * service fails (refused, down or key rejected) and a backup service is
+ * set up, the backup gets the request. Returns the first OK response with
+ * its body unread (so streaming callers can use it too).
  */
-async function send(
-  build: (model: string, provider: Provider) => Record<string, unknown>,
-  task: AiTask,
-  kind: "text" | "vision" = "text",
-): Promise<{ res: Response; model: string }> {
+async function send(build: Build, task: AiTask, kind: "text" | "vision" = "text"): Promise<{ res: Response; model: string }> {
   const provider = pickProvider(kind);
   if (!provider) throw new AiError("config", "No AI key: set MESH_API_KEY or OPENROUTER_API_KEY");
-  const { key, chain } = provider;
-
   const started = Date.now();
+  try {
+    return await sendTo(provider, build, task, started);
+  } catch (e) {
+    const backup = backupProvider(kind);
+    const spent = e instanceof AiError && e.message.startsWith("Time budget used up");
+    if (!backup || !(e instanceof AiError) || spent) throw e;
+    // Logged so a failing service shows up in the server logs even when students don't notice.
+    console.error(`[ai:fallback] ${provider.name} failed (${e.kind}: ${e.message}); trying ${backup.name}`);
+    return sendTo(backup, build, task, started);
+  }
+}
+
+async function sendTo(provider: Provider, build: Build, task: AiTask, started: number): Promise<{ res: Response; model: string }> {
+  const { key, chain } = provider;
   let last = new AiError("busy", "No attempt was made");
 
   for (const model of chain) {

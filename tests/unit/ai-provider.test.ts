@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { DEFAULT_MESH_MODEL, pickProvider } from "../../lib/ai/provider";
+import { DEFAULT_MESH_MODEL, backupProvider, pickProvider } from "../../lib/ai/provider";
 
 const env = (vars: Record<string, string>) => (n: string) => vars[n];
 
@@ -19,5 +19,11 @@ describe("AI provider switch", () => {
   it("falls back to OpenRouter, and to nothing without keys", () => {
     expect(pickProvider("text", env({ OPENROUTER_API_KEY: "o" }))?.name).toBe("openrouter");
     expect(pickProvider("text", env({}))).toBeNull();
+  });
+  it("backs Mesh up with OpenRouter for text only, when both keys exist", () => {
+    expect(backupProvider("text", env({ MESH_API_KEY: "k", OPENROUTER_API_KEY: "o" }))?.name).toBe("openrouter");
+    expect(backupProvider("text", env({ MESH_API_KEY: "k" }))).toBeNull();
+    expect(backupProvider("text", env({ OPENROUTER_API_KEY: "o" }))).toBeNull();
+    expect(backupProvider("vision", env({ MESH_API_KEY: "k", OPENROUTER_API_KEY: "o" }))).toBeNull();
   });
 });

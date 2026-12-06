@@ -1,7 +1,7 @@
 import { NextResponse } from "next/server";
 import { z } from "zod";
 import { supabaseServer } from "@/lib/supabase-server";
-import { consumeQuota, quotaResponse, recordTokens } from "@/lib/rate-limit";
+import { consumeQuota, quotaResponse, recordTokens, refundQuota } from "@/lib/rate-limit";
 import { aiErrorResponse } from "@/lib/ai/errors";
 import { markAgainstScheme, supabaseMarkCache } from "@/lib/marking/scheme-marker";
 import { afterAttempt, targetMarks, whenNext } from "@/lib/winback";
@@ -73,6 +73,7 @@ export async function POST(req: Request) {
       previous_answer: m.your_answer,
     });
   } catch (e) {
+    await refundQuota(quota, e);
     return aiErrorResponse(e, {
       busy: "We couldn't mark this: the AI is busy. Your answer is still on the page. Try again in a minute.",
       timeout: "Marking took too long. Your answer is still on the page. Try again in a minute.",

@@ -3,7 +3,7 @@ import { aiErrorResponse } from "@/lib/ai/errors";
 import { supabaseServer } from "@/lib/supabase-server";
 import { z } from "zod";
 import { chatJson } from "@/lib/ai/client";
-import { checkAndCountGeneration, FREE_DAILY_LIMIT } from "@/lib/subscription";
+import { checkAndCountGeneration, FREE_DAILY_LIMIT, refundGeneration } from "@/lib/subscription";
 
 // AI generation regularly exceeds Vercel's default function timeout.
 export const maxDuration = 60;
@@ -80,6 +80,7 @@ Generate now.`;
     });
     return NextResponse.json(json);
   } catch (e) {
+    await refundGeneration(user.id, quota, e);
     return aiErrorResponse(e);
   }
 }

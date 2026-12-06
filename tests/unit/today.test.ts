@@ -10,6 +10,11 @@ describe("today plan", () => {
     expect(t.minutesLeft).toBe(30);
     expect(t.items[1].title).toBe("One 25-minute focus session");
   });
+  it("calls a queue of only won-back questions a review", () => {
+    const t = buildToday({ ...base, due: { count: 2, marks: 0 } });
+    expect(t.items[0]).toMatchObject({ key: "winback", title: "Review 2 questions you won back", done: false });
+  });
+
   it("marks due in Win back come first", () => {
     const t = buildToday({ ...base, due: { count: 2, marks: 5 }, nextExam: { subject: "Physics", days: 90 } });
     expect(t.items[0]).toMatchObject({ key: "winback", title: "Win back 5 marks", detail: "2 questions are due. Retry each once.", minutes: 6, done: false });

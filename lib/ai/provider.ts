@@ -52,3 +52,13 @@ export function pickProvider(kind: "text" | "vision", e: Env = fromProcess): Pro
   if (e("OPENROUTER_API_KEY")) return openrouter(e, modelChain());
   return null;
 }
+
+/**
+ * Where a text request goes if the first service refuses it, is down or
+ * rejects the key: OpenRouter, when Mesh went first and an OpenRouter key
+ * exists. Photos never fall back (see above), so vision has no backup.
+ */
+export function backupProvider(kind: "text" | "vision", e: Env = fromProcess): Provider | null {
+  if (kind !== "text") return null;
+  return e("MESH_API_KEY") && e("OPENROUTER_API_KEY") ? openrouter(e, modelChain()) : null;
+}

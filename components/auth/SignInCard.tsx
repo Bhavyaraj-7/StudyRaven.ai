@@ -2,13 +2,13 @@
 
 import { useEffect, useState } from "react";
 import Link from "next/link";
-import { useRouter } from "next/navigation";
 import GoogleButton from "@/components/auth/GoogleButton";
 import OtpInput from "@/components/auth/OtpInput";
 import Button from "@/components/ui/Button";
 import { supabaseBrowser } from "@/lib/supabase";
 import { friendlyAuthError } from "@/lib/auth-errors";
 import { chromeIntentUrl, detectInApp, type InApp } from "@/lib/inapp";
+import { clearStudentData } from "@/lib/sign-out";
 
 type Step = "email" | "code" | "password";
 const RESEND_SECONDS = 60;
@@ -23,7 +23,6 @@ const INPUT =
  * we offer "Open in Chrome" and the email code instead.
  */
 export default function SignInCard({ mode, redirect, initialError }: { mode: "login" | "signup"; redirect: string; initialError?: string | null }) {
-  const router = useRouter();
   const [step, setStep] = useState<Step>("email");
   const [email, setEmail] = useState("");
   const [password, setPassword] = useState("");
@@ -50,8 +49,10 @@ export default function SignInCard({ mode, redirect, initialError }: { mode: "lo
       const { data: profile } = await sb.from("profiles").select("grade").eq("id", data.user.id).maybeSingle();
       if (!profile?.grade) next = "/onboarding";
     }
-    router.push(next);
-    router.refresh();
+    // Whoever used this browser before may not have signed out. A full
+    // page load also drops anything of theirs still held in memory.
+    clearStudentData({ keepPlans: true });
+    window.location.assign(next);
   }
 
   async function sendCode(e?: React.FormEvent) {

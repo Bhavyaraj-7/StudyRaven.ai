@@ -21,3 +21,13 @@ export function aiErrorResponse(e: unknown, override?: Partial<Record<AiError["k
     { status },
   );
 }
+
+/**
+ * Should a failed AI call give the student their try back? Yes when the
+ * service failed them: no key, busy, refused or too slow. Not for an
+ * unusable reply, which what they sent can cause, so retrying it can't
+ * become free unlimited AI.
+ */
+export function refundable(e: unknown): boolean {
+  return e instanceof AiError && e.kind !== "bad_output";
+}

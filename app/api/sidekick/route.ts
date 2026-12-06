@@ -1,6 +1,6 @@
 import { NextResponse } from "next/server";
 import { supabaseServer } from "@/lib/supabase-server";
-import { consumeQuota, quotaResponse, recordTokens } from "@/lib/rate-limit";
+import { consumeQuota, quotaResponse, recordTokens, refundQuota } from "@/lib/rate-limit";
 import { aiErrorResponse } from "@/lib/ai/errors";
 import { chatJson } from "@/lib/ai/client";
 import { isProUser } from "@/lib/subscription";
@@ -64,6 +64,7 @@ export async function POST(req: Request) {
       left: quota.enforced ? Math.max(0, quota.limit - quota.used) : null,
     });
   } catch (e) {
+    await refundQuota(quota, e);
     return aiErrorResponse(e);
   }
 }

@@ -2,6 +2,7 @@
 
 import { useState } from "react";
 import { supabaseBrowser } from "@/lib/supabase";
+import { clearStudentData } from "@/lib/sign-out";
 
 export default function GoogleButton({ next = "/dashboard" }: { next?: string }) {
   const [loading, setLoading] = useState(false);
@@ -10,6 +11,8 @@ export default function GoogleButton({ next = "/dashboard" }: { next?: string })
   async function onClick() {
     setLoading(true);
     setError(null);
+    // Whoever used this browser before may not have signed out.
+    clearStudentData({ keepPlans: true });
     const sb = supabaseBrowser();
     const redirectTo = `${window.location.origin}/auth/callback?next=${encodeURIComponent(next)}`;
     // Sign-in asks Google only for openid, email and profile (Supabase's

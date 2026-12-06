@@ -4,20 +4,38 @@ import { useEffect, useState } from "react";
 import { Loader2, TrendingDown } from "lucide-react";
 import ExplainerVideos from "@/components/shared/ExplainerVideos";
 import AskRook from "@/components/sidekick/AskRook";
+import { cleanWeakest, readSavedWeakest, saveWeakest, type Weak } from "@/lib/weakest";
 
 export default function WeakestTopics() {
-  const [items, setItems] = useState<{ topic: string; reason: string; fix: string }[]>([]);
+  const [items, setItems] = useState<Weak[]>([]);
   const [loading, setLoading] = useState(true);
   const [videos, setVideos] = useState(false);
+  const [error, setError] = useState<string | null>(null);
 
   useEffect(() => {
-    fetch("/api/stats/weakest")
-      .then((r) => (r.ok ? r.json() : null))
-      .then((d) => {
-        setItems(d?.weakest ?? []);
+    // Shows the last analysis at once; the server only asks the AI again
+    // when a mock has been added since.
+    const saved = readSavedWeakest();
+    if (saved) {
+      setItems(saved.weakest);
+      setLoading(false);
+    }
+    fetch(`/api/stats/weakest${saved ? `?have=${encodeURIComponent(saved.fp)}` : ""}`)
+      .then(async (r) => {
+        const d = await r.json().catch(() => null);
+        if (!r.ok) {
+          if (!saved) setError(d?.error ?? "We couldn't analyse your mocks just now. Try again later.");
+          return;
+        }
         setVideos(Boolean(d?.videos));
+        if (d?.same) return;
+        const weakest = cleanWeakest(d);
+        setItems(weakest);
+        if (typeof d?.fp === "string") saveWeakest(d.fp, weakest);
       })
-      .catch(() => setItems([]))
+      .catch(() => {
+        if (!saved) setError("We couldn't analyse your mocks just now. Try again later.");
+      })
       .finally(() => setLoading(false));
   }, []);
 
@@ -28,7 +46,9 @@ export default function WeakestTopics() {
         Weakest topics
       </div>
       {loading ? (
-        <Loader2 className="w-4 h-4 animate-spin text-graymute" />
+        <Loader2 className="w-4 h-4 animate-spin text-graymute" aria-label="Loading" />
+      ) : error ? (
+        <div className="text-sm text-graytext">{error}</div>
       ) : items.length === 0 ? (
         <div className="text-sm text-graymute">Take a few mocks to see analysis.</div>
       ) : (

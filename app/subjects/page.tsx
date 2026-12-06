@@ -144,9 +144,9 @@ export default function SubjectsPage() {
 
   return (
     <AppLayout title="Subjects">
-      <div className="flex items-start justify-between mb-8">
+      <div className="mb-8 flex flex-wrap items-start justify-between gap-4">
         <div>
-          <h1 className="text-h2">Your subjects</h1>
+          <h2 className="text-h2">Your subjects</h2>
           <p className="mt-2 text-graytext">
             Add, edit, or remove the subjects you&apos;re studying.
           </p>
@@ -154,7 +154,7 @@ export default function SubjectsPage() {
         <button
           onClick={saveAll}
           disabled={!hasChanges || saving}
-          className="inline-flex items-center gap-2 rounded-lg bg-ink text-paper px-5 py-2.5 hover:opacity-90 disabled:opacity-40"
+          className="inline-flex shrink-0 items-center gap-2 whitespace-nowrap rounded-lg bg-ink text-paper px-5 py-2.5 hover:opacity-90 disabled:opacity-40"
         >
           {saving ? (
             <Loader2 className="w-4 h-4 animate-spin" />
@@ -188,7 +188,7 @@ export default function SubjectsPage() {
             {subjects.map((s, i) => (
               <div
                 key={s.id ?? `new-${i}`}
-                className="grid grid-cols-12 gap-2 items-center rounded-lg border border-grayline bg-paper p-2"
+                className="grid grid-cols-[6rem_minmax(0,1fr)_2.5rem] items-center gap-2 rounded-lg border border-grayline bg-paper p-2 md:grid-cols-12"
               >
                 <select
                   aria-label={`Subject ${i + 1}`}
@@ -199,7 +199,7 @@ export default function SubjectsPage() {
                       code: codeFor(e.target.value) || s.code,
                     })
                   }
-                  className="col-span-5 rounded-md px-3 py-2 outline-none focus:bg-graylite bg-paper"
+                  className="col-span-2 col-start-1 row-start-1 min-w-0 rounded-md bg-paper px-3 py-2 outline-none focus:bg-graylite md:col-span-5 md:col-start-auto md:row-start-auto"
                 >
                   <option value="">Select subject…</option>
                   {subjectList.map((subj) => (
@@ -213,18 +213,18 @@ export default function SubjectsPage() {
                   placeholder="0580"
                   value={s.code ?? ""}
                   onChange={(e) => updateSubject(i, { code: e.target.value })}
-                  className="col-span-2 rounded-md px-3 py-2 outline-none focus:bg-graylite font-mono text-sm"
+                  className="col-start-1 row-start-2 min-w-0 rounded-md bg-paper px-3 py-2 font-mono text-sm outline-none focus:bg-graylite md:col-span-2 md:col-start-auto md:row-start-auto"
                 />
                 <input
                   type="date"
                   aria-label={`Exam date for ${s.name || `subject ${i + 1}`}`}
                   value={s.exam_date ?? ""}
                   onChange={(e) => updateSubject(i, { exam_date: e.target.value })}
-                  className="col-span-4 rounded-md px-3 py-2 outline-none focus:bg-graylite text-sm"
+                  className="col-span-2 col-start-2 row-start-2 min-w-0 rounded-md bg-paper px-3 py-2 text-sm outline-none focus:bg-graylite md:col-span-4 md:col-start-auto md:row-start-auto"
                 />
                 <button
                   onClick={() => removeSubject(i)}
-                  className="col-span-1 text-graymute hover:text-ink"
+                  className="col-start-3 row-start-1 flex h-10 items-center justify-center text-graymute hover:text-ink md:col-span-1 md:col-start-auto md:row-start-auto"
                   aria-label={`Remove ${s.name || `subject ${i + 1}`}`}
                 >
                   <X className="w-4 h-4 mx-auto" />

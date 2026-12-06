@@ -1,7 +1,7 @@
 import { NextResponse } from "next/server";
 import { supabaseServer } from "@/lib/supabase-server";
 import { flag } from "@/lib/flags";
-import { consumeQuota, quotaResponse, recordTokens } from "@/lib/rate-limit";
+import { consumeQuota, quotaResponse, recordTokens, refundQuota } from "@/lib/rate-limit";
 import { chatVisionJson } from "@/lib/ai/client";
 import { aiErrorResponse } from "@/lib/ai/errors";
 import { MAX_PHOTOS, MAX_SCHEME_PHOTOS, READ_SYSTEM, ReadReply, cleanPhotos, readPrompt } from "@/lib/snap";
@@ -38,6 +38,7 @@ export async function POST(req: Request) {
     }
     return NextResponse.json({ read: data, left: quota.enforced ? Math.max(0, quota.limit - quota.used) : null });
   } catch (e) {
+    await refundQuota(quota, e);
     return aiErrorResponse(e);
   }
 }

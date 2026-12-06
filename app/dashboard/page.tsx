@@ -46,7 +46,8 @@ export default async function DashboardPage({
       .limit(3),
     // Today plan. Each read is optional: a table that doesn't exist yet
     // (migration not run) just leaves its item out.
-    sb.from("mistakes").select("marks_lost").eq("user_id", user.id).is("won_back_at", null).lte("next_review_at", now.toISOString()),
+    // Same queue as the Win back page, so Home and /fix agree on what's due.
+    sb.from("mistakes").select("marks_lost, won_back_at").eq("user_id", user.id).eq("fixed", false).lte("next_review_at", now.toISOString()),
     sb.from("mistakes").select("id").eq("user_id", user.id).gte("last_attempt_at", todayStart),
     sb.from("drills").select("drill_date").eq("user_id", user.id).gte("drill_date", since.slice(0, 10)),
     sb.from("study_sessions").select("minutes, subject_name, kind, ended_at").eq("user_id", user.id).gte("ended_at", since),
@@ -64,13 +65,13 @@ export default async function DashboardPage({
   const googleNotice = notice(searchParams?.google, searchParams?.imported);
 
   const ok = <T,>(r: { data: T[] | null; error: unknown }) => (r.error ? [] : (r.data ?? []));
-  const dueRows = ok(due) as { marks_lost: number }[];
+  const dueRows = ok(due) as { marks_lost: number; won_back_at: string | null }[];
   const sessionRows = ok(sessions) as { minutes: number; subject_name: string | null; kind: "focus" | "manual"; ended_at: string }[];
   const drillDays = (ok(drills) as { drill_date: string }[]).map((d) => d.drill_date);
   const paperRows = ok(papers) as PastPaper[];
   const activity = activityByDay({ sessions: sessionRows, mocks: (ok(mocks) as { taken_at: string }[]).map((m) => m.taken_at), drills: drillDays, papers: paperRows.map((p) => p.done_on) });
   const today = buildToday({
-    due: { count: dueRows.length, marks: dueRows.reduce((n, m) => n + (m.marks_lost ?? 0), 0) },
+    due: { count: dueRows.length, marks: dueRows.reduce((n, m) => n + (m.won_back_at ? 0 : (m.marks_lost ?? 0)), 0) },
     attemptsToday: ok(retried).length,
     // Drills are saved under the UTC date (app/api/drill).
     drillToday: drillDays.includes(now.toISOString().slice(0, 10)),
@@ -86,10 +87,10 @@ export default async function DashboardPage({
 
   return (
     <AppLayout title="Home">
-      <h1 className="text-h2">
+      <h2 className="text-h2">
         {greeting()}
         {firstName ? `, ${firstName}` : ""}. How&apos;s it going?
-      </h1>
+      </h2>
       <CrewSays name="rook" pose="wave" line={crewLine("rook", "greet", new Date().getDate())} size={64} className="mt-3" />
 
       {googleNotice && (
@@ -203,7 +204,7 @@ export default async function DashboardPage({
         </div>
       </section>
 
-      <WeekPlan />
+      <WeekPlan userId={user.id} />
 
       {/* Setup row — demoted below the fold once the real content exists. */}
       <section className="mt-10" aria-label="Connections">

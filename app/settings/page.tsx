@@ -2,11 +2,11 @@
 
 import { useEffect, useState } from "react";
 import Link from "next/link";
-import { useRouter } from "next/navigation";
 import AppLayout from "@/components/layout/AppLayout";
 import ParentSection from "@/components/parents/ParentSection";
 import PricingModal from "@/components/shared/PricingModal";
 import CopyEmail from "@/components/site/CopyEmail";
+import EmailText from "@/components/site/EmailText";
 import Button from "@/components/ui/Button";
 import Segmented from "@/components/ui/Segmented";
 import Stroke from "@/components/ui/Stroke";
@@ -19,6 +19,7 @@ import { SITE } from "@/lib/site";
 import { getStoredTheme, setStoredTheme, type Theme } from "@/lib/theme";
 import { getMotionPref, setMotionPref, type MotionPref } from "@/lib/motion";
 import DataControls from "@/components/settings/DataControls";
+import { signOutAndClear } from "@/lib/sign-out";
 
 const SECTIONS = [
   { id: "profile", label: "Profile" },
@@ -59,7 +60,6 @@ function Section({ id, title, description, children }: { id: string; title: stri
 }
 
 export default function SettingsPage() {
-  const router = useRouter();
   const { profile, subscription, loading, isPro } = useProfile();
   const [email, setEmail] = useState("");
   const [name, setName] = useState("");
@@ -188,8 +188,7 @@ export default function SettingsPage() {
   }
 
   async function signOut() {
-    await supabaseBrowser().auth.signOut();
-    router.push("/");
+    await signOutAndClear("/");
   }
 
   if (loading) {
@@ -355,8 +354,8 @@ export default function SettingsPage() {
           <Section id="help" title="Help and support" description="Stuck, found a bug, or think a mark is wrong? Write to us.">
             <div className="rounded-object border border-grayline bg-study-tint p-6">
               <p className="text-sm font-medium text-graytext">Support email</p>
-              <a href={`mailto:${SITE.contactEmail}`} className="mt-1 block break-all text-lg font-semibold underline-offset-4 hover:underline">
-                {SITE.contactEmail}
+              <a href={`mailto:${SITE.contactEmail}`} className="mt-1 block break-words text-lg font-semibold underline-offset-4 hover:underline">
+                <EmailText email={SITE.contactEmail} />
               </a>
               <div className="mt-5 flex flex-wrap gap-3">
                 <Button href={`mailto:${SITE.contactEmail}`}>Write an email</Button>
