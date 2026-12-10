@@ -3,7 +3,7 @@ import { supabaseAdmin } from "@/lib/supabase-server";
 
 export const resend = new Resend(process.env.RESEND_API_KEY);
 
-// Until studyraven.ai is verified in Resend, fall back to their shared test
+// Until studyravenai.com is verified in Resend, fall back to their shared test
 // address so sends don't silently fail. Set RESEND_FROM_EMAIL once verified.
 const FROM = process.env.RESEND_FROM_EMAIL || "StudyRavenAI <onboarding@resend.dev>";
 

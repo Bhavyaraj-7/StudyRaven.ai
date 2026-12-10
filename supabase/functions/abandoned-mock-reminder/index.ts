@@ -4,7 +4,7 @@ import { createClient } from "https://esm.sh/@supabase/supabase-js@2";
 import { groqText } from "../_shared/groq.ts";
 import { emailShell, sendResend } from "../_shared/email.ts";
 
-const APP_URL = Deno.env.get("APP_URL") ?? "https://studyraven.ai";
+const APP_URL = Deno.env.get("APP_URL") ?? "https://www.studyravenai.com";
 const ABANDONED_AFTER_HOURS = 2;
 
 const SYSTEM = `You are a friendly study coach. Write a short HTML email body (under 100 words) nudging a student to go back and finish a mock test they started but never submitted. Warm, no guilt-tripping, one line encouraging them to finish while it's fresh. Output only HTML body content with <p> tags.`;
