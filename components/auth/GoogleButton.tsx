@@ -1,10 +1,157 @@
 "use client";
 
-import { useState } from "react";
+import Script from "next/script";
+import { useCallback, useEffect, useRef, useState } from "react";
 import { supabaseBrowser } from "@/lib/supabase";
 import { clearStudentData } from "@/lib/sign-out";
+import { friendlyAuthError } from "@/lib/auth-errors";
 
-export default function GoogleButton({ next = "/dashboard" }: { next?: string }) {
+/**
+ * "Continue with Google".
+ *
+ * With NEXT_PUBLIC_GOOGLE_CLIENT_ID set, this shows Google's own button
+ * (Google Identity Services). Google then signs the student in on our own
+ * site, so its screen names studyravenai.com instead of the Supabase project
+ * address (xxxx.supabase.co). The ID token goes to Supabase with
+ * signInWithIdToken.
+ *
+ * Without that variable, or if Google's script can't load (blocked, offline,
+ * old browser), it falls back to the original redirect sign-in, which works
+ * everywhere but shows the Supabase address.
+ */
+const CLIENT_ID = process.env.NEXT_PUBLIC_GOOGLE_CLIENT_ID?.trim() || "";
+const GSI_SRC = "https://accounts.google.com/gsi/client";
+const LOAD_TIMEOUT_MS = 6000;
+
+type CredentialResponse = { credential?: string };
+type Gsi = {
+  accounts: {
+    id: {
+      initialize: (options: Record<string, unknown>) => void;
+      renderButton: (parent: HTMLElement, options: Record<string, unknown>) => void;
+    };
+  };
+};
+
+function gsi(): Gsi | undefined {
+  return (window as unknown as { google?: Gsi }).google;
+}
+
+/** A fresh nonce for each attempt: Google gets the hash, Supabase the raw value. */
+async function makeNonce(): Promise<{ raw: string; hashed: string }> {
+  const raw = btoa(String.fromCharCode(...crypto.getRandomValues(new Uint8Array(32))));
+  const digest = await crypto.subtle.digest("SHA-256", new TextEncoder().encode(raw));
+  const hashed = Array.from(new Uint8Array(digest), (b) => b.toString(16).padStart(2, "0")).join("");
+  return { raw, hashed };
+}
+
+export default function GoogleButton({
+  next = "/dashboard",
+  onSignedIn,
+}: {
+  next?: string;
+  /** Runs after a Google Identity Services sign-in (routing, clean-up). */
+  onSignedIn?: () => void | Promise<void>;
+}) {
+  const [fallback, setFallback] = useState(!CLIENT_ID);
+  const toRedirect = useCallback(() => setFallback(true), []);
+  if (fallback) return <RedirectButton next={next} />;
+  return <GoogleIdentityButton next={next} onSignedIn={onSignedIn} onUnavailable={toRedirect} />;
+}
+
+function GoogleIdentityButton({
+  next,
+  onSignedIn,
+  onUnavailable,
+}: {
+  next: string;
+  onSignedIn?: () => void | Promise<void>;
+  onUnavailable: () => void;
+}) {
+  const slot = useRef<HTMLDivElement>(null);
+  const nonce = useRef("");
+  const [rendered, setRendered] = useState(false);
+  const [busy, setBusy] = useState(false);
+  const [error, setError] = useState<string | null>(null);
+
+  const render = useCallback(async () => {
+    const google = gsi();
+    const el = slot.current;
+    if (!google || !el) return;
+    const { raw, hashed } = await makeNonce();
+    nonce.current = raw;
+    google.accounts.id.initialize({
+      client_id: CLIENT_ID,
+      nonce: hashed,
+      ux_mode: "popup",
+      context: "signin",
+      auto_select: false,
+      itp_support: true,
+      use_fedcm_for_button: true,
+      callback: async (response: CredentialResponse) => {
+        if (!response.credential) return;
+        setBusy(true);
+        setError(null);
+        // Whoever used this browser before may not have signed out.
+        clearStudentData({ keepPlans: true });
+        const { error: err } = await supabaseBrowser().auth.signInWithIdToken({
+          provider: "google",
+          token: response.credential,
+          nonce: nonce.current,
+        });
+        if (err) {
+          setError(friendlyAuthError(err.message) || err.message);
+          setBusy(false);
+          void render(); // a nonce is single use
+          return;
+        }
+        if (onSignedIn) await onSignedIn();
+        else window.location.assign(next);
+      },
+    });
+    const dark = document.documentElement.classList.contains("dark");
+    el.replaceChildren();
+    google.accounts.id.renderButton(el, {
+      type: "standard",
+      theme: dark ? "filled_black" : "outline",
+      size: "large",
+      text: "continue_with",
+      shape: "rectangular",
+      logo_alignment: "center",
+      // Google's button is 200 to 400 px wide.
+      width: Math.round(Math.max(200, Math.min(400, el.parentElement?.clientWidth ?? 400))),
+    });
+    setRendered(true);
+  }, [next, onSignedIn]);
+
+  // If Google's script never arrives, use the redirect sign-in instead.
+  useEffect(() => {
+    if (rendered) return;
+    const t = setTimeout(onUnavailable, LOAD_TIMEOUT_MS);
+    return () => clearTimeout(t);
+  }, [rendered, onUnavailable]);
+
+  return (
+    <div>
+      <Script src={GSI_SRC} strategy="afterInteractive" onReady={() => void render()} onError={onUnavailable} />
+      <div className="flex min-h-[44px] justify-center">
+        <div ref={slot} aria-busy={busy} className={busy ? "pointer-events-none opacity-50" : undefined} />
+      </div>
+      {busy && <div className="mt-2 text-center text-xs text-graytext">Signing you in...</div>}
+      {error && (
+        <div className="mt-2 text-xs text-danger">
+          {error}{" "}
+          <button type="button" onClick={onUnavailable} className="font-semibold underline underline-offset-4">
+            Try the other Google sign-in
+          </button>
+        </div>
+      )}
+    </div>
+  );
+}
+
+/** The original sign-in: a full-page redirect through Supabase. */
+function RedirectButton({ next }: { next: string }) {
   const [loading, setLoading] = useState(false);
   const [error, setError] = useState<string | null>(null);
 
