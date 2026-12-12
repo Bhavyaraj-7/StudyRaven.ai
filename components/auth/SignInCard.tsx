@@ -128,7 +128,7 @@ export default function SignInCard({ mode, redirect, initialError }: { mode: "lo
               </div>
             </div>
           ) : (
-            <GoogleButton next={mode === "signup" ? "/onboarding" : redirect} />
+            <GoogleButton next={mode === "signup" ? "/onboarding" : redirect} onSignedIn={landing} />
           )}
         </div>
       )}

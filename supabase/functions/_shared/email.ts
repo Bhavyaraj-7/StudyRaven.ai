@@ -19,7 +19,7 @@ export function emailShell(title: string, body: string, appUrl: string) {
 </body></html>`;
 }
 
-// Until studyraven.ai is verified in Resend, fall back to their shared test
+// Until studyravenai.com is verified in Resend, fall back to their shared test
 // address so sends don't silently fail. Set RESEND_FROM_EMAIL once verified.
 const FROM = Deno.env.get("RESEND_FROM_EMAIL") || "StudyRavenAI <onboarding@resend.dev>";
 

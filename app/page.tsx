@@ -19,6 +19,7 @@ import HeroPaper from "@/components/landing/HeroPaper";
 import Button from "@/components/ui/Button";
 import Reveal from "@/components/ui/Reveal";
 import SiteFooter from "@/components/site/SiteFooter";
+import SiteJsonLd from "@/components/seo/SiteJsonLd";
 import AccountDeletedNotice from "@/components/site/AccountDeletedNotice";
 
 const HEADLINE = "Study plans and marked mock tests for IGCSE and IB.";
@@ -30,6 +31,7 @@ const d = (ms: number) => ({ "--delay": `${ms}ms` }) as React.CSSProperties;
 export default function Landing() {
   return (
     <main className="overflow-x-hidden bg-paper text-ink">
+      <SiteJsonLd />
       <div aria-hidden className="scroll-progress" />
       <StickyNav />
       <AccountDeletedNotice />
