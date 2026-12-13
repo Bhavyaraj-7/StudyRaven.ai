@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { cleanPath, groupOf, isBot, labelOf, sourceOf } from "../../lib/analytics/source";
+import { cleanPath, groupOf, isBot, isVisitRow, labelOf, sourceOf, VISIT_NEW, VISIT_RETURN } from "../../lib/analytics/source";
 
 const OWN = "www.studyravenai.com";
 
@@ -38,5 +38,12 @@ describe("where visits come from", () => {
     expect(isBot("Googlebot/2.1")).toBe(true);
     expect(isBot("WhatsApp/2.23 A")).toBe(true);
     expect(isBot("Mozilla/5.0 (iPhone) Safari/604.1")).toBe(false);
+  });
+  it("keeps visit markers apart from real pages", () => {
+    expect(isVisitRow(VISIT_NEW)).toBe(true);
+    expect(isVisitRow(VISIT_RETURN)).toBe(true);
+    expect(isVisitRow("/")).toBe(false);
+    // A browser can't post a marker as a page path.
+    expect(cleanPath(VISIT_NEW)).toBeNull();
   });
 });

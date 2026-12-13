@@ -33,7 +33,7 @@ export default async function AdminAeo({ searchParams }: { searchParams: { days?
           <Card title="By assistant">
             <BarList rows={a.sources.map((s) => ({ label: s.label, value: s.value }))} empty="No AI-assistant visits yet." />
           </Card>
-          <Card title="Pages AI answers link to" sub="What assistants find worth citing">
+          <Card title="Pages visitors from AI answers read" sub="Page views from people who arrived from an assistant">
             <BarList rows={a.landing} empty="No AI-assistant visits yet." />
           </Card>
         </div>

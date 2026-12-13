@@ -27,11 +27,15 @@ export default function Track() {
     const path = cleanPath(pathname || "/");
     try {
       let source = sessionStorage.getItem(SESSION_KEY);
+      // The first page of a browser session is one visit: "new" if this
+      // browser has never been here, "return" otherwise.
+      let visit: "new" | "return" | null = null;
       if (!source) {
         const params = new URLSearchParams(window.location.search);
         source = sourceOf(document.referrer, params.get("utm_source"), window.location.hostname);
         sessionStorage.setItem(SESSION_KEY, source);
-        if (!localStorage.getItem(FIRST_TOUCH)) {
+        visit = localStorage.getItem(FIRST_TOUCH) ? "return" : "new";
+        if (visit === "new") {
           localStorage.setItem(
             FIRST_TOUCH,
             JSON.stringify({
@@ -45,7 +49,7 @@ export default function Track() {
         }
       }
       if (path) {
-        const body = JSON.stringify({ path, source });
+        const body = JSON.stringify(visit ? { path, source, visit } : { path, source });
         if (!navigator.sendBeacon?.("/api/track", new Blob([body], { type: "application/json" }))) {
           fetch("/api/track", { method: "POST", body, keepalive: true, headers: { "Content-Type": "application/json" } }).catch(() => {});
         }

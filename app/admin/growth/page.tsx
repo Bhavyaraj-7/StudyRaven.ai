@@ -13,7 +13,7 @@ export default async function AdminGrowth({ searchParams }: { searchParams: { da
   return (
     <AdminShell current="growth" days={r.days} title="Growth" intro="How fast StudyRavenAI is growing: visits, new students and revenue." openFlags={r.health.openFlags}>
       <div className="grid grid-cols-2 gap-3 md:grid-cols-4">
-        <StatTile label="Visits" value={k.visits} delta={k.visitsDelta} />
+        <StatTile label={r.visitLabel} value={k.visits} delta={k.visitsDelta} />
         <StatTile label="New students" value={k.newStudents} delta={k.newStudentsDelta} />
         <StatTile label="All students" value={k.allStudents} hint="Since launch" />
         <StatTile label="Yearly revenue run rate" value={k.arr} kind="inr" hint="Monthly estimate × 12" />
@@ -23,8 +23,8 @@ export default async function AdminGrowth({ searchParams }: { searchParams: { da
           <Card title="New students per day">
             <LineChart data={r.daily.signups} label="New students" />
           </Card>
-          <Card title="Visits per day">
-            <LineChart data={r.daily.visits} label="Visits" />
+          <Card title={`${r.visitLabel} per day`}>
+            <LineChart data={r.daily.visits} label={r.visitLabel} />
           </Card>
         </div>
       </Group>

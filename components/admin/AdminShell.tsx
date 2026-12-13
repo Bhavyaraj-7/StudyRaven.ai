@@ -111,8 +111,9 @@ export default function AdminShell({
         <div className="mt-6">{children}</div>
 
         <p className="mt-10 text-xs text-graymute">
-          Visits are counted per page and source only: no IP addresses, cookies or third-party trackers, and nothing under Do Not
-          Track. Revenue is an estimate from plan prices; Razorpay is the source of truth.
+          Visits and page views are counted by page and source only: no IP addresses, cookies or third-party trackers, and nothing
+          under Do Not Track. Team accounts in staff_roles are left out of student numbers. Revenue is an estimate from plan prices;
+          Razorpay is the source of truth.
         </p>
       </div>
     </main>
