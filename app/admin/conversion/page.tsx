@@ -22,8 +22,12 @@ export default async function AdminConversion({ searchParams }: { searchParams: 
       <div className="grid grid-cols-2 gap-3 md:grid-cols-4">
         <StatTile label="Pro now" value={k.pro} delta={k.newProDelta} hint={`${k.newPro} new this period`} />
         <StatTile label="Free → Pro" value={k.proShare} kind="pct" hint="Share of all students" />
-        <StatTile label="Visit → sign-up" value={s[1].fromPrevious} kind="pct" />
+        <StatTile label={`${s[0].label} → sign-up`} value={s[1].fromPrevious} kind="pct" hint="Sign-ups this period" />
         <StatTile label="Monthly revenue" value={k.mrr} kind="inr" hint="Estimate from plan prices" />
+        <StatTile label="Activation" value={k.activation} kind="pct" hint="New students who took a mock" />
+        <StatTile label="Days to first mock" value={k.daysToFirstMock} kind="dec" hint="Median, new students" />
+        <StatTile label="Week-1 retention" value={k.weekOneRetention} kind="pct" hint="Came back in their second week" />
+        <StatTile label="Revenue per student" value={k.allStudents ? k.mrr / k.allStudents : null} kind="inr" hint="Monthly estimate ÷ all students" />
       </div>
       <Group title="Funnel">
         <div className="grid gap-4 lg:grid-cols-[3fr_2fr]">
@@ -36,7 +40,7 @@ export default async function AdminConversion({ searchParams }: { searchParams: 
           <Card title="Step by step">
             <dl className="grid grid-cols-2 gap-3 text-sm">
               {[
-                ["Visit → sign-up", s[1].fromPrevious],
+                [`${s[0].label} → sign-up`, s[1].fromPrevious],
                 ["Sign-up → onboarded", s[2].fromPrevious],
                 ["Onboarded → first mock", s[3].fromPrevious],
                 ["First mock → Pro", s[4].fromPrevious],

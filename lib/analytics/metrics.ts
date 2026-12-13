@@ -35,6 +35,9 @@ export interface Student {
   created_at: string;
   grade: number | null;
   acquisition: { source?: string; campaign?: string | null } | null;
+  curriculum?: string | null;
+  /** Only loaded for the admin Students page. */
+  name?: string;
 }
 export interface Sub {
   user_id: string;
@@ -159,4 +162,84 @@ export function cohorts(students: Student[], activity: { user_id: string; at: st
 /** Change against the previous period of the same length, as a share (null when there's no base). */
 export function change(current: number, previous: number): number | null {
   return previous > 0 ? (current - previous) / previous : null;
+}
+
+/** Running total over the range, starting from everything before it. */
+export function cumulative(series: { day: string; value: number }[], start: number): { day: string; value: number }[] {
+  let n = start;
+  return series.map((d) => ({ day: d.day, value: (n += d.value) }));
+}
+
+/** A bucket covers min (inclusive) up to max (exclusive). */
+export interface Bucket {
+  label: string;
+  min: number;
+  max: number;
+}
+
+export function histogram(values: number[], buckets: Bucket[]): { label: string; value: number }[] {
+  return buckets.map((b) => ({ label: b.label, value: values.filter((v) => v >= b.min && v < b.max).length }));
+}
+
+export function median(values: number[]): number | null {
+  if (!values.length) return null;
+  const s = [...values].sort((a, b) => a - b);
+  const m = Math.floor(s.length / 2);
+  return s.length % 2 ? s[m] : (s[m - 1] + s[m]) / 2;
+}
+
+/** Distinct students active on each IST day of the range. */
+export function dailyActive(activity: { user_id: string; at: string }[], range: string[]): { day: string; value: number }[] {
+  const sets = new Map<string, Set<string>>(range.map((d) => [d, new Set()]));
+  for (const a of activity) sets.get(istDay(a.at))?.add(a.user_id);
+  return range.map((day) => ({ day, value: sets.get(day)!.size }));
+}
+
+/** Counts by IST weekday (Monday first) and hour: 7 rows of 24. */
+export function weekHourGrid(times: string[]): number[][] {
+  const grid = Array.from({ length: 7 }, () => Array<number>(24).fill(0));
+  for (const t of times) {
+    const ms = Date.parse(t);
+    if (Number.isNaN(ms)) continue;
+    const d = new Date(ms + 5.5 * 3600_000);
+    grid[(d.getUTCDay() + 6) % 7][d.getUTCHours()]++;
+  }
+  return grid;
+}
+
+/** New students per week (Monday start, IST), oldest first, zero weeks kept. */
+export function weeklyCount(dates: string[], weeks: number, now: Date): { week: string; value: number }[] {
+  const thisWeek = weekStart(now.toISOString());
+  const list = Array.from({ length: weeks }, (_, i) => new Date(Date.parse(thisWeek) - (weeks - 1 - i) * 7 * DAY).toISOString().slice(0, 10));
+  const counts = new Map<string, number>(list.map((w) => [w, 0]));
+  for (const d of dates) {
+    const w = weekStart(d);
+    if (counts.has(w)) counts.set(w, counts.get(w)! + 1);
+  }
+  return list.map((week) => ({ week, value: counts.get(week)! }));
+}
+
+/** Week-1 retention: of students in cohorts old enough, the share active in their second week (size-weighted). */
+export function weekOneRetention(list: Cohort[]): number | null {
+  let size = 0;
+  let kept = 0;
+  for (const c of list) {
+    const r = c.retained[1];
+    if (r === null || r === undefined) continue;
+    size += c.size;
+    kept += r * c.size;
+  }
+  return size ? kept / size : null;
+}
+
+/** Count and average (0–1) per key, biggest group first. */
+export function groupAverage(rows: { key: string; value: number }[]): { label: string; count: number; avg: number }[] {
+  const m = new Map<string, { n: number; sum: number }>();
+  for (const r of rows) {
+    const g = m.get(r.key) ?? { n: 0, sum: 0 };
+    g.n++;
+    g.sum += r.value;
+    m.set(r.key, g);
+  }
+  return [...m.entries()].map(([label, g]) => ({ label, count: g.n, avg: g.sum / g.n })).sort((a, b) => b.count - a.count);
 }

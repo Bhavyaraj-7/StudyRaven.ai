@@ -205,8 +205,20 @@ export function BarList({ rows, kind = "int", empty }: { rows: { label: string; 
   );
 }
 
-/** Vertical columns (e.g. weekly actives), per-column tooltip, value on the last cap. */
-export function Columns({ data, label }: { data: { label: string; value: number }[]; label: string }) {
+/** Vertical columns (e.g. weekly actives, a histogram), per-column tooltip, value on the last cap. */
+export function Columns({
+  data,
+  label,
+  xLabel = "Week",
+  allLabels = false,
+}: {
+  data: { label: string; value: number }[];
+  label: string;
+  /** Heading for the first column of the number table. */
+  xLabel?: string;
+  /** Label every column (for a few buckets) instead of just the ends. */
+  allLabels?: boolean;
+}) {
   const [hover, setHover] = useState<number | null>(null);
   const max = niceMax(Math.max(0, ...data.map((d) => d.value)));
   const W = 640;
@@ -241,12 +253,12 @@ export function Columns({ data, label }: { data: { label: string; value: number 
                   className="grow-col"
                 />
               )}
-              {(hover === i || i === data.length - 1) && (
+              {(hover === i || i === data.length - 1 || allLabels) && (
                 <text x={cx} y={top - 5} textAnchor="middle" fontSize="11" fontWeight="600" fill="rgb(var(--ink))">
                   {fmt(d.value)}
                 </text>
               )}
-              {(i === 0 || i === data.length - 1) && (
+              {(allLabels || i === 0 || i === data.length - 1) && (
                 <text x={cx} y={H - 6} textAnchor="middle" fontSize="11" fill="rgb(var(--graymute))">
                   {d.label}
                 </text>
@@ -255,7 +267,7 @@ export function Columns({ data, label }: { data: { label: string; value: number 
           );
         })}
       </svg>
-      <Table head={["Week", label]} rows={data.map((d) => [d.label, fmt(d.value)])} />
+      <Table head={[xLabel, label]} rows={data.map((d) => [d.label, fmt(d.value)])} />
     </div>
   );
 }
@@ -318,6 +330,82 @@ export function CohortHeatmap({ cohorts }: { cohorts: { week: string; size: numb
           100%
         </span>
       </div>
+    </div>
+  );
+}
+
+const DAYS = ["Mon", "Tue", "Wed", "Thu", "Fri", "Sat", "Sun"];
+const hourName = (h: number) => (h === 0 ? "12am" : h < 12 ? `${h}am` : h === 12 ? "12pm" : `${h - 12}pm`);
+
+/** When things happen: IST weekday by hour, one hue from light to dark, a tooltip per cell. */
+export function WeekHourHeatmap({ grid, label }: { grid: number[][]; label: string }) {
+  const [tip, setTip] = useState<string | null>(null);
+  const max = Math.max(1, ...grid.flat());
+  const total = grid.flat().reduce((n, v) => n + v, 0);
+  let best = { d: 0, h: 0, v: 0 };
+  grid.forEach((row, d) => row.forEach((v, h) => v > best.v && (best = { d, h, v })));
+  if (!total) return <p className="text-sm text-graytext">Nothing recorded in this period yet.</p>;
+  const shade = (v: number) => (v ? `rgb(var(--accent) / ${0.12 + (0.88 * v) / max})` : "rgb(var(--paper-2))");
+  return (
+    <div>
+      <p className="mb-3 text-sm">
+        Busiest: <span className="font-semibold">{DAYS[best.d]} {hourName(best.h)}</span>
+        <span className="text-graytext"> ({fmt(best.v)} of {fmt(total)})</span>
+      </p>
+      <div className="overflow-x-auto">
+        <table className="w-full min-w-[620px] table-fixed border-separate border-spacing-[2px] text-xs" aria-label={`${label} by day and hour, India time`}>
+          <thead>
+            <tr className="text-graymute">
+              <th className="w-10" />
+              {Array.from({ length: 24 }, (_, h) => (
+                <th key={h} className="whitespace-nowrap px-0 text-left font-medium">
+                  {h % 3 === 0 ? hourName(h) : ""}
+                </th>
+              ))}
+            </tr>
+          </thead>
+          <tbody>
+            {grid.map((row, d) => (
+              <tr key={DAYS[d]}>
+                <th className="pr-2 text-left font-medium text-graytext">{DAYS[d]}</th>
+                {row.map((v, h) => {
+                  const text = `${DAYS[d]} ${hourName(h)}: ${fmt(v)} ${label.toLowerCase()}`;
+                  return (
+                    <td
+                      key={h}
+                      tabIndex={v ? 0 : -1}
+                      aria-label={text}
+                      onPointerEnter={() => setTip(text)}
+                      onFocus={() => setTip(text)}
+                      onPointerLeave={() => setTip(null)}
+                      className="h-6 min-w-[20px] rounded-[2px]"
+                      style={{ background: shade(v) }}
+                    />
+                  );
+                })}
+              </tr>
+            ))}
+          </tbody>
+        </table>
+      </div>
+      <div className="mt-2 flex flex-wrap items-center justify-between gap-2 text-xs text-graytext">
+        <span aria-live="polite">{tip ?? "India time. Darker means more."}</span>
+        <span className="flex items-center gap-1">
+          Fewer
+          {[0.15, 0.35, 0.55, 0.75, 1].map((v) => (
+            <span key={v} className="inline-block h-3 w-4 rounded-[2px]" style={{ background: `rgb(var(--accent) / ${0.12 + 0.88 * v})` }} />
+          ))}
+          More
+        </span>
+      </div>
+      <Table
+        head={["Day", "Total", "Busiest hour"]}
+        rows={grid.map((row, d) => {
+          const top = row.reduce((bi, v, i) => (v > row[bi] ? i : bi), 0);
+          const sum = row.reduce((n, v) => n + v, 0);
+          return [DAYS[d], fmt(sum), sum ? hourName(top) : "–"];
+        })}
+      />
     </div>
   );
 }

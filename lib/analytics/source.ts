@@ -116,3 +116,12 @@ const BOT = /bot|crawl|spider|slurp|preview|facebookexternalhit|whatsapp\/|headl
 export function isBot(ua: string | null): boolean {
   return !ua || BOT.test(ua);
 }
+
+/**
+ * Rows in page_views_daily with these paths count visits (one per browser
+ * session), not pages. "new" means this browser hadn't been here before.
+ * Real paths always start with "/", so these can't clash with a page.
+ */
+export const VISIT_NEW = "(visit:new)";
+export const VISIT_RETURN = "(visit:return)";
+export const isVisitRow = (path: string): boolean => path === VISIT_NEW || path === VISIT_RETURN;
