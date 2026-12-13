@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { byCampaign, bySource, change, cohorts, daily, dayRange, funnel, istDay, mrrEstimate, weeklyActive, type Student, type Sub } from "../../lib/analytics/metrics";
+import { byCampaign, bySource, change, cohorts, cumulative, daily, dailyActive, dayRange, funnel, groupAverage, histogram, istDay, median, mrrEstimate, weekHourGrid, weeklyActive, weeklyCount, weekOneRetention, type Student, type Sub } from "../../lib/analytics/metrics";
 
 const now = new Date("2026-12-02T06:00:00Z"); // a Wednesday in IST
 
@@ -54,5 +54,51 @@ describe("admin metrics", () => {
   it("reports change only when there is a base", () => {
     expect(change(15, 10)).toBe(0.5);
     expect(change(3, 0)).toBeNull();
+  });
+});
+
+describe("deeper admin metrics", () => {
+  it("builds a running total, histograms and medians", () => {
+    expect(cumulative([{ day: "a", value: 2 }, { day: "b", value: 0 }, { day: "c", value: 3 }], 10).map((d) => d.value)).toEqual([12, 12, 15]);
+    const buckets = [
+      { label: "low", min: 0, max: 50 },
+      { label: "high", min: 50, max: Infinity },
+    ];
+    expect(histogram([0, 49.9, 50, 100], buckets).map((b) => b.value)).toEqual([2, 2]);
+    expect(median([])).toBeNull();
+    expect(median([3, 1, 2])).toBe(2);
+    expect(median([4, 1, 2, 3])).toBe(2.5);
+  });
+  it("counts distinct students per IST day and places activity on an IST week-hour grid", () => {
+    const range = ["2026-12-01", "2026-12-02"];
+    const act = [
+      { user_id: "a", at: "2026-11-30T20:00:00Z" }, // 1:30am IST on 1 Dec
+      { user_id: "a", at: "2026-12-01T05:00:00Z" },
+      { user_id: "b", at: "2026-12-02T05:00:00Z" },
+    ];
+    expect(dailyActive(act, range).map((d) => d.value)).toEqual([1, 1]);
+    const grid = weekHourGrid(["2026-11-30T20:00:00Z"]); // Tuesday 1am IST
+    expect(grid[1][1]).toBe(1);
+    expect(grid.flat().reduce((n, v) => n + v, 0)).toBe(1);
+  });
+  it("counts sign-ups per week and week-1 retention by cohort size", () => {
+    const weeks = weeklyCount(["2026-12-01T05:00:00Z", "2026-11-24T05:00:00Z", "2026-01-01T00:00:00Z"], 2, now);
+    expect(weeks).toEqual([
+      { week: "2026-11-23", value: 1 },
+      { week: "2026-11-30", value: 1 },
+    ]);
+    expect(
+      weekOneRetention([
+        { week: "w1", size: 10, retained: [1, 0.5, null] },
+        { week: "w2", size: 30, retained: [1, 0.1, null] },
+        { week: "w3", size: 5, retained: [1, null, null] },
+      ]),
+    ).toBeCloseTo((5 + 3) / 40);
+  });
+  it("averages per group, biggest first", () => {
+    expect(groupAverage([{ key: "Physics", value: 0.5 }, { key: "Maths", value: 1 }, { key: "Physics", value: 1 }])).toEqual([
+      { label: "Physics", count: 2, avg: 0.75 },
+      { label: "Maths", count: 1, avg: 1 },
+    ]);
   });
 });

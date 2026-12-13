@@ -4,6 +4,7 @@ import { cn } from "@/lib/utils";
 
 export const ADMIN_PAGES = [
   { slug: "", label: "Overview" },
+  { slug: "students", label: "Students" },
   { slug: "growth", label: "Growth" },
   { slug: "conversion", label: "Conversion" },
   { slug: "marketing", label: "Marketing" },
