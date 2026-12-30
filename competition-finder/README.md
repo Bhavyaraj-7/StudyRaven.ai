@@ -24,10 +24,15 @@ It is published as a private Claude artifact. It isn't part of the StudyRaven Ne
 
 ```bash
 node engine/engine.mjs find --queries 12 --verify 8 --credits 30
+node engine/engine.mjs find --ask "robotics for schools" --credits 60
+node engine/engine.mjs find --q "first search|second search" --skip "Name to leave out"
+node engine/engine.mjs find --names "Contest name@official-site.org"
 node engine/engine.mjs check --days 30 --credits 60
 node engine/engine.mjs feed --verify 3 --live live.json
 node --test engine/test.mjs
 ```
+
+`--ask` has a model turn a topic into 12 searches. Run at most two copies at once: Mesh allows 100 requests a minute, and the engine waits when it is told to slow down.
 
 The keys are read from `TAVILY_API_KEY` and `MESH_API_KEY`, or added by the cloud environment's proxy. They are never in this folder or in the page. Behind a proxy, put `NODE_USE_ENV_PROXY=1` in front.
 
@@ -35,7 +40,9 @@ The keys are read from `TAVILY_API_KEY` and `MESH_API_KEY`, or added by the clou
 
 ## Design
 
-Warm white page, floating white cards, orange only for the things that matter. The mood was asked for by the owner, after Collegize's public home page. The logo, the medal character, the running-track lines, the podium and all the code are original.
+Warm white page, floating white cards, orange only for the things that matter. The layout and the feel of the motion were asked for by the owner, after Collegize's public home page. The logo, the medal character, the running-track lines, the podium curtain, the words and all the code are original, and none of Collegize's own artwork, font or text is used.
+
+**How the motion works.** Every entrance is CSS, and every delay counts from the moment the page was opened (`--t`). So when the page is drawn again, for example after a tick, nothing plays twice. Things further down arrive when you reach them (`arm()`), the opening page's scenes follow the scroll (`scenes()`), and the podium that rises between big steps is `curtain()`. All of it switches off when the device asks for less motion.
 
 ## Which idea came from where
 
