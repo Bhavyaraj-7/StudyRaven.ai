@@ -1,6 +1,6 @@
 # Podium: a personal competition finder
 
-A private web app for one school student in India. It picks competitions that fit, plans them backwards from the deadline and keeps the results.
+A private app for one school student in India. It picks competitions that fit, plans them backwards from the deadline and keeps the results. It runs in the browser and can be installed as a desktop app from Claude.
 
 ## Files
 
@@ -8,9 +8,34 @@ A private web app for one school student in India. It picks competitions that fi
 |---|---|
 | `index.html` | Page shell and styles |
 | `app.js` | All the logic. Plain script, no build step |
-| `competitions.json` | One competition per line |
+| `competitions.json` | One competition per line. `panel` holds the quotes behind each checked fact |
+| `live.json` | The Live feed: contests from Brabble.ai, sorted by three AI models |
+| `engine/engine.mjs` | The search engine. Runs in the cloud session, never in the page |
+| `engine/test.mjs` | Tests for the engine |
 
 It is published as a private Claude artifact. It isn't part of the StudyRaven Next.js app and doesn't touch it.
+
+## The search engine
+
+1. **Search.** Tavily searches the web many times, by subject and by region.
+2. **Read.** Three AI models from three companies (Claude, GPT and Gemini, through Mesh API) each read the same sources alone. Every fact they give must come with a quote.
+3. **Agree.** Code checks that the quote really is in the source. A fact is kept only when at least two models agree.
+4. **Review.** The engine only writes a report. Someone reads each quote before anything changes in `competitions.json`, because three models can agree and still be wrong. On the first run they agreed on a date that was for judges, and on rules for the US version of a contest.
+
+```bash
+node engine/engine.mjs find --queries 12 --verify 8 --credits 30
+node engine/engine.mjs check --days 30 --credits 60
+node engine/engine.mjs feed --verify 3 --live live.json
+node --test engine/test.mjs
+```
+
+The keys are read from `TAVILY_API_KEY` and `MESH_API_KEY`, or added by the cloud environment's proxy. They are never in this folder or in the page. Behind a proxy, put `NODE_USE_ENV_PROXY=1` in front.
+
+**Public source:** the [Brabble.ai](https://brabble.ai) RSS feed for school students, which is free to use with credit and a link back. The app shows both. Codeforces and Unstop pages aren't read automatically: Codeforces' `robots.txt` says no, and Unstop's terms weren't found.
+
+## Design
+
+Warm white page, floating white cards, orange only for the things that matter. The mood was asked for by the owner, after Collegize's public home page. The logo, the medal character, the running-track lines, the podium and all the code are original.
 
 ## Which idea came from where
 
@@ -24,7 +49,7 @@ These are ideas only. All the code, text and design here is original. The rival 
 | Student profile | EC Database |
 | Fee shown on the listing | MyMUN |
 
-Added here: the deadline track, explained match scores, weekly workload check, plans worked backwards from the deadline, true cost including later rounds, "finish by the night of" warnings, a message for the adult you need, the practice judge, and lines sized for university forms.
+Added here: the podium of three picks, the race to the deadline, Coach, live web search with a second look, quotes behind each fact, explained match scores, weekly workload check, plans worked backwards from the deadline, true cost including later rounds, "finish by the night of" warnings, a message for the adult you need, the practice judge, and lines sized for university forms.
 
 ## Rules for the data
 
@@ -34,6 +59,7 @@ Added here: the deadline track, explained match scores, weekly workload check, p
 4. Times carry the organiser's own time zone. The app converts them to Indian time.
 5. `hours` is always an estimate.
 6. Update `checked` whenever a record is checked again.
+7. Never put personal details in a search. The app sends only the topic, the interests and "a high school student in India".
 
 On 30 December 2026 every listing was read through a search engine, because most organiser sites could not be opened from the build environment. The app says so on each listing and has a button to confirm it on the official page.
 

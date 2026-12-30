@@ -1,6 +1,6 @@
 # Progress
 
-**Where we are:** the direction changed on 30 December 2026. The founder approved the shortlist, then said the app is for personal use and asked for it to be built now. Phases 2 to 4 are set aside, and the app is in `../competition-finder/`. The notes below describe the research as it stood at STOP 1.
+**Where we are:** the direction changed on 30 December 2026. The founder approved the shortlist, then said the app is for personal use and asked for it to be built now. Phases 2 to 4 are set aside, and the app is in `../competition-finder/`. Version 2 (same day) has a new design, a search engine that uses Tavily and three AI models, a live feed from Brabble.ai, and a desktop app. The notes below describe the research as it stood at STOP 1.
 
 ## Done
 - `00-setup.md`, `00-questions.md`, `01-market-map.md`
