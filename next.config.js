@@ -1,3 +1,17 @@
+/** The one public address (lib/site.ts SITE.url). */
+const SITE_URL = "https://www.studyravenai.com";
+
+/** Production vercel.app hostnames that should send visitors to SITE_URL. */
+const VERCEL_HOSTS = ["study-raven.vercel.app"];
+
+/** First path segments that are never indexed (signed-in app, sign-in, staff, parent links). */
+const PRIVATE_SECTIONS = [
+  "dashboard", "subjects", "studio", "papers", "marks", "mocks", "snap", "fix", "flashcards", "focus",
+  "tracker", "log", "stats", "college", "schedule", "settings", "profile", "onboarding", "consent",
+  "parent", "review", "admin", "dev", "login", "signup", "forgot-password", "reset-password", "auth",
+  "welcome",
+];
+
 /** @type {import('next').NextConfig} */
 const nextConfig = {
   reactStrictMode: true,
@@ -17,12 +31,30 @@ const nextConfig = {
           { key: "Content-Security-Policy", value: "frame-ancestors 'none'; base-uri 'self'; object-src 'none'" },
         ],
       },
+      // Pages behind a login, sign-in pages and staff pages never belong in
+      // search results, even if a crawler reaches them through a link.
+      {
+        source: `/:section(${PRIVATE_SECTIONS.join("|")})/:rest*`,
+        headers: [{ key: "X-Robots-Tag", value: "noindex, nofollow" }],
+      },
     ];
   },
-  // /college-guide was a dead public path (404); send it to the college
-  // section on the landing page.
   async redirects() {
-    return [{ source: "/college-guide", destination: "/#college", permanent: true }];
+    return [
+      // /college-guide was a dead public path (404); send it to the college
+      // section on the landing page.
+      { source: "/college-guide", destination: "/#college", permanent: true },
+      // The production deployment's vercel.app address shows the same pages
+      // as studyravenai.com. One address per page, so search engines don't
+      // split the site in two. Preview deployments use other hostnames and
+      // are not affected.
+      ...VERCEL_HOSTS.map((value) => ({
+        source: "/:path*",
+        has: [{ type: "host", value }],
+        destination: `${SITE_URL}/:path*`,
+        permanent: true,
+      })),
+    ];
   },
   // While FLAG_ACCURACY_PAGE is off, /accuracy is a plain 404. The page
   // can't do this itself: a notFound() from a statically built page is

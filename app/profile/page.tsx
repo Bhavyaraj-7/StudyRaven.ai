@@ -7,7 +7,7 @@ import { activityByDay, currentStreak } from "@/lib/study-log";
 import { boardFromGoal, initials, milestones, targetFromGoal } from "@/lib/milestones";
 import { daysUntil } from "@/lib/utils";
 
-export const metadata: Metadata = { title: "Profile — StudyRavenAI" };
+export const metadata: Metadata = { title: "Profile" };
 
 export default async function ProfilePage() {
   const sb = supabaseServer();

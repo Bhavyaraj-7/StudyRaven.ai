@@ -10,7 +10,7 @@ import LogoMark from "@/components/brand/LogoMark";
 // database fetch and show a stale choice.
 export const dynamic = "force-dynamic";
 export const fetchCache = "force-no-store";
-export const metadata: Metadata = { title: "Weekly study summary — StudyRavenAI", robots: { index: false, follow: false } };
+export const metadata: Metadata = { title: "Weekly study summary", robots: { index: false, follow: false } };
 
 async function load(token: string): Promise<{ student: string; status: ParentStatus } | null> {
   const secret = linkSecret();

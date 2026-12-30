@@ -4,7 +4,7 @@ import LogoMark from "@/components/brand/LogoMark";
 import { SITE } from "@/lib/site";
 
 export const metadata: Metadata = {
-  title: "For school IT: allow StudyRavenAI sign-in — StudyRavenAI",
+  title: "For school IT: allow StudyRavenAI sign-in",
   description: "How a Google Workspace for Education admin can let students sign in to StudyRavenAI with their school Google account.",
 };
 

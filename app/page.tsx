@@ -21,6 +21,9 @@ import Reveal from "@/components/ui/Reveal";
 import SiteFooter from "@/components/site/SiteFooter";
 import SiteJsonLd from "@/components/seo/SiteJsonLd";
 import AccountDeletedNotice from "@/components/site/AccountDeletedNotice";
+import { HOME_DESCRIPTION, HOME_TITLE, pageMeta } from "@/lib/seo";
+
+export const metadata = { ...pageMeta({ title: HOME_TITLE, description: HOME_DESCRIPTION, path: "/" }), title: { absolute: HOME_TITLE } };
 
 const HEADLINE = "Study plans and marked mock tests for IGCSE and IB.";
 const d = (ms: number) => ({ "--delay": `${ms}ms` }) as React.CSSProperties;

@@ -1,22 +1,24 @@
-import type { Metadata } from "next";
 import Link from "next/link";
 import StickyNav from "@/components/landing/StickyNav";
 import SiteFooter from "@/components/site/SiteFooter";
 import Button from "@/components/ui/Button";
 import Reveal from "@/components/ui/Reveal";
 import { FEATURE_GROUPS, PRINCIPLES, type Access } from "@/content/features";
+import { isLive } from "@/lib/features-live";
+import { pageMeta } from "@/lib/seo";
 import { SITE } from "@/lib/site";
 import { cn } from "@/lib/utils";
 
-export const metadata: Metadata = {
-  title: "About — StudyRavenAI",
+export const metadata = pageMeta({
+  title: "About us and every feature, explained",
   description:
     "What StudyRavenAI is, who it's for, and a short guide to every feature: marked mocks, mark schemes, the AI tutor, Studio, flashcards, plans and the college guide.",
-};
+  path: "/about",
+});
 
 const slug = (s: string) => s.toLowerCase().replace(/[^a-z]+/g, "-");
 
-function AccessTag({ access }: { access: Access }) {
+function AccessTag({ access }: { access: Access | "Coming soon" }) {
   return (
     <span
       className={cn(
@@ -77,10 +79,14 @@ export default function AboutPage() {
                   <li key={f.name} className={cn("border-grayline py-5", i > 0 && "border-t")}>
                     <Reveal delayMs={Math.min(i, 4) * 60}>
                       <div className="flex flex-wrap items-center gap-x-3 gap-y-2">
-                        <Link href={f.href} className="text-lg font-semibold underline-offset-4 hover:underline">
-                          {f.name}
-                        </Link>
-                        <AccessTag access={f.access} />
+                        {isLive(f) ? (
+                          <Link href={f.href} className="text-lg font-semibold underline-offset-4 hover:underline">
+                            {f.name}
+                          </Link>
+                        ) : (
+                          <span className="text-lg font-semibold">{f.name}</span>
+                        )}
+                        <AccessTag access={isLive(f) ? f.access : "Coming soon"} />
                       </div>
                       <p className="mt-2 max-w-[64ch] text-graytext">{f.brief}</p>
                     </Reveal>

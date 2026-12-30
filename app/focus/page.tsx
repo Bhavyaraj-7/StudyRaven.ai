@@ -104,7 +104,7 @@ export default function FocusPage() {
   }, [endsAt, finish]);
 
   useEffect(() => {
-    document.title = running ? `${String(Math.floor(left / 60)).padStart(2, "0")}:${String(left % 60).padStart(2, "0")} · Focus` : "Focus — StudyRavenAI";
+    document.title = running ? `${String(Math.floor(left / 60)).padStart(2, "0")}:${String(left % 60).padStart(2, "0")} · Focus` : "Focus | StudyRavenAI";
   }, [left, running]);
 
   function toggle() {

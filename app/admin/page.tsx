@@ -8,7 +8,7 @@ import { adminReport } from "@/lib/analytics/admin";
 
 export const dynamic = "force-dynamic";
 export const fetchCache = "force-no-store";
-export const metadata: Metadata = { title: "Admin — StudyRavenAI", robots: { index: false, follow: false } };
+export const metadata: Metadata = { title: "Admin", robots: { index: false, follow: false } };
 
 const pct = (n: number | null) => (n === null ? "–" : `${Math.round(n * 100)}%`);
 
