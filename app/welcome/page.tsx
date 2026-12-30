@@ -2,11 +2,12 @@ import type { Metadata } from "next";
 import StickyNav from "@/components/landing/StickyNav";
 import SiteFooter from "@/components/site/SiteFooter";
 import WelcomeWatch from "@/components/welcome/WelcomeWatch";
+import { NOINDEX } from "@/lib/seo";
 
 export const metadata: Metadata = {
-  title: "Welcome film — StudyRavenAI",
+  title: "Welcome film",
   description: "A nine-second welcome to StudyRavenAI: an answer marked tick by tick against the mark scheme.",
-  alternates: { canonical: "/welcome" },
+  robots: NOINDEX,
 };
 
 /** The welcome film on its own page, so anyone can watch (or rewatch) it any time. */

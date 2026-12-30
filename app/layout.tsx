@@ -3,6 +3,7 @@ import { Manrope, Newsreader } from "next/font/google";
 import { Suspense } from "react";
 import NavProgress from "@/components/layout/NavProgress";
 import GridOverlay from "@/components/dev/GridOverlay";
+import { HOME_DESCRIPTION, HOME_TITLE } from "@/lib/seo";
 import { SITE } from "@/lib/site";
 import { THEME_SCRIPT } from "@/lib/theme";
 import "./globals.css";
@@ -29,16 +30,16 @@ export const viewport: Viewport = {
   ],
 };
 
-const DESCRIPTION =
-  "Study plans and AI-marked mock tests for IGCSE and IB students in Grades 8–12, plus a college guide.";
-
+// Page titles read "<page> | StudyRavenAI". Pages without their own
+// canonical URL get none (a canonical here would point every page at "/").
 export const metadata: Metadata = {
-  title: "StudyRavenAI: study plans and marked mocks for IGCSE and IB",
-  description: DESCRIPTION,
+  title: { default: HOME_TITLE, template: "%s | StudyRavenAI" },
+  description: HOME_DESCRIPTION,
   metadataBase: new URL(SITE.url),
+  applicationName: "StudyRavenAI",
   openGraph: {
-    title: "StudyRavenAI",
-    description: DESCRIPTION,
+    title: HOME_TITLE,
+    description: HOME_DESCRIPTION,
     type: "website",
     siteName: "StudyRavenAI",
     locale: "en_IN",

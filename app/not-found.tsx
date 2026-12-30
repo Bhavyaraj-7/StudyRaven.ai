@@ -3,7 +3,7 @@ import Link from "next/link";
 import CrewSays from "@/components/crew/CrewSays";
 import Button from "@/components/ui/Button";
 
-export const metadata: Metadata = { title: "Page not found — StudyRavenAI", robots: { index: false, follow: false } };
+export const metadata: Metadata = { title: "Page not found", robots: { index: false, follow: false } };
 
 /** A link that goes nowhere: say so and point somewhere useful. */
 export default function NotFound() {

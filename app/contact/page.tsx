@@ -1,4 +1,3 @@
-import type { Metadata } from "next";
 import Link from "next/link";
 import { CreditCard, GraduationCap, LifeBuoy, PenLine, ShieldCheck, Users, type LucideIcon } from "lucide-react";
 import StickyNav from "@/components/landing/StickyNav";
@@ -7,12 +6,14 @@ import CopyEmail from "@/components/site/CopyEmail";
 import EmailText from "@/components/site/EmailText";
 import Button from "@/components/ui/Button";
 import Reveal from "@/components/ui/Reveal";
+import { pageMeta } from "@/lib/seo";
 import { SITE } from "@/lib/site";
 
-export const metadata: Metadata = {
-  title: "Contact — StudyRavenAI",
+export const metadata = pageMeta({
+  title: "Contact support",
   description: "Email StudyRavenAI support about your account, billing, your data, a mark you think is wrong, or anything else.",
-};
+  path: "/contact",
+});
 
 const mailto = (subject: string) => `mailto:${SITE.contactEmail}?subject=${encodeURIComponent(subject)}`;
 

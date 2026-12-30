@@ -1,20 +1,39 @@
+import { readFileSync } from "node:fs";
+import { join } from "node:path";
 import type { MetadataRoute } from "next";
 import { flag } from "@/lib/flags";
-import { SITE } from "@/lib/site";
+import { PAGE_UPDATED, absoluteUrl, legalUpdated } from "@/lib/seo";
 
-/** Public pages only: everything behind a login stays out. */
+type Entry = MetadataRoute.Sitemap[number];
+
+function legal(name: "privacy" | "terms" | "refunds"): string | undefined {
+  try {
+    return legalUpdated(readFileSync(join(process.cwd(), "content", "legal", `${name}.md`), "utf8"));
+  } catch {
+    return undefined;
+  }
+}
+
+/**
+ * Public pages that should appear in search, each with the date its content
+ * really last changed (not the build time, which tells Google nothing).
+ * Sign-in pages, the welcome film and everything behind a login stay out.
+ */
 export default function sitemap(): MetadataRoute.Sitemap {
-  const now = new Date();
-  const pages: [string, number, MetadataRoute.Sitemap[number]["changeFrequency"]][] = [
-    ["/", 1, "weekly"],
-    ["/about", 0.8, "monthly"],
-    ["/welcome", 0.6, "monthly"],
-    ["/signup", 0.6, "yearly"],
-    ["/contact", 0.5, "yearly"],
-    ["/privacy", 0.3, "yearly"],
-    ["/terms", 0.3, "yearly"],
-    ["/refunds", 0.3, "yearly"],
+  const pages: [string, number, Entry["changeFrequency"], string | undefined][] = [
+    ["/", 1, "weekly", PAGE_UPDATED["/"]],
+    ["/about", 0.8, "monthly", PAGE_UPDATED["/about"]],
+    ["/faq", 0.8, "monthly", PAGE_UPDATED["/faq"]],
+    ["/contact", 0.5, "yearly", PAGE_UPDATED["/contact"]],
+    ["/privacy", 0.3, "yearly", legal("privacy")],
+    ["/terms", 0.3, "yearly", legal("terms")],
+    ["/refunds", 0.3, "yearly", legal("refunds")],
   ];
-  if (flag("FLAG_ACCURACY_PAGE")) pages.splice(2, 0, ["/accuracy", 0.7, "weekly"]);
-  return pages.map(([path, priority, changeFrequency]) => ({ url: `${SITE.url}${path === "/" ? "" : path}`, lastModified: now, changeFrequency, priority }));
+  if (flag("FLAG_ACCURACY_PAGE")) pages.splice(3, 0, ["/accuracy", 0.7, "weekly", PAGE_UPDATED["/accuracy"]]);
+  return pages.map(([path, priority, changeFrequency, updated]) => ({
+    url: absoluteUrl(path),
+    ...(updated ? { lastModified: updated } : {}),
+    changeFrequency,
+    priority,
+  }));
 }

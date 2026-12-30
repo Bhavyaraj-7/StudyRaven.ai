@@ -1,15 +1,16 @@
-import type { Metadata } from "next";
 import Link from "next/link";
 import { notFound } from "next/navigation";
 import { flag } from "@/lib/flags";
+import { pageMeta } from "@/lib/seo";
 import { supabaseAdmin } from "@/lib/supabase-server";
 import { DEFAULT_BAR, pct } from "@/lib/accuracy/metrics";
 
 export const revalidate = 600;
-export const metadata: Metadata = {
-  title: "Marking accuracy — StudyRavenAI",
+export const metadata = pageMeta({
+  title: "Marking accuracy",
   description: "How closely StudyRavenAI's AI marking agrees with teachers marking the same answers blind. Real, measured numbers only.",
-};
+  path: "/accuracy",
+});
 
 interface Run {
   id: string;
