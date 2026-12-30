@@ -23,8 +23,8 @@ const left = d => { const h = (d - now()) / 36e5; if (h < 0) return 'Passed'; if
 const many = (n, w) => n + ' ' + w + (n === 1 ? '' : 's');
 
 /* ---------- money ---------- */
-const FX = { INR: 1, USD: 93.6, EUR: 99.8, CAD: 65, SGD: 72, GBP: 119.2 }, FXDAY = '29 December 2026';
-const SYM = { USD: 'US$', EUR: '€', CAD: 'CA$', SGD: 'S$', GBP: '£' };
+const FX = { INR: 1, USD: 93.6, EUR: 99.8, CAD: 65, SGD: 72, GBP: 119.2, HKD: 11.85, JPY: 0.572 }, FXDAY = '29 December 2026';
+const SYM = { USD: 'US$', EUR: '€', CAD: 'CA$', SGD: 'S$', GBP: '£', HKD: 'HK$', JPY: '¥' };
 const rup = n => '₹' + Math.round(n).toLocaleString('en-IN');
 const feeInr = c => !c.fee ? null : c.fee.inr ?? Math.round(c.fee.amt * (FX[c.fee.cur] || 1));
 const feeText = c => { const n = feeInr(c); return n == null ? 'Fee not found' : n === 0 ? 'Free to enter' : c.fee.cur === 'INR' ? rup(n) : `about ${rup(n)} (${SYM[c.fee.cur] || c.fee.cur}${c.fee.amt})`; };
