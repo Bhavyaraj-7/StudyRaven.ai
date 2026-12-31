@@ -32,6 +32,7 @@ const feeText = c => { const n = feeInr(c); return n == null ? 'Fee not found' :
 /* ---------- words ---------- */
 const FIELD = { debate: 'Debate and speaking', business: 'Business and money', ai: 'Coding and AI', robotics: 'Robotics', maths: 'Maths and logic', science: 'Science and space', writing: 'Writing', global: 'World affairs and MUN' };
 const low = f => FIELD[f][0].toLowerCase() + FIELD[f].slice(1);
+const SUBJ = { ...FIELD, sport: 'Sport', other: 'Something else' }, lowS = f => SUBJ[f][0].toLowerCase() + SUBJ[f].slice(1);
 const KIND = { pitch: 'Pitch', exam: 'Exam', essay: 'Writing', debate: 'Debate or MUN', build: 'Build a project', video: 'Video or audio', report: 'Report', apply: 'Application' };
 const MODE = { online: 'Online', hybrid: 'Centre or online', india: 'In person, India', abroad: 'In person, abroad', school: 'At school or a test centre' };
 const STAGE = ['Saved', 'Entered', 'Working', 'Submitted', 'Result'];
@@ -95,7 +96,7 @@ const WHERE = { device: 'Saved on this device only.', synced: 'Saved to your pri
 async function connect() {
   const cl = self.claude; if (!cl?.use) return;
   const [db, user] = await Promise.all([cl.use('db').catch(() => null), cl.use('user').catch(() => null)]);
-  const id = db && user ? await user.id() : null; if (!id) return;
+  const id = db && user ? await user.id() : null; if (!id) return booted();
   setWhere('waiting');
   coll = db.collection('data/users/' + id);
   coll.onSnapshot(snap => {
@@ -110,7 +111,8 @@ async function connect() {
       for (const k in mem) { const r = snap.docs.find(s => s.id === k)?.data(); if (!r || mem[k].at > r.at) push(k); }
     }
     if (changed) { keep(); if (ui.quiz?.auto && profile()) ui.quiz = null; if (!ui.thinking && Array.isArray(get('chat'))) ui.chat = get('chat'); refresh(); }
-  }, () => { coll = null; setWhere('failed'); });
+    if (ready) booted();
+  }, () => { coll = null; setWhere('failed'); booted(); });
 }
 
 /* ---------- competitions, with the person's own corrections applied ---------- */
@@ -142,6 +144,13 @@ function target(c) {
   return null;
 }
 
+/* ---------- what the past results say ---------- */
+const PTS = { won: 4, placed: 3, final: 2, made: 2, part: 1 };
+const results = () => keys('r.').map(k => ({ k, ...get(k) })).sort((a, b) => yearOf(b).localeCompare(yearOf(a)) || (PTS[b.res] || 1) - (PTS[a.res] || 1));
+const yearOf = r => (r.date || '').slice(0, 4) || String(r.yr || '');
+function record() { const o = {}; for (const r of results()) if (FIELD[r.field]) o[r.field] = (o[r.field] || 0) + (PTS[r.res] || 1); return o; }
+const strong = (rec = record()) => Object.keys(rec).sort((a, b) => rec[b] - rec[a]);
+
 /* ---------- matching: hard limits first, then a score you can read ---------- */
 function match(c, p) {
   const no = [], care = [], part = [];
@@ -159,17 +168,19 @@ function match(c, p) {
   if (c.mode === 'india' && p.travel === 'online') no.push('It is in person, in India');
   if (inr != null && inr > p.money) no.push(`The fee is over your limit of ${rup(p.money)}`);
 
-  const hit = c.fields.filter(f => p.likes.includes(f)), first = p.likes.includes(c.fields[0]);
-  part.push(['Interests', first ? 35 : hit.length ? 24 : 0, 35, hit.length ? 'Fits your interest in ' + hit.slice(0, 2).map(low).join(', and ') : '']);
-  const end = parse(c.work) || T?.d; let ti = 15, tw = '';
+  const hit = c.fields.filter(f => p.likes.includes(f)), first = p.likes.includes(c.fields[0]), rec = record(), had = c.fields.find(f => rec[f]);
+  part.push(['Interests', (first ? 24 : hit.length ? 16 : had ? 12 : 0) + Math.min(2, Math.max(0, hit.length - 1)) * 3, 30, hit.length ? 'Fits your interest in ' + hit.slice(0, 2).map(low).join(', and ') : '']);
+  if (Object.keys(rec).length) part.push(['Your results', had ? had === c.fields[0] ? 10 : 6 : 0, 10, had ? 'Builds on what you have done in ' + low(had) : '']);
+  const end = parse(c.work) || T?.d; let ti = 10, tw = '';
   if (end && end > now()) {
     const wk = Math.max(.3, (end - now()) / DAY / 7), have = wk * p.hrs, r = have / c.hours;
-    ti = r >= 1.5 ? 25 : r >= 1 ? 18 : r >= .6 ? 8 : 2;
+    ti = r >= 1.5 ? 20 : r >= 1 ? 14 : r >= .6 ? 6 : 1;
     if (r >= 1) tw = `Enough time: about ${c.hours} hours of work and ${wk < 2 ? daysTo(end) + ' days' : Math.floor(wk) + ' weeks'} to do it`;
     else care.push(`Tight: about ${c.hours} hours of work, and you have around ${Math.round(have)} before the end`);
   }
-  part.push(['Time', ti, 25, tw]);
-  part.push(['Cost', inr == null ? 5 : inr === 0 ? 15 : inr <= p.money / 4 ? 11 : 6, 15, inr === 0 ? 'Free to enter' : inr != null ? 'Within your budget at ' + rup(inr) : '']);
+  part.push(['Time', ti, 20, tw]);
+  const wait = T ? daysTo(T.d) : 999; part.push(['How soon', s !== 'open' ? 2 : wait <= 60 ? 10 : wait <= 110 ? 8 : 5, 10, '']);
+  part.push(['Cost', inr == null ? 3 : inr === 0 ? 10 : inr <= p.money / 4 ? 7 : 4, 10, inr === 0 ? 'Free to enter' : inr != null ? 'Within your budget at ' + rup(inr) : '']);
   if (inr == null) care.push('The full cost was not found');
   part.push(['Goal', c.gives.includes(p.goal) ? 10 : 2, 10, c.gives.includes(p.goal) ? { project: 'Leaves you with a project to show', speaking: 'Builds your speaking', win: 'Has results you can win', learn: 'Teaches you a new skill' }[p.goal] : '']);
   const teamOnly = c.team && c.team[0] > 1, soloOnly = c.team && c.team[1] === 1;
@@ -179,15 +190,40 @@ function match(c, p) {
   part.push(['Certainty', conf ? 10 : s === 'unclear' ? 0 : agree(c) >= 2 ? 9 : c.src === 'official' ? (c.due || c.opens ? 8 : 5) : c.src === 'mixed' || c.src === 'panel' ? 5 : 3, 10, '']);
   if (s === 'unclear') care.push('The sources disagree, so ask the organiser first');
   else if (!c.due && s === 'open') care.push('The closing date was not found, so check it today');
-  return { ok: !no.length, no, care, part, score: part.reduce((a, x) => a + x[1], 0) };
+  return { ok: !no.length, no, care, part, score: Math.round(part.reduce((a, x) => a + x[1], 0) / part.reduce((a, x) => a + x[2], 0) * 100) };
 }
-function picks() {
+function pool(f) {
   const p = profile(); if (!p) return [];
-  const pool = all().filter(c => { const i = item(c.id); if (i.stage != null || i.skip) return false; const s = status(c); return (s === 'open' || (s === 'soon' && (parse(c.opens, 1) - now()) / DAY <= 45)); })
-    .map(c => ({ c, m: match(c, p) })).filter(x => x.m.ok && x.m.part[0][1] > 0).sort((a, b) => b.m.score - a.m.score);
+  return all().filter(c => { const i = item(c.id); if (i.stage != null || i.skip || (f && !c.fields.includes(f))) return false; const s = status(c); return (s === 'open' || (s === 'soon' && (parse(c.opens, 1) - now()) / DAY <= 45)); })
+    .map(c => ({ c, m: match(c, p) })).filter(x => x.m.ok && x.m.part[0][1] > 0).sort((a, b) => b.m.score - a.m.score || +(target(a.c)?.d || 9e15) - +(target(b.c)?.d || 9e15));
+}
+function picks(f, L = pool(f)) {
+  if (f) return L.slice(0, 3);
   const out = [], seen = {};
-  for (const x of pool) { const f = x.c.fields[0]; if ((seen[f] || 0) >= 2) continue; seen[f] = (seen[f] || 0) + 1; out.push(x); if (out.length === 3) break; }
+  for (const x of L) { const f = x.c.fields[0]; if ((seen[f] || 0) >= 2) continue; seen[f] = (seen[f] || 0) + 1; out.push(x); if (out.length === 3) break; }
   return out;
+}
+
+/* ---------- checking what the person is already doing ----------
+   Each line is [state, words]. `no` is a real problem, `look` needs a decision, `todo` is a job, `ok` is fine. */
+function check(c) {
+  const p = profile(), m = match(c, p), T = target(c), it = item(c.id), done = it.done || {}, L = [], add = (s, t) => L.push([s, t]);
+  if (it.stage === 3) return { lvl: 'ok', T, L: [['ok', 'Sent. Waiting for the result.']] };
+  const S = dated(c), late = S.filter(s => s.d && !done[s.id] && daysTo(s.d) < 0).length, nx = S.find(s => !done[s.id]), rules = m.no.filter(x => !/deadline has passed/.test(x));
+  if (rules.length) add('no', 'You may not be able to enter: ' + rules.map(x => x[0].toLowerCase() + x.slice(1)).join(', ') + '.');
+  if (!T) add(status(c) === 'past' ? 'no' : 'look', status(c) === 'past' ? 'The date has passed. Record how it went, or remove it.' : 'No date was found. Check the official page.');
+  else if (full(T.d) <= 7 && progress(c) < 60) add('look', `${left(T.d)} and only ${progress(c)}% of the steps are done.`);
+  if (T) {
+    if (late) add('look', `${many(late, 'step')} ${late === 1 ? 'is' : 'are'} late. Do ${late === 1 ? 'it' : 'the first one'} next.`);
+    const near = active().filter(x => x.id !== c.id && target(x) && Math.abs(target(x).d - T.d) < 3 * DAY);
+    if (near.length) add('look', `Due within three days of ${near.map(x => x.short || x.name).join(' and ')}.`);
+    m.care.filter(x => !/closing date was not found/.test(x)).forEach(x => add('look', x + '.'));
+    if (!it.confirmed && !done.check) add('todo', 'You have not checked the official page yet.');
+    if (!rules.length) add(c.class || c.age ? 'ok' : 'look', c.class || c.age ? 'Your class, age and budget fit the rules.' : 'No class or age rule was found, so ask before you pay.');
+    if (nx && !late && nx.id !== 'check') add('ok', `Next: ${nx.t[0].toLowerCase() + nx.t.slice(1)}${nx.d ? ', by ' + fDay(nx.d) : ''}.`);
+  }
+  const O = ['no', 'look', 'todo', 'ok']; L.sort((a, b) => O.indexOf(a[0]) - O.indexOf(b[0]));
+  return { lvl: L.some(x => x[0] === 'no') ? 'no' : L.some(x => x[0] === 'look') ? 'look' : 'ok', T, L: L.slice(0, 4) };
 }
 
 /* ---------- plan dates and weekly load ---------- */
@@ -209,17 +245,17 @@ function load() {
 }
 
 /* ---------- view state ---------- */
-const ui = { tab: 'today', seg: 'you', q: '', field: '', open: '', free: false, solo: false, fresh: false, sort: 'match', quiz: null, dlg: null, draft: {}, more: {}, hunt: null, want: '', chat: [] };
+const ui = { tab: 'today', seg: 'you', q: '', field: '', open: '', free: false, solo: false, fresh: false, sort: 'match', quiz: null, dlg: null, draft: {}, more: {}, hunt: null, want: '', chat: [], pick: '' };
 let live = { items: [] }, desk = null, inst = '', cloud = null, mac = false;
 const pref = k => { try { return JSON.parse(localStorage.getItem('podium.ui') || '{}')[k]; } catch { return undefined; } };
 const setPref = (k, v) => { try { localStorage.setItem('podium.ui', JSON.stringify({ ...JSON.parse(localStorage.getItem('podium.ui') || '{}'), [k]: v })); } catch {} };
-const P = { check: 'M5 12.500l4.500 4.500L19 7.500', today: 'M4 11l8-7 8 7v9H4zM10 20v-6h4v6', find: 'M12 3a9 9 0 100 18 9 9 0 000-18zM15.500 8.500l-2 5-5 2 2-5z', plan: 'M4 5h4v14H4zM10 5h4v9h-4zM16 5h4v6h-4z', me: 'M12 13a5 5 0 100 10 5 5 0 000-10zM9 13.500L6 3M15 13.500L18 3M10 3l2 6 2-6', search: 'M11 4a7 7 0 100 14 7 7 0 000-14zM16 16l5 5', save: 'M6 3h12v18l-6-5-6 5z', x: 'M6 6l12 12M18 6L6 18', send: 'M5 12h13M13 6l6 6-6 6', plus: 'M12 5v14M5 12h14', down: 'M12 4v11M7 11l5 5 5-5M5 20h14', bell: 'M6 16V11a6 6 0 0112 0v5l2 2H4zM10 21h4', swipe: 'M8 6h11v14H8zM5 17V3h11', out: 'M14 4h6v6M20 4l-9 9M18 14v6H4V6h6' };
+const P = { check: 'M5 12.500l4.500 4.500L19 7.500', today: 'M4 11l8-7 8 7v9H4zM10 20v-6h4v6', find: 'M12 3a9 9 0 100 18 9 9 0 000-18zM15.500 8.500l-2 5-5 2 2-5z', plan: 'M4 5h4v14H4zM10 5h4v9h-4zM16 5h4v6h-4z', me: 'M12 13a5 5 0 100 10 5 5 0 000-10zM9 13.500L6 3M15 13.500L18 3M10 3l2 6 2-6', search: 'M11 4a7 7 0 100 14 7 7 0 000-14zM16 16l5 5', save: 'M6 3h12v18l-6-5-6 5z', x: 'M6 6l12 12M18 6L6 18', send: 'M5 12h13M13 6l6 6-6 6', plus: 'M12 5v14M5 12h14', down: 'M12 4v11M7 11l5 5 5-5M5 20h14', bell: 'M6 16V11a6 6 0 0112 0v5l2 2H4zM10 21h4', swipe: 'M8 6h11v14H8zM5 17V3h11', out: 'M14 4h6v6M20 4l-9 9M18 14v6H4V6h6', back: 'M19 12H5M11 6l-6 6 6 6', app: 'M3 5h18v12H3zM8 21h8M12 17v4', flag: 'M12 7v6M12 16.500v.5' };
 const I = k => `<svg class="i" viewBox="0 0 24 24" aria-hidden="true"><path d="${P[k]}"/></svg>`;
 const mark = c => `<svg class="mk ${c || ''}" viewBox="0 0 34 32" aria-hidden="true"><g><path d="M3 15h8v16H3a2.500 2.500 0 0 1-2.500-2.500v-11A2.500 2.500 0 0 1 3 15z" fill="#ffa766"/></g><g><path d="M14 1.500h6a3.500 3.500 0 0 1 3.500 3.500v26h-13V5A3.500 3.500 0 0 1 14 1.500z" fill="#f26200"/><g fill="none" stroke="#fff" stroke-linecap="round"><path class="ey" d="M14.700 9.300v1.600M19.300 9.300v1.600" stroke-width="2.200"/><path d="M14.600 15.200q2.400 2.300 4.800 0" stroke-width="1.700"/></g></g><g><path d="M23.500 20H31a2.500 2.500 0 0 1 2.500 2.500v6A2.500 2.500 0 0 1 31 31h-7.500z" fill="#ff8b35"/></g></svg>`;
-const medal = c => `<svg class="md ${c || ''}" viewBox="0 0 64 76" aria-hidden="true"><path d="M14 1h14l8 21-10 8z" fill="#23160e"/><path d="M50 1H36l-8 21 10 8z" fill="#ffa766"/><g class="di"><circle cx="32" cy="48" r="27" fill="#ff7a1f"/><circle cx="32" cy="48" r="21" fill="#fff"/><g class="ey" fill="#23160e"><ellipse cx="25" cy="45" rx="2.700" ry="3.800"/><ellipse cx="39" cy="45" rx="2.700" ry="3.800"/></g><path d="M25 54q7 6.500 14 0" fill="none" stroke="#23160e" stroke-width="2.800" stroke-linecap="round"/></g></svg>`;
+const medal = c => `<svg class="md ${c || ''}" viewBox="0 0 64 76" aria-hidden="true"><path d="M14 1h14l8 21-10 8z" fill="#221e19"/><path d="M50 1H36l-8 21 10 8z" fill="#ffa766"/><g class="di"><circle cx="32" cy="48" r="27" fill="#ff7a1f"/><circle cx="32" cy="48" r="21" fill="#fff"/><g class="ey" fill="#221e19"><ellipse cx="25" cy="45" rx="2.700" ry="3.800"/><ellipse cx="39" cy="45" rx="2.700" ry="3.800"/></g><path d="M25 54q7 6.500 14 0" fill="none" stroke="#221e19" stroke-width="2.800" stroke-linecap="round"/></g></svg>`;
 const seq = (t, d = 0, gap = .035) => t.split(' ').map((w, i) => `<span class="w" style="--d:${(d + i * gap).toFixed(3)}s">${w}</span>`).join(' ');
 const swoosh = '<svg class="sws" viewBox="0 0 200 14" preserveAspectRatio="none" aria-hidden="true"><path pathLength="1" d="M3 9C52 3 128 2 197 6 150 5 96 8 62 12"/></svg>', arrow = '<svg class="i" viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12h14M13 6l6 6-6 6"/></svg>';
-const TABS = [['today', 'Today'], ['find', 'Discover'], ['plan', 'My plan'], ['me', 'Trophies']];
+const TABS = [['today', 'Dashboard'], ['find', 'Discover'], ['plan', 'My plan'], ['me', 'My profile']];
 const toast = (t, undo) => { const e = $('#toast'), m = document.querySelector('dialog:modal'); (m || document.body).append(e); e.innerHTML = esc(t) + (undo ? '<button data-act="undo">Undo</button>' : ''); ui.undo = undo; e.classList.add('on'); clearTimeout(toast.t); toast.t = setTimeout(() => e.classList.remove('on'), undo ? 6000 : 2600); };
 
 /* ---------- the race to each deadline ---------- */
@@ -253,7 +289,11 @@ const line3 = c => `<button class="ln" data-act="open" data-id="${esc(c.id)}"><s
 const coachCard = t => `<div class="fl"><div class="hd" title="Drag to move">${medal()}<h3>Coach</h3></div><p>${seq(t, .95)}</p>${ai.on && profile() ? `<div class="chips">${SUGG().slice(0, 2).map(x => chip('say', x, x)).join('')}</div>` : ''}</div>`;
 const soonCard = (n = 4) => { const p = profile(), L = all().filter(c => status(c) === 'open' && c.due && target(c) && item(c.id).stage == null && !item(c.id).skip && match(c, p).ok).sort((a, b) => target(a).d - target(b).d).slice(0, n); return L.length ? `<div class="fl"><div class="hd" title="Drag to move"><h3>${p ? 'Closing soon, and fits you' : 'Closing soon'}</h3></div><div>${L.map(line3).join('')}</div></div>` : ''; };
 // the opening page, shown until the questions are answered
-const LT = () => `<div class="lt"><button class="brand" data-act="tab" data-v="today">${mark()}Podium</button><button class="lk" data-act="tab" data-v="find">Browse the list</button>${ui.quiz ? '' : '<button class="btn go" data-act="quiz">Get started</button>'}</div>`;
+const LT = () => `<div class="lt"><button class="brand" data-act="tab" data-v="today">${mark()}Podium</button>${inst && !ui.quiz ? `<button class="lk" data-act="install">${inst === 'installed' ? 'Open the app' : 'Install'}</button>` : ''}<button class="lk" data-act="tab" data-v="find">Browse the list</button>${ui.quiz ? '' : '<button class="btn go" data-act="quiz">Get started</button>'}</div>`;
+// real facts from the list, scattered round Coach. They gather as you scroll
+const AT = [[19, 9], [-18, 14], [2, 21], [-30, -17], [-8, -23], [15, -17], [33, -12], [-35, -5], [-17, -8], [19, -6], [36, 2], [-36, 8], [34, 19], [-27, 21]];
+const slips = L => { const T = L.slice(0, 7), age = c => c.class ? 'class ' + c.class.join(' to ') : c.age ? 'age ' + c.age.join(' to ') : 'age rule not found', nm = c => c.short || c.name;
+  return [...T.slice(0, 3).map(c => `${nm(c)}: ${left(target(c).d)}`), ...T.map((c, i) => `${nm(c)}: ${i % 2 ? feeInr(c) === 0 ? 'free to enter' : feeInr(c) == null ? 'fee not found' : 'costs ' + rup(feeInr(c)) : age(c)}`), ...T.slice(3).map(c => `${nm(c)}: ${left(target(c).d)}`)].map((t, i) => `<span class="slip${i < 3 ? ' hot' : i % 3 ? '' : ' dim'}${i > 9 || i === 7 ? ' far' : ''}" style="--x:${AT[i][0]};--y:${AT[i][1]};--r:${(i * 7) % 11 - 5};--z:${i < 3 ? .26 : .14}">${esc(t)}</span>`).join(''); };
 function welcomeHTML() {
   const L = all().filter(c => status(c) !== 'past'), n = L.length, free = L.filter(c => feeInr(c) === 0).length, by = L.filter(c => status(c) === 'open' && c.due && target(c)).sort((a, b) => target(a).d - target(b).d), nx = by[0];
   const f = base.find(c => c.id === 'blueocean-2027' && c.panel) || base.find(c => c.panel && c.status === 'open'), x = f?.panel.facts[0], pk = by.filter(c => c.panel && c.mode === 'online' && full(target(c).d) > 20).slice(0, 3), ex = pk[0] || nx;
@@ -263,35 +303,86 @@ function welcomeHTML() {
     ['Plan', 'Get a plan that finishes in time', 'Podium works back from the deadline, in Indian time, and splits the work across your weeks.', ex ? `<div class="s3"><h3>${esc(ex.short || ex.name)}</h3>${(PLANS[ex.kind] || PLANS.essay).slice(0, 5).map(([t], i) => `<p class="${i < 3 ? 'ok' : ''}" style="--i:${i}"><i></i>${esc(t)}</p>`).join('')}</div>` : ''],
     ['Practise', 'Practise with Coach', 'Ask for a quiz, a mock judge or honest feedback. Coach asks questions. It never writes your entry.', '<div class="s4"><p class="msg me">Quiz me for a pitch</p><p class="msg it">Who has this problem, and how do you know?</p><p class="msg me">I asked five people in my school canteen.</p><p class="msg it">Good. What did they do before your idea came along?</p></div>']];
   return LT() + `<div class="land"><div class="pg"><div class="hero full"><div><p class="tk1">${I('check')}Every competition links to its sources</p><h1 aria-label="Find competitions you can win, afford and finish."><span class="ink" aria-hidden="true">Find competitions</span><span class="ink" style="--d:.38s" aria-hidden="true">you can <span class="sw">${['win.', 'afford.', 'finish.'].map(t => `<b>${t}${swoosh}</b>`).join('')}</span></span></h1><p class="lead">${seq(`Podium checks ${many(n, 'competition')} against your class, your time and your money. You get the three best, and a plan that finishes before the deadline.`, .75, .02)}</p><button class="btn go big arr" data-act="quiz">Get started${arrow}</button><p class="mut arr" style="margin-top:16px;--d:1.35s">Eight quick questions, about a minute.${live.stats?.checked ? ` AI models have read the rules of <b>${live.stats.checked}</b> competitions for this list.` : ''}</p></div>
-  <div class="float">${soonCard()}${coachCard('I help you choose, plan and practise. Answer the questions and I can give you advice that fits you.')}${x ? `<div class="fl"><div class="hd"><h3>Every fact shows its proof</h3></div><p><b>${esc(f.short || f.name)}</b>, ${esc(x[0].toLowerCase())}: ${esc(x[1])}${dots(x[2], f.panel.by.length)}</p><p class="mut sm">“${esc(x[3])}”<br>${x[2]} of ${f.panel.by.length} AI models read this on ${esc(hostOf(x[4]))}.</p></div>` : ''}</div></div></div>
+  <div class="float">${soonCard()}${coachCard('I help you choose, plan and practise. Answer the questions and I can give you advice that fits you.')}${x ? `<div class="fl"><div class="hd"><h3>Every fact shows its proof</h3></div><p><b>${esc(f.short || f.name)}</b>, ${esc(x[0].toLowerCase())}: ${esc(x[1])}${dots(x[2], f.panel.by.length)}</p><p class="mut sm">“${esc(x[3])}”<br>${x[2]} of ${f.panel.by.length} AI models read this on ${esc(hostOf(x[4]))}.</p></div>` : ''}<span class="hint" aria-hidden="true">these move, try one</span></div></div></div>
   <div class="strip"><p class="mut sm">Closing next</p><div><div>${strip()}</div><div aria-hidden="true">${strip(1)}</div></div></div>
   <section class="scene zero"><div class="pin"><p class="say">${free} of these ${n} competitions cost</p><p class="huge" aria-label="nothing">₹0</p><p class="say r">to enter. Tell Podium the most you can pay, and anything above it stays hidden.</p></div></section>
+  <section class="scene slips"><div class="pin"><h2>Rules, dates and fees sit on ${new Set(L.map(c => hostOf(c.url)).filter(Boolean)).size} different websites.</h2><p class="mut" style="max-width:52ch;margin-top:-14px">Podium keeps them in one place and pulls the ones that suit you to the front.</p><div class="pile" aria-hidden="true">${medal()}${slips(by)}</div></div></section>
+  <section class="piles"><h2>Most of the year, the good ones are not open yet.</h2><p class="mut">So Podium keeps three piles, and checks them again every week.</p>${[['open', 'Open now', 'You can enter these today'], ['soon', 'Opening soon', 'The opening date is known'], ['watch', 'Not open yet', 'Podium watches for the date']].map(([k, t, d], i) => `<div style="--i:${i}"><b>${L.filter(c => status(c) === k).length}</b><h3>${t}</h3><span>${d}</span></div>`).join('')}</section>
   <section class="scene show" data-n="4"><div class="pin"><h2><span>From “what should I enter?”</span> <span>to a finished entry.</span></h2><div class="demo"><div class="win"><header><i></i><i></i><i></i><span>Example</span></header>${W.map(w => `<div class="scr" aria-hidden="true">${w[3]}</div>`).join('')}</div><div class="tx">${W.map(w => `<div><h3>${w[1]}</h3><p class="mut">${w[2]}</p></div>`).join('')}</div></div><div class="tb">${W.map((w, i) => `<button data-act="scene" data-v="${i}">${w[0]}</button>`).join('')}</div></div></section>
   <section class="flips"><h2>Eight subjects in one list</h2><p class="mut">Press a card to see everything in that subject.</p><div>${Object.entries(FIELD).map(([k, t], i) => { const g = L.filter(c => c.fields.includes(k)), c = by.find(c => c.fields[0] === k) || by.find(c => c.fields.includes(k)); return `<button data-act="subj" data-v="${k}" style="--i:${i}"><span class="fr" aria-hidden="true"><b>${g.length}</b></span><span class="bk"><b>${esc(t)}</b><span>${many(g.length, 'competition')}</span>${c ? `<small>Next: ${esc(c.short || c.name)}, ${left(target(c).d)}</small>` : ''}</span></button>`; }).join('')}</div></section>
-  <section class="last"><div class="jump">${medal()}<i></i><i></i><i></i></div><h2>${nx ? `The next deadline is ${fDay(target(nx).d)}. Let’s get you ready.` : 'Let’s get you ready.'}</h2><button class="btn go big" data-act="quiz">I’m ready${arrow}</button><p class="mut sm">Claude, GPT and Gemini have cross-checked ${L.filter(c => c.panel).length} of the ${n}. Always read the official page before you pay.</p></section></div>`;
+  <section class="last"><div class="jump">${medal()}<i></i><i></i><i></i></div><h2>${nx ? `The next deadline is ${fDay(target(nx).d).replace(' ', '\u00a0')}. Let’s get you ready.` : 'Let’s get you ready.'}</h2><button class="btn go big" data-act="quiz">I’m ready${arrow}</button><p class="mut sm">Claude, GPT and Gemini have cross-checked ${L.filter(c => c.panel).length} of the ${n}. Always read the official page before you pay.</p></section></div>`;
 }
-function todayHTML() {
-  if (ui.quiz) return quizHTML(); if (!profile()) return welcomeHTML();
-  const L = lanes(), mine = active().map(c => ({ c, T: target(c) })).filter(x => x.T).sort((a, b) => a.T.d - b.T.d), K = picks(), n = mine[0], many1 = many(all().length, 'competition');
-  const h1 = n ? `<span class="hl">${left(n.T.d)}</span> to ${n.T.k === 'Compete' ? 'compete in' : n.T.k === 'Submit' ? 'submit' : n.T.k === 'Qualify' ? 'qualify for' : 'register for'} ${esc(n.c.short || n.c.name)}` : tracked().length ? 'Nothing is due. <span class="hl">Pick your next one</span>' : 'Your <span class="hl">three best chances</span> are ready';
-  return `<div class="pg"><div class="hero"><div><h1><span class="ink">${h1}</span></h1><p class="lead arr" style="--d:.3s">${n ? fWhen(n.T.s) + ', Indian time' + (night(n.T.s) ? '. ' + night(n.T.s) + '.' : '') : `Podium checked ${many1} against your answers. Add one to your plan and it works out the steps.`}</p><div class="row arr" style="--d:.4s">${n ? `<button class="btn go big" data-act="tab" data-v="plan">Open my plan${arrow}</button>` : `<button class="btn go big" data-act="toPod">See my top three${arrow}</button>`}</div></div>
-  <div class="float">${weekHTML() || soonCard()}${coachCard(!ai.on ? 'I work when Podium is open inside Claude. Everything else works without me.' : n ? 'Stuck, or short of time? Tell me what you have and I will pick one thing.' : 'Not sure which to pick? I have read your answers and every rule.')}${active().length ? soonCard(3) : ''}</div></div>
-  <section class="sec" id="pod"><h2>${n ? 'Your next three' : 'Your top three'}</h2><p class="mut">Chosen from ${many1} using your answers. Hours are estimates.</p>${K.length ? `<div class="pod">${K.map(pickHTML).join('')}</div><div class="floor" aria-hidden="true"></div>` : `<div class="set" style="margin-top:14px"><p>Nothing open right now fits all your answers and is not already on your plan. Search the web, or change your answers.</p><div class="row"><button class="btn go" data-act="seg" data-v="web">Search the web</button><button class="btn" data-act="quiz">Change my answers</button></div></div>`}</section>
-  ${L.length ? `<section class="sec"><h2 style="margin-bottom:14px">Race to the deadline</h2>${raceHTML(L)}<div class="key"><span><i class="m"></i>On your plan</span><span><i></i>Open and fits you</span><span class="mut">Numbers are days left</span></div></section>` : ''}</div>`;
+/* ---------- the dashboard ---------- */
+const nameOf = () => (get('card')?.name || '').trim();
+const face = c => `<span class="face ${c || ''}" aria-hidden="true">${nameOf() ? esc([...nameOf()][0].toUpperCase()) : I('me')}</span>`;
+const hello = () => { const h = +dt(now(), { hour: 'numeric', hourCycle: 'h23' }); return h < 5 ? 'Hello' : h < 12 ? 'Good morning' : h < 17 ? 'Good afternoon' : 'Good evening'; };
+const BADGE = { ok: ['check', 'On track'], look: ['flag', 'Needs a look'], no: ['x', 'Problem'] };
+const when = c => status(c) === 'soon' && c.opens ? 'Opens ' + fDay(parse(c.opens, 1)) : target(c) ? left(target(c).d) : status(c) === 'open' ? 'Open' : 'No date yet';
+const badge = l => `<span class="bdg ${l}">${I(BADGE[l][0])}${BADGE[l][1]}</span>`;
+const add1 = c => `<button class="ib sv" data-act="track" data-id="${esc(c.id)}" aria-label="Add to my plan: ${esc(c.name)}" title="Add to my plan">${I('plus')}</button>`;
+function installHTML() {
+  if (desk?.window || pref('noinst') || !self.claude?.use || (!inst && innerWidth < 900)) return '';
+  const [h, p, b] = inst === 'available' ? ['Put Podium on your computer', 'It gets its own window and icon, and opens from Spotlight or your Dock like any other app.', '<button class="btn go" data-act="install">Install Podium</button>']
+    : inst === 'installed' ? ['Podium is on this computer', 'Open it in its own window, without the browser around it.', '<button class="btn go" data-act="install">Open the app</button>']
+    : ['Get Podium as an app', 'Open this page in the Claude desktop app, then press Install Podium here. It gets its own window and icon.', ''];
+  return `<div class="inst">${mark()}<div><b>${h}</b><p class="mut sm">${p}</p></div>${b}<button class="ib" data-act="noinst" aria-label="Hide this" title="Hide this">${I('x')}</button></div>`;
 }
+function dashHTML() {
+  const A = tracked().filter(c => item(c.id).stage < 4), C = A.map(c => ({ c, k: check(c) })).sort((a, b) => +(a.k.T?.d || 9e15) - +(b.k.T?.d || 9e15)), bad = C.filter(x => x.k.lvl !== 'ok').length, nx = C.find(x => x.k.T), nm = nameOf();
+  const say1 = !A.length ? 'Nothing is on your plan yet. Your best matches are below.' : `${many(A.length, 'competition')} on your plan, ${!bad ? 'and everything is on track' : A.length === 1 ? 'and it needs a look' : bad === A.length ? 'and they all need a look' : `and ${bad} ${bad === 1 ? 'needs' : 'need'} a look`}.`;
+  return `<div class="pg dash"><header class="hi"><h1><span class="ink">${hello()}${nm ? ', ' + esc(nm) : ''}</span></h1><p class="arr mut" style="--d:.2s">${fLong(now())}. ${say1}${nx ? ` Next date: <b>${esc(nx.c.short || nx.c.name)}</b>, ${left(nx.k.T.d)}.` : ''}</p></header>
+  ${installHTML()}
+  <div class="dg">${timeHTML()}${cardHTML()}</div>
+  ${mineHTML(C)}${newHTML()}${(L => L.length ? `<section class="sec"><h2 style="margin-bottom:14px">Race to the deadline</h2>${raceHTML(L)}<div class="key"><span><i class="m"></i>On your plan</span><span><i></i>Open and fits you</span><span class="mut">Numbers are days left</span></div></section>` : '')(lanes())}</div>`;
+}
+// what to do first, then this week's steps, then what is closing
+function timeHTML() {
+  const S = active().flatMap(c => { const d = item(c.id).done || {}; return dated(c).filter(s => s.d && !d[s.id]).map(s => ({ c, s })); }).sort((a, b) => a.s.d - b.s.d), f = S[0], wk = S.slice(1).filter(x => x.s.d < Date.now() + 14 * DAY).slice(0, 3);
+  const soon = all().filter(c => status(c) === 'open' && c.due && target(c) && item(c.id).stage == null && !item(c.id).skip).map(c => ({ c, m: match(c, profile()) })).filter(x => x.m.ok && x.m.part[0][1] > 0).sort((a, b) => target(a.c).d - target(b.c).d).slice(0, wk.length ? 3 : 4);
+  return `<div class="fl tl"><div class="hd" title="Drag to move"><h2>Your timeline</h2></div>
+  <div class="pri">${f ? `<p class="mut sm">Do this first</p><b>${esc(f.s.t)}</b><p class="sm">For ${esc(f.c.short || f.c.name)}, ${daysTo(f.s.d) < 0 ? 'due ' + fDay(f.s.d) + ', so it is late' : 'by ' + fDay(f.s.d)}.</p><div class="row">${f.s.id === 'check' && safeUrl(f.c.url) ? `<a class="btn go" href="${safeUrl(f.c.url)}" target="_blank" rel="noopener">Open the official page</a>` : ai.on ? `<button class="btn go" data-act="say" data-v="${esc(`Help me with this step for ${f.c.name}: ${f.s.t}. Ask me one question at a time.`)}">Do it with Coach${arrow}</button>` : `<button class="btn go" data-act="tab" data-v="plan">Open my plan${arrow}</button>`}<button class="btn" data-act="tick" data-id="${esc(f.c.id)}" data-s="${f.s.id}">Mark as done</button></div>`
+    : `<p class="mut sm">Do this first</p><b>${active().length ? 'Every step is done. Pick your next one' : 'Pick your first competition'}</b><p class="sm">Podium splits the work into steps and gives each one a date.</p><div class="row"><button class="btn go" data-act="toPod">See my best matches${arrow}</button></div>`}</div>
+  ${wk.length ? `<div><h3>Then</h3>${wk.map(({ c, s }) => stepHTML(c, s, true)).join('')}</div>` : ''}
+  ${soon.length ? `<div><h3>Closing soon, and fits you</h3>${soon.map(({ c }) => `<div class="ln2"><button class="ln" data-act="open" data-id="${esc(c.id)}"><span>${esc(c.short || c.name)}</span><b>${left(target(c).d)}</b></button>${add1(c)}</div>`).join('')}</div>` : ''}</div>`;
+}
+function cardHTML() {
+  const p = profile(), R = results(), rec = record(), S = strong(rec).slice(0, 4), mx = Math.max(1, ...S.map(f => rec[f])), gap = p.likes.find(f => !rec[f]), on = gap && active().find(c => c.fields.includes(gap)), n = gap && !on ? pool(gap).length : 0, nm = nameOf();
+  return `<div class="fl pc"><div class="hd" title="Drag to move">${face('big')}<div><h2>${nm ? esc(nm) : 'Your profile'}</h2><p class="mut">Class ${p.cls}, age ${p.age}</p></div></div>
+  <div class="tg">${p.likes.map(f => `<span>${esc(FIELD[f])}</span>`).join('')}</div>
+  <div class="fig"><div><b>${tracked().filter(c => item(c.id).stage < 4).length}</b><span>on your plan</span></div><div><b>${R.length}</b><span>past ${R.length === 1 ? 'result' : 'results'}</span></div><div><b>${p.hrs}</b><span>hours a week</span></div></div>
+  ${S.length ? `<div><h3>Where you are strongest</h3>${S.map(f => `<div class="line"><span>${esc(FIELD[f])}</span><span class="meter"><i style="width:${rec[f] / mx * 100}%"></i></span><span>${many(R.filter(r => r.field === f).length, 'result')}</span></div>`).join('')}</div>` : '<p>Add what you have already done, and Podium finds the ones that build on it.</p>'}
+  ${gap ? `<p class="gapn">Nothing yet in <b>${esc(low(gap))}</b>, and you said you like it. ${on ? `${esc(on.short || on.name)} would be your first.` : n ? `<button class="lk2" data-act="pick" data-v="${gap}">See ${n} open now</button>` : ''}</p>` : ''}
+  <div class="row"><button class="btn quiet" data-act="tab" data-v="me">Open my profile</button><button class="btn quiet" data-act="quiz">Change my answers</button></div></div>`;
+}
+// what the person is in now, each one checked, then what they have done
+function mineHTML(C) {
+  const R = results(), G = Object.keys(SUBJ).map(f => [f, R.filter(r => r.field === f)]).filter(g => g[1].length).sort((a, b) => b[1].reduce((x, r) => x + (PTS[r.res] || 1), 0) - a[1].reduce((x, r) => x + (PTS[r.res] || 1), 0)), used = new Set(), bare = R.filter(r => !yearOf(r)).length;
+  const next = (f, L) => {
+    if (!FIELD[f]) return null; const P = [...pool(f)].sort((a, b) => (status(b.c) === 'open') - (status(a.c) === 'open')); const again = all().find(c => status(c) !== 'past' && !used.has(c.id) && item(c.id).stage == null && L.some(r => sameName(c.name, r.name) || (c.short && sameName(c.short, r.name))));
+    const x = again || P.find(x => !used.has(x.c.id) && x.c.fields[0] === f)?.c || P.find(x => !used.has(x.c.id))?.c; if (x) used.add(x.id); return x && { c: x, again: !!again };
+  };
+  return `<section class="sec" id="mine"><h2>Your competitions, checked</h2><p class="mut">${C.length ? 'Podium checked each one against its rules, your answers and your free time, just now.' : 'Once you add one, Podium checks its rules, dates and workload here.'}</p>
+  ${C.length ? `<div class="cks">${C.map(({ c, k }) => `<article class="card ck"><div class="row sp" style="flex-wrap:nowrap;align-items:flex-start"><h3><button data-act="open" data-id="${esc(c.id)}">${esc(c.short || c.name)}</button></h3>${badge(k.lvl)}</div><p class="sm"><b>${k.T ? left(k.T.d) : item(c.id).stage === 3 ? 'Sent' : 'No date'}</b>${k.T ? `, ${esc(k.T.k.toLowerCase())} by ${fDay(k.T.d)}` : ''}. ${esc(STAGE[item(c.id).stage])}.</p><span class="meter" role="img" aria-label="${progress(c)}% of steps done"><i style="width:${progress(c)}%"></i></span><ul class="cl">${k.L.map(([s, t]) => `<li class="${s}">${I(s === 'ok' ? 'check' : s === 'no' ? 'x' : 'flag')}<span>${esc(t)}</span></li>`).join('')}</ul>${!k.T && status(c) === 'past' ? `<button class="btn" data-act="stage" data-id="${esc(c.id)}" data-v="4">Record the result</button>` : ''}</article>`).join('')}</div>` : ''}
+  <div class="row sp" style="margin-top:30px"><h3 class="h">What you have already done</h3>${R.length ? '<button class="btn quiet" data-act="tab" data-v="me">See or edit all</button>' : ''}</div>
+  ${G.length ? `<ul class="recs">${G.map(([f, L]) => { const n = next(f, L), best = L.reduce((a, r) => (PTS[r.res] || 1) > (PTS[a.res] || 1) ? r : a); return `<li>${ribbon(RES[best.res] ? best.res : 'part')}<div><b class="nm">${esc(SUBJ[f])}</b><p>${L.map(r => esc(r.name) + (yearOf(r) ? ' ' + yearOf(r) : '')).join('; ')}</p></div>${n ? `<div class="nx"><span class="mut sm">${n.again ? 'This one runs again' : status(n.c) === 'open' ? 'Open now, same subject' : 'Opening soon, same subject'}</span><button class="ln" data-act="open" data-id="${esc(n.c.id)}"><span>${esc(n.c.short || n.c.name)}</span><b>${when(n.c)}</b></button></div>` : ''}</li>`; }).join('')}</ul>${bare ? `<p class="mut sm" style="margin-top:10px">${bare} of ${R.length} have no year. University forms ask for it, so <button class="lk2" data-act="tab" data-v="me">add the years</button>.</p>` : ''}` : '<p class="mut" style="margin-top:6px">Nothing here yet. Add past competitions and things you have built, and your matches get better.</p>'}
+  <form class="past" data-form="past"><input id="pn" required maxlength="120" placeholder="Add a past competition" aria-label="Name of a past competition"><label>${sel('pr', Object.entries(RES).map(([a, b]) => [a, b[0]]), 'part').replace('<select', '<select aria-label="How it went"')}</label><label>${sel('ps', Object.entries(SUBJ), 'debate').replace('<select', '<select aria-label="Subject"')}</label><input id="py" inputmode="numeric" pattern="20[0-9][0-9]" maxlength="4" placeholder="Year" aria-label="Year"><button class="btn go">Add</button></form></section>`;
+}
+function newHTML() {
+  const p = profile(), T = [...p.likes, ...strong().filter(f => !p.likes.includes(f))].map(f => [f, pool(f).length]).filter(x => x[1]), f = T.some(x => x[0] === ui.pick) ? ui.pick : '', L = pool(f), K = picks(f, L), rest = L.filter(x => !K.some(k => k.c.id === x.c.id)).slice(0, 6), n = all().length;
+  const watch = all().filter(c => status(c) === 'watch' && (f ? c.fields.includes(f) : c.fields.some(x => p.likes.includes(x))) && match(c, p).ok).length;
+  return `<section class="sec" id="pod"><h2>New for you</h2><p class="mut">${L.length} of the ${n} competitions ${L.length === 1 ? 'is' : 'are'} open or opening soon and ${L.length === 1 ? 'fits' : 'fit'} ${f ? esc(low(f)) : 'your interests and past results'}, your class and your budget. The best are on the podium.</p>
+  <div class="chips x" style="margin-top:14px">${chip('pick', '', 'Best of all', !f)}${T.map(([k, c]) => chip('pick', k, `${FIELD[k]} (${c})`, f === k)).join('')}</div>
+  ${K.length ? `<div class="pod">${K.map(pickHTML).join('')}</div><div class="floor" aria-hidden="true"></div>` : `<div class="set" style="margin-top:14px"><p>Nothing open right now fits all your answers and is not already on your plan. Search the web, or change your answers.</p><div class="row"><button class="btn go" data-act="seg" data-v="web">Search the web</button><button class="btn" data-act="quiz">Change my answers</button></div></div>`}
+  ${rest.length ? `<ul class="more">${rest.map(({ c, m }) => `<li><button class="ln" data-act="open" data-id="${esc(c.id)}"><span class="ring" style="--p:${m.score}" aria-label="Match ${m.score} of 100">${m.score}</span><span><b class="nm">${esc(c.short || c.name)}</b><small>${esc(c.what)}</small></span><b>${when(c)}<small>${esc(feeText(c))}</small></b></button>${add1(c)}</li>`).join('')}</ul>` : ''}
+  <div class="row" style="margin-top:16px"><button class="btn" data-act="subj" data-v="${f}">See all in Discover</button><button class="btn quiet" data-act="seg" data-v="web">${I('search')}Search the web for more</button>${watch ? `<span class="mut sm">${watch} more that fit you have not opened yet.</span>` : ''}</div></section>`;
+}
+function todayHTML() { return ui.quiz ? quizHTML() : profile() ? dashHTML() : welcomeHTML(); }
 function pickHTML({ c, m }, i) {
   const T = target(c), s = status(c), o = parse(c.opens, 1);
   return `<article class="st" style="--h:${[164, 112, 76][i]}px"><div class="cd"><div class="row sp" style="flex-wrap:nowrap;align-items:flex-start"><h3><button data-act="open" data-id="${esc(c.id)}" title="${esc(c.name)}">${esc(c.short || c.name)}</button></h3><span class="ring" style="--p:${m.score}" title="Match out of 100" aria-label="Match ${m.score} of 100">${m.score}</span></div>
   <p class="sm"><b>${s === 'soon' ? 'Opens ' + fDay(o) : T ? left(T.d) : 'Open'}</b>${c.due ? `, ${esc((c.dueKind || 'Deadline').toLowerCase())} by ${fDay(parse(c.due))}` : ''}. ${esc(feeText(c))}.</p>
   <ul class="why">${m.part.filter(x => x[3]).slice(0, i ? 2 : 3).map(x => `<li>${esc(x[3])}</li>`).join('')}${m.care.slice(0, 1).map(x => `<li class="no">${esc(x)}</li>`).join('')}</ul>
   <div class="row do"><button class="btn go" data-act="track" data-id="${esc(c.id)}">Add to plan</button><button class="btn quiet" data-act="skip" data-id="${esc(c.id)}">Skip</button></div></div><div class="bk" aria-hidden="true">${i + 1}</div></article>`;
-}
-function weekHTML() {
-  const end = Date.now() + 7 * DAY, out = [];
-  if (!active().length) return '';
-  for (const c of active()) { const done = item(c.id).done || {}; for (const s of dated(c)) if (s.d && !done[s.id] && s.d < end) out.push({ c, s }); }
-  out.sort((a, b) => a.s.d - b.s.d);
-  return `<div class="fl"><div class="hd" title="Drag to move"><h3>Do this week</h3></div>${out.length ? `<div>${out.slice(0, 3).map(({ c, s }) => stepHTML(c, s, true)).join('')}</div>${out.length > 3 ? `<p class="mut sm">${many(out.length - 3, 'more step')} in My plan.</p>` : ''}` : '<p>Nothing is due in the next 7 days. Get ahead on a step in My plan.</p>'}</div>`;
 }
 const stepHTML = (c, s, name) => { const on = !!(item(c.id).done || {})[s.id], late = s.d && !on && daysTo(s.d) < 0; return `<label class="step${on ? ' done' : ''}${late ? ' late' : ''}"><input type="checkbox" data-act="step" data-id="${esc(c.id)}" data-s="${s.id}"${on ? ' checked' : ''}><span>${esc(s.t)}${name ? `<br><small class="mut">${esc(c.short || c.name)}</small>` : ''}</span><time>${s.d ? (late ? 'Late, ' : '') + fDay(s.d) : ''}</time></label>`; };
 const agree = c => { const f = c.panel?.facts?.find(x => x[0] === 'Deadline') || c.panel?.facts?.[0]; return f && !item(c.id).fix ? f[2] : 0; };
@@ -318,7 +409,7 @@ function listHTML() {
 const chip = (act, v, t, on) => `<button class="chip" data-act="${act}" data-v="${esc(v)}" aria-pressed="${!!on}">${esc(t)}</button>`;
 function findHTML() {
   const S = [['you', 'For you'], ['web', 'Web search'], ['live', 'Live feed']], st = live.stats;
-  return `<div class="pg"><div class="row sp"><h1>Discover</h1><div class="row"><button class="btn quiet" data-act="swipe">${I('swipe')}Swipe</button><button class="btn quiet" data-act="add">${I('plus')}Add my own</button></div></div>
+  return `<div class="pg"><div class="row sp"><h1>Find a competition</h1><div class="row"><button class="btn quiet" data-act="swipe">${I('swipe')}Swipe</button><button class="btn quiet" data-act="add">${I('plus')}Add my own</button></div></div>
   <div class="seg" role="group" aria-label="Where to look" style="margin-top:16px">${S.map(([k, t]) => `<button data-act="seg" data-v="${k}" aria-pressed="${ui.seg === k}">${t}</button>`).join('')}</div>
   ${ui.seg === 'web' ? webHTML() : ui.seg === 'live' ? liveHTML() : `<div class="gap" style="margin-top:18px"><input id="q" type="search" placeholder="Search by name, subject or type" aria-label="Search competitions" value="${esc(ui.q)}">
   <div class="chips x">${chip('field', '', 'All', !ui.field)}${Object.entries(FIELD).map(([k, t]) => chip('field', k, t, ui.field === k)).join('')}</div>
@@ -356,10 +447,10 @@ const minutes = c => Object.values(item(c.id).mins || {}).reduce((a, b) => a + b
 const progress = c => { const S = steps(c), d = item(c.id).done || {}; return Math.round(S.reduce((a, s) => a + (d[s.id] ? s.w : 0), 0) * 100); };
 function planHTML() {
   const A = tracked(), byDate = (a, b) => +(target(a)?.d || 9e15) - +(target(b)?.d || 9e15), liveL = A.filter(c => item(c.id).stage < 4).sort(byDate), p = profile();
-  if (!A.length) return `<div class="pg"><h1>My plan</h1><div class="set" style="margin-top:20px;justify-items:start;padding:28px">${medal()}<h2>Your board is empty</h2><p style="max-width:56ch">Add a competition and Podium builds a step-by-step plan backwards from its deadline.</p><button class="btn go" data-act="tab" data-v="today">See my top picks</button></div></div>`;
+  if (!A.length) return `<div class="pg"><h1>My competitions</h1><div class="set" style="margin-top:20px;justify-items:start;padding:28px">${medal()}<h2>Your board is empty</h2><p style="max-width:56ch">Add a competition and Podium builds a step-by-step plan backwards from its deadline.</p><button class="btn go" data-act="tab" data-v="today">See my top picks</button></div></div>`;
   const W = load(), cap = p?.hrs || 4, max = Math.max(cap, ...W.map(w => w.h), 1) * 1.16, peak = Math.max(...W.map(w => w.h)), over = peak > cap;
   const fees = liveL.map(feeInr), known = fees.filter(x => x != null).reduce((a, b) => a + b, 0), unk = fees.filter(x => x == null).length;
-  return `<div class="pg"><div class="row sp"><h1>My plan</h1><div class="row"><button class="btn quiet" data-act="add">${I('plus')}Add my own</button><button class="btn go" data-act="ics"${dl ? '' : ' hidden'}>${I('down')}Save dates to calendar</button></div></div>
+  return `<div class="pg"><div class="row sp"><h1>My competitions</h1><div class="row"><button class="btn quiet" data-act="add">${I('plus')}Add my own</button><button class="btn go" data-act="ics"${dl ? '' : ' hidden'}>${I('down')}Save dates to calendar</button></div></div>
   <section style="margin-top:22px"><div class="board" aria-label="Board">${STAGE.map((s, i) => { const L = A.filter(c => item(c.id).stage === i).sort(byDate); return `<div class="col" data-col="${i}"><h3><span>${s}</span><span class="mut">${L.length || ''}</span></h3>${L.map(c => { const T = target(c), g = progress(c); return `<button class="tk" draggable="true" data-act="open" data-id="${esc(c.id)}"><b>${esc(c.short || c.name)}</b><span class="mut sm">${T ? left(T.d) : i > 2 ? 'Sent' : 'No date yet'}</span><span class="meter" aria-label="${g}% of steps done"><i style="width:${g}%"></i></span></button>`; }).join('')}</div>`; }).join('')}</div><p class="mut sm" style="margin-top:8px">${matchMedia('(hover:hover)').matches ? 'Drag a card to move it, or use the stage buttons below.' : 'Move a competition with the stage buttons below.'}</p></section>
   <section class="sec two"><div><h2>${!active().length ? 'No dated work yet' : over ? `Too much: your busiest week needs ${peak} hours and you have ${cap}` : `It fits: your busiest week needs ${peak} of your ${cap} hours`}</h2><p class="mut" style="margin-top:6px">${over ? 'Drop one, or find a teammate to share the work. ' : ''}Bars are hours still to do each week. The dashed line is your limit.</p><div class="wk" style="--cap:${(cap / max).toFixed(3)}">${W.map(w => `<div><i class="${w.h > cap ? 'over' : ''}" style="height:${w.h / max * 100}%"><b>${w.h || ''}</b></i><span>${fDay(w.d).replace(' ', '<br>')}</span></div>`).join('')}</div></div>
   <div class="set"><h2>${known ? rup(known) + ' in entry fees' : 'No entry fees so far'}</h2><p>${unk ? many(unk, 'fee') + (unk === 1 ? ' is' : ' are') + ' not known yet. ' : ''}Later rounds and travel are listed inside each competition.</p>${liveL.length > 3 ? `<p class="warn">You are running ${liveL.length} at once. Three is a sensible limit.</p>` : ''}${ai.on ? '<div><button class="btn" data-act="say" data-v="Look at my plan. What should I drop, and what should I do first this week?">Ask Coach what to drop</button></div>' : ''}</div></section>
@@ -376,50 +467,55 @@ function planCard(c) {
 }
 
 /* ---------- trophies and you ---------- */
-const RES = { won: ['Won', '1st', '#ff7a1f'], placed: ['Placed', '2nd', '#ffa766'], final: ['Finalist', 'Final', '#ffb787'], part: ['Took part', 'Done', '#ecd3c2'] };
-const ribbon = r => `<svg viewBox="0 0 52 68" aria-hidden="true"><path d="M15 34L9 66l10-6 7 6 7-6 10 6-6-32z" fill="${RES[r][2]}" opacity=".6"/><circle cx="26" cy="24" r="23" fill="${RES[r][2]}"/><circle cx="26" cy="24" r="16.500" fill="#fff"/><text x="26" y="29" text-anchor="middle" font-family="Baloo 2,sans-serif" font-weight="800" font-size="${RES[r][1].length > 3 ? 10.5 : 13.5}" fill="#23160e">${RES[r][1]}</text></svg>`;
+const RES = { won: ['Won', '1st', '#ff8a1f'], placed: ['Placed', '2nd', '#ffb36b'], final: ['Finalist', 'Final', '#ffc48a'], part: ['Took part', 'Done', '#c9d6e2'], made: ['Built it', 'Made', '#eccf9f'] };
+const ribbon = r => `<svg viewBox="0 0 52 68" aria-hidden="true"><path d="M15 34L9 66l10-6 7 6 7-6 10 6-6-32z" fill="${RES[r][2]}" opacity=".6"/><circle cx="26" cy="24" r="23" fill="${RES[r][2]}"/><circle cx="26" cy="24" r="16.500" fill="#fff"/><text x="26" y="29" text-anchor="middle" font-family="Shantell Sans,sans-serif" font-weight="700" font-size="${RES[r][1].length > 3 ? 10.5 : 13.5}" fill="#221e19">${RES[r][1]}</text></svg>`;
 function meHTML() {
-  const p = profile(), R = keys('r.').map(k => ({ k, ...get(k) })).sort((a, b) => (b.date || '').localeCompare(a.date || '')), hrs = {}, pts = {};
+  const p = profile(), R = results(), hrs = {}, pts = {}, nm = nameOf();
   for (const c of all()) { const m = minutes(c) / 60; if (m) hrs[c.fields[0]] = (hrs[c.fields[0]] || 0) + m; }
   for (const r of R) pts[r.field] = (pts[r.field] || 0) + 1;
-  const F = Object.keys(FIELD).filter(f => hrs[f] || pts[f]).sort((a, b) => (pts[b] || 0) - (pts[a] || 0) || (hrs[b] || 0) - (hrs[a] || 0)), mx = Math.max(1, ...F.map(f => (hrs[f] || 0) + 5 * (pts[f] || 0)));
-  const L = (id, t, max) => `<div class="step" style="grid-template-columns:minmax(0,1fr) auto;cursor:auto"><span id="${id}">${esc(t)}<br><small class="${t.length > max ? 'warn' : 'mut'}">${t.length} of ${max} characters</small></span><button class="btn quiet" data-act="copy" data-v="${id}" data-t="${esc(t)}">Copy</button></div>`;
-  return `<div class="pg"><div class="row sp"><h1>Trophies</h1><button class="btn go" data-act="result">${I('plus')}Add a result</button></div>
-  <div class="two" style="margin-top:22px"><div><h2>Your shelf</h2>${R.length ? R.map(r => `<div class="rib">${ribbon(RES[r.res] ? r.res : 'part')}<div><b class="nm">${esc(r.name)}</b><br>${r.did ? esc(r.did) + '<br>' : ''}<span class="mut sm">${esc((RES[r.res] || RES.part)[0])}, ${r.date ? fLong(parse(r.date)) : 'no date'}</span></div><button class="btn quiet" data-act="result" data-k="${esc(r.k)}">Edit</button></div>`).join('') : '<div class="set" style="margin-top:12px"><p>Empty for now. Add past results too: they count for university applications.</p></div>'}</div>
-  <div><h2>Where your effort goes</h2>${F.length ? `<p class="mut" style="margin-block:6px 8px">Logged hours, with 5 added for each result. One or two long bars look stronger than eight short ones.</p>${F.map(f => `<div class="line"><span>${esc(FIELD[f])}</span><span class="meter"><i style="width:${((hrs[f] || 0) + 5 * (pts[f] || 0)) / mx * 100}%"></i></span><span>${[hrs[f] ? +hrs[f].toFixed(1) + ' h' : '', pts[f] ? many(pts[f], 'result') : ''].filter(Boolean).join(', ')}</span></div>`).join('')}` : '<div class="set" style="margin-top:12px"><p>Log time on a plan or add a result, and your strongest subjects show up here.</p></div>'}</div></div>
-  ${R.length ? `<section class="sec"><h2>Ready for university forms</h2><p class="mut" style="margin-block:6px 8px;max-width:66ch">Sized for the Common App: 100 characters for an honour, 150 for what you did. Check the limits in the year you apply.</p>${R.map((r, i) => L('h' + i, `${(RES[r.res] || RES.part)[0]}, ${r.name}${r.date ? ' (' + r.date.slice(0, 4) + ')' : ''}`, 100) + (r.did ? L('d' + i, r.did, 150) : '')).join('')}</section>` : ''}
-  <section class="sec two"><div><h2>Your answers</h2>${p ? `<dl style="margin-top:8px"><dt>Class and age</dt><dd>Class ${p.cls}, ${p.age} years</dd><dt>Interests</dt><dd>${p.likes.map(f => esc(FIELD[f])).join(', ')}</dd><dt>Time</dt><dd>${p.hrs} hours a week</dd><dt>Money</dt><dd>${p.money ? 'Up to ' + rup(p.money) + ' per entry' : 'Free entries only'}</dd><dt>Where</dt><dd>${esc(QS[5].o.find(o => o[0] === p.travel)?.[1])}</dd><dt>Team</dt><dd>${esc(QS[6].o.find(o => o[0] === p.team)?.[1])}</dd><dt>Goal</dt><dd>${esc(QS[7].o.find(o => o[0] === p.goal)?.[1])}</dd></dl>${Date.now() - p.at > 180 * DAY ? '<p class="warn" style="margin-top:10px">These are over six months old. Has your class or age changed?</p>' : ''}` : '<p style="margin-block:8px">Not answered yet.</p>'}<button class="btn" style="margin-top:14px" data-act="quiz">${p ? 'Change my answers' : 'Answer the questions'}</button></div>
-  <div class="gap" style="align-content:start">${deskHTML()}<div class="set"><h2>Your data</h2><p id="where">${WHERE[where]}</p><p>Only you can see it. No school name, birth date or phone number is asked for.</p><div class="row"><button class="btn" data-act="backup"${dl ? '' : ' hidden'}>Download a backup</button><label class="btn" style="position:relative">Restore a backup<input id="restore" type="file" accept=".json,application/json" style="position:absolute;inset:0;opacity:0;cursor:pointer"></label></div>${keys('i.').some(k => get(k).skip) ? '<button class="btn" data-act="unskip" style="justify-self:start">Bring back the ones I skipped</button>' : ''}</div></div></section></div>`;
+  const F = Object.keys(SUBJ).filter(f => hrs[f] || pts[f]).sort((a, b) => (pts[b] || 0) - (pts[a] || 0) || (hrs[b] || 0) - (hrs[a] || 0)), mx = Math.max(1, ...F.map(f => (hrs[f] || 0) + 5 * (pts[f] || 0)));
+  const L = (id, t, max) => `<div class="step" style="grid-template-columns:minmax(0,1fr) auto;cursor:auto"><span id="${id}">${esc(t)}<br><small class="${t.length > max ? 'warn' : 'mut'}">${t.length} of ${max} characters</small></span><button class="btn quiet" data-act="copy" data-v="${id}" data-t="${esc(t)}">Copy</button></div>`, U = R.filter(r => r.res !== 'made');
+  return `<div class="pg"><div class="row sp"><div class="row">${face('big')}<h1>${nm ? esc(nm) : 'My profile'}</h1></div><button class="btn go" data-act="result">${I('plus')}Add a result</button></div>
+  <section class="two" style="margin-top:22px"><div class="set"><h2>Your answers</h2>${p ? `<dl><dt>Class and age</dt><dd>Class ${p.cls}, ${p.age} years</dd><dt>Interests</dt><dd>${p.likes.map(f => esc(FIELD[f])).join(', ')}</dd><dt>Time</dt><dd>${p.hrs} hours a week</dd><dt>Money</dt><dd>${p.money ? 'Up to ' + rup(p.money) + ' per entry' : 'Free entries only'}</dd><dt>Where</dt><dd>${esc(QS[5].o.find(o => o[0] === p.travel)?.[1])}</dd><dt>Team</dt><dd>${esc(QS[6].o.find(o => o[0] === p.team)?.[1])}</dd><dt>Goal</dt><dd>${esc(QS[7].o.find(o => o[0] === p.goal)?.[1])}</dd></dl>${Date.now() - p.at > 180 * DAY ? '<p class="warn">These are over six months old. Has your class or age changed?</p>' : ''}` : '<p>Not answered yet.</p>'}<div class="row"><button class="btn" data-act="quiz">${p ? 'Change my answers' : 'Answer the questions'}</button></div>
+  <form data-form="name" class="nmf"><label class="f" for="cn">What should Podium call you?</label><div class="row"><input id="cn" maxlength="30" autocomplete="given-name" value="${esc(nm)}" placeholder="First name"><button class="btn">Save</button></div></form></div>
+  <div class="set"><h2>Where your effort goes</h2>${F.length ? `<p class="mut">Logged hours, with 5 added for each result. One or two long bars look stronger than eight short ones.</p><div>${F.map(f => `<div class="line"><span>${esc(SUBJ[f])}</span><span class="meter"><i style="width:${((hrs[f] || 0) + 5 * (pts[f] || 0)) / mx * 100}%"></i></span><span>${[hrs[f] ? +hrs[f].toFixed(1) + ' h' : '', pts[f] ? many(pts[f], 'result') : ''].filter(Boolean).join(', ')}</span></div>`).join('')}</div>` : '<p>Log time on a plan or add a result, and your strongest subjects show up here.</p>'}</div></section>
+  <section class="sec"><h2>Your results</h2>${R.length ? `<div class="shelf">${R.map(r => `<div class="rib">${ribbon(RES[r.res] ? r.res : 'part')}<div><b class="nm">${esc(r.name)}</b><br>${r.did ? esc(r.did) + '<br>' : ''}<span class="mut sm">${esc((RES[r.res] || RES.part)[0])}, ${esc(low1(SUBJ[r.field]))}, ${r.date ? fLong(parse(r.date)) : yearOf(r) || 'no year yet'}</span></div><button class="btn quiet" data-act="result" data-k="${esc(r.k)}">Edit</button></div>`).join('')}</div>` : '<div class="set" style="margin-top:12px"><p>Empty for now. Add past results too: they count for university applications, and they improve your matches.</p></div>'}</section>
+  ${U.length ? `<section class="sec"><h2>Ready for university forms</h2><p class="mut" style="margin-block:6px 8px;max-width:66ch">Sized for the Common App: 100 characters for an honour, 150 for what you did. Check the limits in the year you apply.</p>${U.map((r, i) => L('h' + i, `${(RES[r.res] || RES.part)[0]}, ${r.name}${yearOf(r) ? ' (' + yearOf(r) + ')' : ''}`, 100) + (r.did ? L('d' + i, r.did, 150) : '')).join('')}</section>` : ''}
+  <section class="sec two" id="settings">${deskHTML()}<div class="set"><h2>Your data</h2><p id="where">${WHERE[where]}</p><p>Only you can see it. No school name, birth date or phone number is asked for.</p><div class="row"><button class="btn" data-act="backup"${dl ? '' : ' hidden'}>Download a backup</button><label class="btn" style="position:relative">Restore a backup<input id="restore" type="file" accept=".json,application/json" style="position:absolute;inset:0;opacity:0;cursor:pointer"></label></div>${keys('i.').some(k => get(k).skip) ? '<button class="btn" data-act="unskip" style="justify-self:start">Bring back the ones I skipped</button>' : ''}</div></section></div>`;
 }
+const low1 = t => t ? t[0].toLowerCase() + t.slice(1) : 'other';
 function deskHTML() {
   if (desk?.window) return `<div class="set"><h2>Desktop extras</h2><p>Get a reminder 7 days, 2 days and 1 day before each deadline on your plan. Podium has to be open for these.</p><div class="row"><button class="btn" data-act="alerts">Turn on reminders</button><button class="btn" data-act="tray">Show the next deadline in the ${mac ? 'menu bar' : 'system tray'}</button></div></div>`;
-  return `<div class="set"><h2>Put it on your desktop</h2>${inst === 'available' ? '<p>Podium gets its own window and icon, like any other app.</p><button class="btn go" data-act="install" style="justify-self:start">Install Podium</button>' : inst === 'installed' ? '<p>Podium is installed on this computer.</p><button class="btn go" data-act="install" style="justify-self:start">Open the app</button>' : "<p>Open this page in the Claude desktop app, then choose Install as app from the page's menu. It gets its own window and icon.</p>"}</div>`;
+  return `<div class="set"><h2>Put it on your desktop</h2>${inst === 'available' ? '<p>Podium gets its own window and icon, like any other app.</p><button class="btn go" data-act="install" style="justify-self:start">Install Podium</button>' : inst === 'installed' ? '<p>Podium is installed on this computer.</p><button class="btn go" data-act="install" style="justify-self:start">Open the app</button>' : "<p>Open this page in the Claude desktop app and press Install Podium, or choose Install as app from the page's menu. It gets its own window and icon.</p><p class='mut sm'>Using Chrome instead? Open its menu, then Cast, save and share, then Install page as app.</p>"}</div>`;
 }
 
 /* ---------- side bar, tabs and Coach ---------- */
 const cur = k => ui.tab === k ? ' aria-current="page"' : '';
+const docked = () => innerWidth >= 1160;
 function drawShell() {
-  const mine = active().map(c => ({ c, T: target(c) })).filter(x => x.T).sort((a, b) => a.T.d - b.T.d).slice(0, 7), key = mac || /Mac/.test(navigator.platform) ? '⌘' : 'Ctrl ';
-  $('#side').innerHTML = `<button class="brand" data-act="tab" data-v="today">${mark()}Podium</button>
-  <button class="nv find" data-act="pal">${I('search')}Search<kbd>${key}K</kbd></button>${TABS.map(([k, t]) => `<button class="nv" data-act="tab" data-v="${k}"${cur(k)}>${I(k)}${t}</button>`).join('')}
-  <button class="nv" data-act="coach" aria-expanded="${document.body.classList.contains('coach')}">${medal()}Coach<kbd>${key}J</kbd></button>
-  ${mine.length ? `<h2>On your plan</h2>${mine.map(({ c, T }) => `<button class="pl" data-act="open" data-id="${esc(c.id)}"><span>${esc(c.short || c.name)}</span><b>${(T.d - now()) / 36e5 < 48 ? left(T.d).replace(' left', '') : full(T.d) + 'd'}</b></button>`).join('')}` : ''}
-  <div class="end">${inst === 'available' ? `<button class="nv" style="background:var(--tint2)" data-act="install">${I('down')}Install the app</button>` : ''}<p>${where === 'synced' ? 'Saved everywhere' : where === 'failed' || where === 'full' ? 'Saved on this device only' : where === 'waiting' ? 'Connecting' : 'Saved on this device'}</p></div>`;
-  const at = $('#side [aria-current]'); $('#side').style.cssText = at ? `--y:${at.offsetTop}px;--o:1` : '--o:0'; $('#tabs').style.setProperty('--x', TABS.findIndex(t => t[0] === ui.tab));
+  const key = mac || /Mac/.test(navigator.platform) ? '⌘' : 'Ctrl ', on = document.body.classList.contains('coach');
+  $('#side').innerHTML = `<button class="brand" data-act="tab" data-v="today">${mark()}Podium</button><div class="tn">${TABS.map(([k, t]) => `<button class="nv" data-act="tab" data-v="${k}"${cur(k)}>${t}</button>`).join('')}</div>
+  <div class="end">${where === 'failed' || where === 'full' ? '<span class="warn sm">Not synced</span>' : ''}${inst ? `<button class="nv app" data-act="install">${I('app')}${inst === 'installed' ? 'Open the app' : 'Install'}</button>` : ''}<button class="nv find" data-act="pal">${I('search')}Search<kbd>${key}K</kbd></button><button class="nv co" data-act="coach" aria-pressed="${on}" title="${on ? 'Hide' : 'Show'} Coach (${key}J)">${medal()}Coach</button></div>`;
+  $('#set').innerHTML = face() + 'Settings';
+  const on2 = tracked().length, rs = results().length, sub = { find: many(all().length, 'competition'), plan: on2 ? many(on2, 'competition') + ' on your board' : 'Nothing added yet', me: rs ? many(rs, 'result') : 'No results yet' }[ui.tab];
+  $('#hd').innerHTML = sub ? `<button class="bak" data-act="tab" data-v="today">${I('back')}Back</button><b>${TABS.find(t => t[0] === ui.tab)[1]}</b><span class="mut">${sub}</span>` : '';
+  const at = $('#side [aria-current]'), y = $('#side'); y.style.setProperty('--l', (at?.offsetLeft || 0) + 'px'); y.style.setProperty('--wd', (at?.offsetWidth || 0) + 'px'); y.style.setProperty('--o', at?.offsetWidth ? 1 : 0); $('#tabs').style.setProperty('--x', TABS.findIndex(t => t[0] === ui.tab));
   $('#tabs').innerHTML = TABS.map(([k, t]) => `<button data-act="tab" data-v="${k}"${cur(k)}>${I(k)}${t}</button>`).join('');
 }
 const first = () => ui.tab === 'today' && !profile();
 const barHTML = () => first() ? (ui.quiz ? LT() : '') : `<div class="bar"><button class="brand" data-act="tab" data-v="today">${mark()}Podium</button><button class="ib" data-act="pal" aria-label="Search">${I('search')}</button><button class="ib" data-act="coach" aria-label="Open Coach">${medal()}</button></div>`;
-const SUGG = () => { const n = active().sort((a, b) => target(a).d - target(b).d)[0]; return ui.dlg?.t === 'c' && comp(ui.dlg.id) ? ['Is this one worth it for me?', 'What do winners do differently?', 'Quiz me on this'] : n ? ['What should I do today?', 'I have 30 minutes', `Quiz me for ${n.short || n.name}`, 'Am I doing too much?'] : ['Which of my top 3 should I pick?', 'Build me a plan until May', 'I like business and robots. What fits?']; };
+const SUGG = () => { const n = active().sort((a, b) => target(a).d - target(b).d)[0]; return ui.dlg?.t === 'c' && comp(ui.dlg.id) ? ['Is this one worth it for me?', 'What do winners do differently?', 'Quiz me on this'] : n ? ['What should I do today?', 'I have 30 minutes', `Quiz me for ${n.short || n.name}`, 'Am I doing too much?'] : ['Which of my top 3 should I pick?', 'Build me a plan until May', 'What is missing from my profile?']; };
 function chatText(t) { // Claude's words are text. Only [[id]] and **bold** become anything else.
   return esc(t).replace(/\[\[([\w.-]+)\]\]/g, (m, id) => { const c = comp(id); return c ? `<button class="cc" data-act="open" data-id="${esc(id)}">${esc(c.short || c.name)}</button>` : ''; }).replace(/\{\{add:([\w.-]+)\}\}/g, (m, id) => { const c = comp(id); return c && item(id).stage == null ? `<button class="cc" data-act="track" data-id="${esc(id)}">Add ${esc(c.short || c.name)} to my plan</button>` : ''; }).replace(/\*\*([^*\n]+)\*\*/g, '<b>$1</b>');
 }
 function drawCoach() {
   const el = $('#coach'), on = document.body.classList.contains('coach'); if (!on) return void (el.innerHTML = '');
   const p = profile(), d = $('#sayt')?.value || '', f = document.activeElement?.id === 'sayt';
-  el.innerHTML = `<header>${medal(ui.thinking ? 'on' : '')}<h2>Coach</h2>${ui.chat.length ? '<button class="btn quiet" data-act="newchat">New chat</button>' : ''}<button class="ib" data-act="coach" aria-label="Close Coach">${I('x')}</button></header>
-  <div id="msgs" role="log">${ui.chat.length ? ui.chat.map((m, i) => `<div class="msg ${m.role === 'user' ? 'me' : 'it'}${i === ui.chat.length - 1 && i >= (drawCoach.n || 0) ? ' nw' : ''}">${m.role === 'user' ? esc(m.content) : chatText(m.content)}</div>`).join('') : `<div class="msg it">${!ai.on ? 'Coach needs Podium to be open inside Claude. Everything else works without it.' : p ? 'I can see your answers, your plan and every competition in the list. Ask me what to enter, what to do next, or to test you.' : 'Answer the eight questions first and I can give you advice that fits you.'}</div>`}${ui.thinking && ui.chat.at(-1)?.role === 'user' ? `<div class="msg it dt3" aria-label="Thinking"><i></i><i></i><i></i></div>` : ''}</div>
-  ${ai.on ? `<div id="sugg">${ui.thinking ? '<button class="chip" data-act="hush">Stop</button>' : SUGG().map(t => chip('say', t, t)).join('')}</div><form id="say" data-form="say"><textarea id="sayt" rows="1" placeholder="Ask Coach anything" aria-label="Message to Coach" maxlength="2000">${esc(d)}</textarea><button class="ib" style="background:var(--or);border-color:var(--or);width:48px;height:48px" aria-label="Send">${I('send')}</button></form>` : ''}`;
+  const nm = nameOf();
+  el.classList.toggle('fresh', !ui.chat.length);
+  el.innerHTML = `<header>${ui.chat.length ? medal(ui.thinking ? 'on' : '') : ''}<h2>Coach</h2><span class="mut sm st0">${!ai.on ? 'Offline' : ui.thinking ? 'Thinking' : 'Online'}</span>${ui.chat.length ? '<button class="btn quiet" data-act="newchat">New chat</button>' : ''}<button class="ib" data-act="coach" aria-label="Close Coach">${I('x')}</button></header>
+  <div id="msgs" role="log">${ui.chat.length ? ui.chat.map((m, i) => `<div class="msg ${m.role === 'user' ? 'me' : 'it'}${i === ui.chat.length - 1 && i >= (drawCoach.n || 0) ? ' nw' : ''}">${m.role === 'user' ? esc(m.content) : chatText(m.content)}</div>`).join('') : `<div class="hang">${medal()}</div><div class="hey">${!ai.on ? 'Coach needs Podium to be open inside Claude. Everything else works without it.' : p ? `Hi${nm ? ' ' + esc(nm) : ''}! I’m Coach. I have read your answers, your plan${results().length ? ', your past results' : ''} and every rule in the list. Ask what to enter, what to do next, or for a mock round.` : 'Answer the eight questions first and I can give you advice that fits you.'}</div>`}${ui.thinking && ui.chat.at(-1)?.role === 'user' ? `<div class="msg it dt3" aria-label="Thinking"><i></i><i></i><i></i></div>` : ''}</div>
+  ${ai.on ? `<div id="sugg">${ui.thinking ? '<button class="chip" data-act="hush">Stop</button>' : SUGG().map(t => chip('say', t, t)).join('')}</div><form id="say" data-form="say"><textarea id="sayt" rows="1" placeholder="Ask Coach anything" aria-label="Message to Coach" maxlength="2000">${esc(d)}</textarea><button class="ib" aria-label="Send">${I('send')}</button></form>` : ''}`;
   drawCoach.n = ui.chat.length; $('#msgs').scrollTop = 1e6; if (f) $('#sayt')?.focus();
 }
 function brief() {
@@ -427,7 +523,7 @@ function brief() {
   const next = active().flatMap(c => dated(c).filter(s => !(item(c.id).done || {})[s.id]).slice(0, 2).map(s => `${c.name}: ${s.t}${s.d ? ' by ' + isoDay(s.d) : ''}`)), here = ui.dlg?.t === 'c' && comp(ui.dlg.id);
   return `You are Coach, inside Podium, an app a school student in India uses to choose and win competitions. Today is ${isoDay(now())}.
 ${p ? `The student: class ${p.cls}, likes ${p.likes.map(low).join(', ')}, has ${p.hrs} spare hours a week, can pay up to ${p.money} rupees per entry, can compete ${QS[5].o.find(o => o[0] === p.travel)?.[1]?.toLowerCase()}, wants ${QS[7].o.find(o => o[0] === p.goal)?.[1]?.toLowerCase()} most.` : 'The student has not answered the questions yet.'}
-Hours still to do per week for the next 8 weeks: ${load().map(w => w.h).join(', ')}.
+${results().length ? 'What they have done so far (they typed these in): ' + results().slice(0, 20).map(r => `${r.name} (${(RES[r.res] || RES.part)[0].toLowerCase()}${yearOf(r) ? ', ' + yearOf(r) : ''}, ${lowS(SUBJ[r.field] ? r.field : 'other')})`).join('; ') + '.\n' : ''}Hours still to do per week for the next 8 weeks: ${load().map(w => w.h).join(', ')}.
 Next steps: ${next.slice(0, 8).join('; ') || 'none'}.
 ${here ? `They are looking at: ${here.name}. ${here.what} They make: ${here.make || 'not known'}. Judged on: ${(here.criteria || CRIT[here.kind]).join(', ')}.\n` : ''}Competitions in the app (id | name | subjects | status | date | fee | work | fit):
 ${all().filter(c => status(c) !== 'past' || item(c.id).stage != null).map(line).join('\n')}
@@ -445,12 +541,12 @@ async function say(t) {
   catch (e) { if (/not_granted|sampling_disabled|not_declared|capability/.test(e?.code || '')) { ai.on = null; ai.web = false; } if (e?.code === 'refused' && got) ui.chat.pop(); else if (e?.code !== 'cancelled') write((got?.content ? got.content + '\n\n' : '') + (AIERR[e?.code] || AIERR.upstream_error)); }
   ui.thinking = false; put('chat', ui.chat.slice(-20)); drawCoach();
 }
-function coach(on) { document.body.classList.toggle('coach', on); setPref('coach', on); drawCoach(); drawShell(); if (on && innerWidth >= 900) $('#sayt')?.focus({ preventScroll: true }); }
+function coach(on, quiet) { document.body.classList.toggle('coach', on); setPref('coach', on); drawCoach(); drawShell(); if (on && !quiet && innerWidth >= 900) $('#sayt')?.focus({ preventScroll: true }); }
 
 /* ---------- search box for everything (Ctrl or Command + K) ---------- */
 let pal = [], pi = 0;
 function palList(q) {
-  const s = q.trim().toLowerCase(), A = [['Go to Today', 'Page', () => go('today')], ['Go to Discover', 'Page', () => go('find')], ['Go to My plan', 'Page', () => go('plan')], ['Go to Trophies', 'Page', () => go('me')], ['Search the web for competitions', 'Action', () => { ui.seg = 'web'; go('find'); }], ['See the live feed', 'Action', () => { ui.seg = 'live'; go('find'); }], ['Swipe through what fits me', 'Action', () => show({ t: 'swipe' })], ['Add my own competition', 'Action', () => show({ t: 'add' })], ['Add a result', 'Action', () => show({ t: 'result' })], ['Change my answers', 'Action', () => ACT.quiz()], ['Talk to Coach', 'Action', () => coach(true)]];
+  const s = q.trim().toLowerCase(), A = [['Go to Dashboard', 'Page', () => go('today')], ['Go to Discover', 'Page', () => go('find')], ['Go to My plan', 'Page', () => go('plan')], ['Go to My profile', 'Page', () => go('me')], ['Search the web for competitions', 'Action', () => { ui.seg = 'web'; go('find'); }], ['See the live feed', 'Action', () => { ui.seg = 'live'; go('find'); }], ['Swipe through what fits me', 'Action', () => show({ t: 'swipe' })], ['Add my own competition', 'Action', () => show({ t: 'add' })], ['Add a result', 'Action', () => show({ t: 'result' })], ['Change my answers', 'Action', () => ACT.quiz()], ['Talk to Coach', 'Action', () => coach(true)]];
   const C = all().filter(c => status(c) !== 'past' || item(c.id).stage != null).map(c => [c.name, target(c) ? left(target(c).d) : 'No date', () => show({ t: 'c', id: c.id }), (c.name + ' ' + c.by + ' ' + c.fields.map(f => FIELD[f]).join(' ')).toLowerCase()]);
   const out = s ? [...C.filter(x => x[3].includes(s)).slice(0, 8), ...A.filter(x => x[0].toLowerCase().includes(s))] : [...A.slice(0, 7), ...tracked().map(c => [c.name, 'On your plan', () => show({ t: 'c', id: c.id })])];
   if (s.length > 2) { if (ai.web) out.push([`Search the web for “${q.trim()}”`, 'Live search', () => { ui.want = q.trim(); ui.seg = 'web'; go('find'); hunt(ui.want); }]); if (ai.on) out.push([`Ask Coach “${q.trim()}”`, 'Coach', () => say(q)]); }
@@ -508,7 +604,7 @@ const sel = (id, o, v) => `<select id="${id}">${o.map(([k, t]) => `<option value
 const addHTML = () => `<div class="dh"><h2 id="dt">Add a competition</h2><button class="ib" data-act="close" aria-label="Close">${I('x')}</button></div><form class="db" data-form="add"><label class="f">Name<input id="aname" required maxlength="120"></label><label class="f">Official link<input id="aurl" type="url" placeholder="https://"></label><label class="f">Deadline, if you know it<input id="adue" type="date"></label><label class="f">Entry fee in rupees<input id="afee" type="number" min="0" inputmode="numeric" placeholder="Leave blank if unknown"></label><label class="f">Subject${sel('afield', Object.entries(FIELD))}</label><label class="f">Type${sel('akind', Object.entries(KIND))}</label><label class="f">Where${sel('amode', Object.entries(MODE))}</label><label class="f">Hours of work, roughly<input id="ahrs" type="number" min="1" max="400" value="15" inputmode="numeric"></label><label class="f">What is it?<textarea id="awhat" maxlength="300"></textarea></label><button class="btn go">Add to my plan</button></form>`;
 function resultHTML(k, from) {
   const r = (k && get(k)) || { name: from?.name || '', field: from?.fields[0] || 'debate', res: 'part', date: isoDay(now()), did: '' };
-  return `<div class="dh"><h2 id="dt">${k ? 'Edit result' : 'Add a result'}</h2><button class="ib" data-act="close" aria-label="Close">${I('x')}</button></div><form class="db" data-form="result" data-k="${esc(k || '')}"><label class="f">Competition<input id="rname" required maxlength="120" value="${esc(r.name)}"></label><label class="f">How it went${sel('rres', Object.entries(RES).map(([a, b]) => [a, b[0]]), r.res)}</label><label class="f">Date<input id="rdate" type="date" value="${esc(r.date)}"></label><label class="f">Subject${sel('rfield', Object.entries(FIELD), r.field)}</label><label class="f">What you did, in one line<textarea id="rdid" maxlength="400">${esc(r.did)}</textarea><span class="mut sm">Start with a verb and add a number, such as how many rounds you won. Aim for 150 characters.</span></label><button class="btn go">Save result</button>${k ? `<button type="button" class="btn quiet" data-act="delres" data-k="${esc(k)}">Delete this result</button>` : ''}</form>`;
+  return `<div class="dh"><h2 id="dt">${k ? 'Edit result' : 'Add a result'}</h2><button class="ib" data-act="close" aria-label="Close">${I('x')}</button></div><form class="db" data-form="result" data-k="${esc(k || '')}"><label class="f">Competition<input id="rname" required maxlength="120" value="${esc(r.name)}"></label><label class="f">How it went${sel('rres', Object.entries(RES).map(([a, b]) => [a, b[0]]), r.res)}</label><label class="f">Date<input id="rdate" type="date" value="${esc(r.date)}"></label><label class="f">Subject${sel('rfield', Object.entries(SUBJ), r.field)}</label><label class="f">What you did, in one line<textarea id="rdid" maxlength="400">${esc(r.did)}</textarea><span class="mut sm">Start with a verb and add a number, such as how many rounds you won. Aim for 150 characters.</span></label><button class="btn go">Save result</button>${k ? `<button type="button" class="btn quiet" data-act="delres" data-k="${esc(k)}">Delete this result</button>` : ''}</form>`;
 }
 function swipeList() { const p = profile(); return all().filter(c => { const i = item(c.id); return i.stage == null && !i.skip && status(c) !== 'past' && match(c, p).ok; }).sort((a, b) => (match(b, p).score ?? 0) - (match(a, p).score ?? 0)); }
 function swipeHTML() {
@@ -591,7 +687,7 @@ const upcoming = () => active().map(c => ({ c, T: target(c) })).filter(x => x.T)
 async function native() {
   mac = await desk.os.platform().catch(() => '') === 'darwin'; document.documentElement.classList.add('native'); if (mac) document.documentElement.classList.add('mac');
   desk.app.dock.setIcon(icon(256)).catch(() => {});
-  desk.window.setOptions({ titleBarStyle: 'hiddenInset', dragHeight: 30, width: 1380, height: 880, minWidth: 420, minHeight: 600, backgroundColor: '#ffffff' }).catch(() => {});
+  desk.window.setOptions({ titleBarStyle: 'hiddenInset', trafficLightPosition: { x: 20, y: 24 }, dragHeight: 14, width: 1440, height: 900, minWidth: 420, minHeight: 600, backgroundColor: '#fbf8f2' }).catch(() => {});
   desk.Menu.setApplicationMenu([{ role: 'editMenu' }, { label: 'Go', submenu: [...TABS.map(([k, t], i) => ({ label: t, accelerator: 'CmdOrCtrl+' + (i + 1), click: () => go(k) })), { type: 'separator' }, { label: 'Search', accelerator: 'CmdOrCtrl+K', click: openPal }, { label: 'Coach', accelerator: 'CmdOrCtrl+J', click: () => coach(!document.body.classList.contains('coach')) }] }, { role: 'windowMenu' }]).catch(() => {});
   drawShell(); refresh(); tick();
 }
@@ -604,26 +700,29 @@ async function tick() {
     setPref('sent', { ...sent, [c.id + T.s]: w }); desk.notification.show({ body: `${left(T.d)}: ${T.k.toLowerCase()} for ${c.name}`.slice(0, 300) }).catch(() => {});
   }
 }
-function confetti() { if (calm()) return; for (let i = 0; i < 46; i++) { const e = document.createElement('i'); e.className = 'bit'; e.style.cssText = `left:${Math.random() * 100}%;background:${['#ff7a1f', '#ffa15e', '#23160e', '#ffe2cd'][i % 4]};--dx:${Math.random() * 160 - 80}px;--ro:${Math.random() * 900 - 450}deg;animation-delay:${Math.random() * .35}s`; e.onanimationend = () => e.remove(); document.body.append(e); } }
+function confetti() { if (calm()) return; for (let i = 0; i < 46; i++) { const e = document.createElement('i'); e.className = 'bit'; e.style.cssText = `left:${Math.random() * 100}%;background:${['#ff7a1f', '#ffc48a', '#221e19', '#c9d6e2'][i % 4]};--dx:${Math.random() * 160 - 80}px;--ro:${Math.random() * 900 - 450}deg;animation-delay:${Math.random() * .35}s`; e.onanimationend = () => e.remove(); document.body.append(e); } }
 
 /* ---------- render ---------- */
+// while the saved answers are on their way, so a new window never shows the opening page first
+let booting = false; const bootHTML = () => `<div class="boot" role="status">${mark('on')}<p>Opening your dashboard</p></div>`;
+const booted = () => { if (booting) { booting = false; render(true); drawCoach(); } };
 const PAGE = { today: todayHTML, find: findHTML, plan: planHTML, me: meHTML };
 const calm = () => matchMedia('(prefers-reduced-motion:reduce)').matches;
 function render(fresh) {
   if (!base.length) return;
   const m = $('#main'), y = m.scrollTop, bx = $('.board')?.scrollLeft, open = [...m.querySelectorAll('details[open]')].map(d => d.id);
   if (fresh) render.at = performance.now(); const gone = performance.now() - render.at; m.style.setProperty('--t', (gone / 1000).toFixed(3) + 's');
-  m.innerHTML = barHTML() + PAGE[ui.tab]();
+  m.innerHTML = booting ? bootHTML() : barHTML() + PAGE[ui.tab]();
   open.forEach(i => { if (i && document.getElementById(i)) document.getElementById(i).open = true; });
   if (bx && $('.board')) $('.board').scrollLeft = bx; m.scrollTop = fresh ? 0 : y;
   if (fresh) { m.classList.add('in'); clearTimeout(render.t); render.t = setTimeout(() => m.classList.remove('in'), 2200); }
-  const B = document.body.classList; B.toggle('quizzing', !!ui.quiz && ui.tab === 'today'); B.toggle('first', first()); drawShell(); if (gone < 2200) arm(); scenes(); dirty = false;
+  const B = document.body.classList; B.toggle('quizzing', !!ui.quiz && ui.tab === 'today'); B.toggle('first', booting || first()); B.toggle('sheet', ui.tab !== 'today'); drawShell(); if (gone < 2200) arm(); scenes(); dirty = false;
 }
 // things further down the page arrive as you reach them
 const eye = 'IntersectionObserver' in self && new IntersectionObserver(L => { let i = 0; for (const { target: e, isIntersecting: on } of L) if (on) { eye.unobserve(e); e.style.setProperty('--late', Math.min(i++, 6) * .05 + 's'); e.classList.replace('wait', 'come'); } }, { rootMargin: '0px 0px -6% 0px' });
 function arm() {
   if (!eye || calm()) return; const h = innerHeight; eye.disconnect();
-  for (const e of $('#main').querySelectorAll('.sec>h2,.race,.pod,.board,.list>li,.card,.set,.rib,.wk,.flips,.last')) if (e.getBoundingClientRect().top > h && !e.closest('details:not([open])')) { e.classList.add('wait'); eye.observe(e); }
+  for (const e of $('#main').querySelectorAll('.sec>h2,.race,.pod,.board,.list>li,.card,.set,.rib,.wk,.flips,.piles,.last,.recs>li,.more>li,.past')) if (e.getBoundingClientRect().top > h && !e.closest('details:not([open])')) { e.classList.add('wait'); eye.observe(e); }
 }
 // the opening page: each scene holds still while you scroll through it
 function scenes() {
@@ -635,11 +734,8 @@ function scenes() {
   }
 }
 let tick2; $('#main').addEventListener('scroll', () => { tick2 ||= requestAnimationFrame(() => { tick2 = 0; scenes(); }); }, { passive: true }); addEventListener('resize', scenes);
-// big moments: a podium rises over the page, and falls away on the next one
-function curtain(then) {
-  if (calm()) return then(); if ($('.cur')) return; const c = document.createElement('div'); c.className = 'cur'; c.innerHTML = `<i></i><i>${medal()}</i><i></i>`; document.body.append(c);
-  setTimeout(() => { then(); c.classList.add('off'); setTimeout(() => c.remove(), 620); }, 520);
-}
+// big moments: the old page turns over and the new one is underneath
+function curtain(then) { if (calm() || !document.startViewTransition || document.hidden) return then(); document.startViewTransition(then).finished.catch(() => {}); }
 const pop = q => { if (!calm()) $(q)?.animate?.([{ scale: 1 }, { scale: 1.28 }, { scale: .94 }, { scale: 1 }], { duration: 380, easing: 'ease-out' }); };
 const typing = () => /^(INPUT|TEXTAREA|SELECT)$/.test(document.activeElement?.tagName) && document.activeElement.type !== 'checkbox' && document.activeElement.id !== 'sayt';
 function refresh() { if (typing()) dirty = true; else { render(); drawDlg(true); if (!ui.thinking) drawCoach(); } }
@@ -676,6 +772,10 @@ const save = async (filename, data, ok) => { try { await dl.save({ filename, dat
 const ACT = {
   tab: b => go(b.dataset.v), pal: openPal, palgo: b => { const x = pal[+b.dataset.v]; $('#pal').close(); x?.[2](); }, coach: () => coach(!document.body.classList.contains('coach')),
   seg: b => { ui.seg = b.dataset.v; if (b.dataset.q) ui.want = b.dataset.q; go('find'); }, try: b => { ui.want = b.dataset.v; render(); $('#want').focus(); if (ai.web) hunt(ui.want); }, huntstop: () => huntCtl?.abort(), deep, deepcopy: b => copy(deepText(), b),
+  pick: b => { ui.pick = b.dataset.v; const far = !b.closest('#pod'); render(); if (far) ACT.toPod(); if (!calm()) { const e = $('.pod'); e?.classList.add('come'); } },
+  tick: b => { const id = b.dataset.id; setItem(id, { done: { ...(item(id).done || {}), [b.dataset.s]: isoDay(now()) } }); refresh(); toast('Done. Next one is up', () => { const d = { ...item(id).done }; delete d[b.dataset.s]; setItem(id, { done: d }); refresh(); }); },
+  settings: () => { go('me'); $('#settings')?.scrollIntoView({ block: 'start', behavior: calm() ? 'auto' : 'smooth' }); },
+  noinst: () => { setPref('noinst', 1); render(); toast('You can still install it from My profile'); },
   toPod: () => $('#pod').scrollIntoView({ behavior: calm() ? 'auto' : 'smooth' }),
   say: b => say(b.dataset.v), hush: () => sayCtl?.abort(), newchat: () => { ui.chat = []; put('chat', []); drawCoach(); },
   install: async () => { try { inst = await (inst === 'installed' && desk.install.open ? desk.install.open() : desk.install.request()); if (inst !== 'installed') inst = await desk.install.state(); } catch { toast('It could not be installed here'); } refresh(); },
@@ -713,10 +813,14 @@ document.addEventListener('click', e => { const b = e.target.closest('[data-act]
 document.addEventListener('change', e => {
   const t = e.target; if (t.dataset.act === 'step') return ACT.step(t);
   if (t.id === 'sort') { ui.sort = t.value; t.blur(); $('#list').innerHTML = listHTML(); }
-  if (t.id === 'restore' && t.files[0]) t.files[0].text().then(x => { const o = JSON.parse(x); if (!o || typeof o !== 'object' || Array.isArray(o)) throw 0; let n = 0; for (const k in o) if (/^(profile|[icr]\.[\w.-]+)$/.test(k) && typeof o[k]?.at === 'number') { if (!mem[k] || o[k].at >= mem[k].at) { mem[k] = o[k]; push(k); n++; } } keep(); render(); toast(n + ' items restored'); }).catch(() => toast('That is not a Podium backup'));
+  if (t.id === 'restore' && t.files[0]) t.files[0].text().then(x => { const o = JSON.parse(x); if (!o || typeof o !== 'object' || Array.isArray(o)) throw 0; let n = 0; for (const k in o) if (/^(profile|card|[icr]\.[\w.-]+)$/.test(k) && typeof o[k]?.at === 'number') { if (!mem[k] || o[k].at >= mem[k].at) { mem[k] = o[k]; push(k); n++; } } keep(); render(); toast(n + ' items restored'); }).catch(() => toast('That is not a Podium backup'));
 });
+// a first guess at the subject while a past competition is being typed
+const GUESS = [['debate', /debat|speech|speak|orat|moot|world schools/i], ['global', /\bmun\b|model un|united nations|scholar.?s cup/i], ['robotics', /robot|\bwro\b|\bfll\b|\bftc\b|drone/i], ['ai', /cod(e|ing)|hack|\bai\b|app\b|comput|website|game/i], ['maths', /math|abacus|\bamc\b|\btimo\b|\bimo\b|logic|kangaroo/i], ['business', /business|start.?up|pitch|entrepre|econom|financ|store|invest/i], ['science', /science|physics|chemis|biolog|astro|space/i], ['writing', /essay|writ|poe(m|try)|story/i], ['sport', /basketball|football|cricket|tennis|swim|athlet|chess|badminton/i]];
 let nt; document.addEventListener('input', e => {
   const t = e.target;
+  if (t.id === 'pn' && !$('#ps').dataset.own) { const g = GUESS.find(g => g[1].test(t.value)); if (g) $('#ps').value = g[0]; }
+  if (t.id === 'ps') t.dataset.own = 1;
   if (t.id === 'pq') { pi = 0; drawPal(); } if (t.id === 'want') ui.want = t.value;
   if (t.id === 'q') { ui.q = t.value; $('#list').innerHTML = listHTML(); }
   if (t.id === 'notes') { const id = t.dataset.id, v = t.value; clearTimeout(nt); nt = setTimeout(() => setItem(id, { notes: v }), 500); }
@@ -728,7 +832,9 @@ document.addEventListener('submit', e => {
   if (e.target.dataset.form === 'hunt') { ui.want = v('want'); return void hunt(ui.want); }
   if (e.target.dataset.form === 'say') return void say(v('sayt'));
   if (e.target.dataset.form === 'add') { const d = v('adue') || null, c = mk({ name: v('aname'), url: /^https:\/\//.test(v('aurl')) ? v('aurl') : '', due: d, work: d, fee: v('afee') === '' ? null : { amt: +v('afee'), cur: 'INR' }, fields: [v('afield')], kind: v('akind'), mode: v('amode'), hours: Math.max(1, +v('ahrs') || 15), what: v('awhat') || 'You added this one.' }); put('c.' + c.id, c); track(c.id, true); $('#dlg').close(); go('plan'); toast('Added to your plan'); }
-  if (e.target.dataset.form === 'result') { const k = e.target.dataset.k || 'r.' + Date.now().toString(36); put(k, { name: v('rname'), res: v('rres'), date: v('rdate'), field: v('rfield'), did: v('rdid') }); const res = v('rres'); $('#dlg').close(); go('me'); toast('Saved to your shelf'); if (res !== 'part') confetti(); }
+  if (e.target.dataset.form === 'result') { const k = e.target.dataset.k || 'r.' + Date.now().toString(36); const o = get(k); put(k, { ...o, name: v('rname'), res: v('rres'), date: v('rdate'), field: v('rfield'), did: v('rdid') }); const res = v('rres'); $('#dlg').close(); go('me'); toast('Saved to your results'); if (!o && !/part|made/.test(res)) confetti(); }
+  if (e.target.dataset.form === 'past') { const n = v('pn'); put('r.' + Date.now().toString(36), { name: n, res: v('pr'), date: '', yr: v('py'), field: v('ps'), did: '' }); document.activeElement?.blur?.(); render(); drawCoach(); $('#pn')?.focus({ preventScroll: true }); toast('Added. Your matches are updated'); }
+  if (e.target.dataset.form === 'name') { put('card', { ...get('card'), name: v('cn') }); document.activeElement?.blur?.(); render(); drawCoach(); toast('Saved'); }
 });
 addEventListener('keydown', e => {
   const cmd = e.metaKey || e.ctrlKey, k = e.key.toLowerCase();
@@ -761,10 +867,11 @@ async function start(saved) {
   catch { $('#main').innerHTML = '<div class="pg"><h1>The list did not load</h1><p>Check your connection, then reload the page.</p></div>'; return; }
   try { const r = await fetch('live.json'); if (r.ok) live = await r.json(); } catch {}
   if (!ui.chat.length && Array.isArray(get('chat'))) ui.chat = get('chat');
-  if (pref('coach') && innerWidth >= 1240) document.body.classList.add('coach'); $('#fab').innerHTML = medal(); $('#fab').setAttribute('aria-label', 'Ask Coach'); $('#fab').title = 'Ask Coach';
+  if (docked() ? pref('coach') !== false : false) document.body.classList.add('coach');
+  booting = !profile() && !!self.claude?.use; if (booting) setTimeout(booted, 4000);
   render(true); drawCoach(); connect();
   const cl = self.claude; if (!cl?.use) return;
-  cl.use('desktop').then(async d => { desk = d; if (!d) return; if (d.window) return native(); inst = await d.install?.state().catch(() => '') || ''; drawShell(); if (ui.tab === 'me') refresh(); }).catch(() => {});
+  cl.use('desktop').then(async d => { desk = d; if (!d) return; if (d.window) return native(); inst = await d.install?.state().catch(() => '') || ''; if (inst === 'unavailable') inst = ''; refresh(); }).catch(() => {});
   cl.use('mcp').then(m => { cloud = m; if (m && ui.seg === 'web') refresh(); }).catch(() => {});
   cl.use('downloads').then(d => { dl = d; if (d) refresh(); }).catch(() => {});
   cl.use('sample').then(async s => { if (!s) return; ai.on = s; ai.web = !!(await s.limits().catch(() => null))?.webSearch; refresh(); }).catch(() => {});

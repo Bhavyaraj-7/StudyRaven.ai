@@ -40,9 +40,22 @@ The keys are read from `TAVILY_API_KEY` and `MESH_API_KEY`, or added by the clou
 
 ## Design
 
-Warm white page, floating white cards, orange only for the things that matter. The layout and the feel of the motion were asked for by the owner, after Collegize's public home page. The logo, the medal character, the running-track lines, the podium curtain, the words and all the code are original, and none of Collegize's own artwork, font or text is used.
+The look and the layout were asked for by the owner, after Collegize: ruled paper with a margin line, hand-lettered headings, white cards, flat orange buttons, torn-paper bands and a page that turns over. The logo, the medal character, the podium, the words, the numbers and all the code are original. None of Collegize's artwork, text, reviews or figures is used. The lettering is Shantell Sans and the text is Inter, both open fonts from Google Fonts.
 
-**How the motion works.** Every entrance is CSS, and every delay counts from the moment the page was opened (`--t`). So when the page is drawn again, for example after a tick, nothing plays twice. Things further down arrive when you reach them (`arm()`), the opening page's scenes follow the scroll (`scenes()`), and the podium that rises between big steps is `curtain()`. All of it switches off when the device asks for less motion.
+**The dashboard** (`dashHTML`) has four parts:
+
+| Part | Code | What it does |
+|---|---|---|
+| Your timeline | `timeHTML` | The one step to do first, the next few, and what closes soon |
+| Your profile | `cardHTML` | Answers, results, strongest subjects, and an interest with no result yet |
+| Your competitions, checked | `mineHTML`, `check` | Tests each one against its rules, dates, workload and clashes. Past results lead to what is open now in the same subject |
+| New for you | `newHTML`, `pool`, `match` | Open ones that fit, best first, by subject. Past results add to the score |
+
+Other pages open as one white sheet, with Coach at its left on wide screens.
+
+**As a desktop app.** The page declares the `desktop` capability, so Claude can install it with its own window and icon. `native()` sets the window, menu, badge and reminders. The Install button shows only where Claude offers it. While the saved answers load, a new window shows a short splash, not the opening page.
+
+**How the motion works.** Every entrance is CSS, and every delay counts from the moment the page was opened (`--t`). So when the page is drawn again, for example after a tick, nothing plays twice. Things further down arrive when you reach them (`arm()`), the opening page's scenes follow the scroll (`scenes()`), and `curtain()` turns the page at the big steps. All of it switches off when the device asks for less motion.
 
 ## Which idea came from where
 
