@@ -321,7 +321,7 @@ const when = c => status(c) === 'soon' && c.opens ? 'Opens ' + fDay(parse(c.open
 const badge = l => `<span class="bdg ${l}">${I(BADGE[l][0])}${BADGE[l][1]}</span>`;
 const add1 = c => `<button class="ib sv" data-act="track" data-id="${esc(c.id)}" aria-label="Add to my plan: ${esc(c.name)}" title="Add to my plan">${I('plus')}</button>`;
 function installHTML() {
-  if (desk?.window || pref('noinst') || !self.claude?.use || (!inst && innerWidth < 900)) return '';
+  if (desk?.window || matchMedia('(display-mode:standalone)').matches || pref('noinst') || !self.claude?.use || (!inst && innerWidth < 900)) return '';
   const [h, p, b] = inst === 'available' ? ['Put Podium on your computer', 'It gets its own window and icon, and opens from Spotlight or your Dock like any other app.', '<button class="btn go" data-act="install">Install Podium</button>']
     : inst === 'installed' ? ['Podium is on this computer', 'Open it in its own window, without the browser around it.', '<button class="btn go" data-act="install">Open the app</button>']
     : ['Get Podium as an app', 'Open this page in the Claude desktop app, then press Install Podium here. It gets its own window and icon.', ''];

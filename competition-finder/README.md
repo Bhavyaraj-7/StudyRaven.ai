@@ -53,7 +53,7 @@ The look and the layout were asked for by the owner, after Collegize: ruled pape
 
 Other pages open as one white sheet, with Coach at its left on wide screens.
 
-**As a desktop app.** The page declares the `desktop` capability, so Claude can install it with its own window and icon. `native()` sets the window, menu, badge and reminders. The Install button shows only where Claude offers it. While the saved answers load, a new window shows a short splash, not the opening page.
+**As a desktop app.** The page declares the `desktop` capability, so Claude can install it with its own window and icon. `native()` sets the window, menu, badge and reminders. The Install button shows only where Claude offers it. Opened from a browser's own app window (`--app=`), the install card stays hidden. While the saved answers load, a new window shows a short splash, not the opening page.
 
 **How the motion works.** Every entrance is CSS, and every delay counts from the moment the page was opened (`--t`). So when the page is drawn again, for example after a tick, nothing plays twice. Things further down arrive when you reach them (`arm()`), the opening page's scenes follow the scroll (`scenes()`), and `curtain()` turns the page at the big steps. All of it switches off when the device asks for less motion.
 
